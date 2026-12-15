@@ -12,12 +12,14 @@ import type { ChartRectangle, ChartTransform, TickLabelSet } from "scenerystack/
 import { Range, Vector2 } from "scenerystack/dot";
 import {
   DragListener,
+  KeyboardDragListener,
   type Node,
   type Pointer,
   Rectangle,
   RichDragListener,
   type TInputListener,
 } from "scenerystack/scenery";
+import { StringManager } from "../../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../../OscillationsAndChaosNamespace.js";
 import type { GraphDataManager } from "./GraphDataManager.js";
@@ -257,8 +259,12 @@ export class GraphInteractionHandler {
     this.chartRectangle.cursor = "move";
 
     // Keyboard pan: arrow keys translate the chart model ranges.
-    this.chartRectangle.focusable = true;
-    this.chartRectangle.tagName = "div";
+    this.chartRectangle.mutate({
+      tagName: "div",
+      ariaRole: "application",
+      focusable: true,
+      accessibleName: StringManager.getInstance().getControlAccessibleNames().panGraphStringProperty,
+    });
   }
 
   /**
@@ -479,6 +485,7 @@ export class GraphInteractionHandler {
     let mouseDragStartY: number | null = null;
     let mouseDragInitialYRange: Range | null = null;
 
+    // pointer-only axis strip. Up/Down arrows on the chart pan this axis.
     const mouseDragListener = new DragListener({
       start: (event) => {
         mouseDragStartY = event.pointer.point.y;
@@ -666,6 +673,7 @@ export class GraphInteractionHandler {
     let mouseDragStartX: number | null = null;
     let mouseDragInitialXRange: Range | null = null;
 
+    // pointer-only axis strip. Left/Right arrows on the chart pan this axis.
     const mouseDragListener = new DragListener({
       start: (event) => {
         mouseDragStartX = event.pointer.point.x;
@@ -769,6 +777,28 @@ export class GraphInteractionHandler {
     });
 
     this.attach(this.headerBar, dragListener);
+    this.headerBar.mutate({
+      tagName: "div",
+      ariaRole: "application",
+      focusable: true,
+      accessibleName: StringManager.getInstance().getControlAccessibleNames().moveGraphStringProperty,
+    });
+    this.attach(
+      this.headerBar,
+      new KeyboardDragListener({
+        dragSpeed: 200,
+        shiftDragSpeed: 60,
+        start: () => {
+          this.isDraggingProperty.value = true;
+        },
+        drag: (_event, listener) => {
+          this.graphNode.translation = this.graphNode.translation.plus(listener.modelDelta);
+        },
+        end: () => {
+          this.isDraggingProperty.value = false;
+        },
+      }),
+    );
   }
 
   /**
@@ -877,6 +907,35 @@ export class GraphInteractionHandler {
     });
 
     this.attach(handle, dragListener);
+    // One tab stop for all four corners. Arrow keys resize from the bottom right.
+    if (cornerIndex !== 3) {
+      return;
+    }
+    handle.mutate({
+      tagName: "div",
+      ariaRole: "application",
+      focusable: true,
+      accessibleName: StringManager.getInstance().getControlAccessibleNames().resizeGraphStringProperty,
+    });
+    this.attach(
+      handle,
+      new KeyboardDragListener({
+        dragSpeed: 200,
+        shiftDragSpeed: 60,
+        start: () => {
+          this.isResizingProperty.value = true;
+        },
+        drag: (_event, listener) => {
+          this.onResize(
+            Math.max(200, this.graphWidth + listener.modelDelta.x),
+            Math.max(150, this.graphHeight + listener.modelDelta.y),
+          );
+        },
+        end: () => {
+          this.isResizingProperty.value = false;
+        },
+      }),
+    );
   }
 
   /**
