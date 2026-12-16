@@ -104,7 +104,9 @@ Configurable solvers (Preferences):
 | **Dormand–Prince 8(7)** | High-order adaptive |
 
 Nominal fixed steps: 0.01 ms – 5 ms (default **1 ms**). Smaller steps improve accuracy for chaotic
-motion but slow playback. Frame dt is capped so tab switches do not inject huge jumps.
+motion but slow playback. Frame dt is capped so tab switches do not inject huge jumps, and adaptive
+solvers cap internal accept/reject substeps per step (10,000) so stiff or extreme states cannot hang
+a frame.
 
 ## Simplifications and assumptions
 
