@@ -312,8 +312,7 @@
       "panDown": "Desplazar hacia abajo",
       "xAxis": "Magnitud del eje X",
       "yAxis": "Magnitud del eje Y",
-      "preset": "Configuración predefinida",
-      "timeStep": "Paso de tiempo"
+      "preset": "Configuración predefinida"
     }
   },
   "keyboardShortcuts": {

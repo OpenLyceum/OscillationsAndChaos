@@ -312,8 +312,7 @@
       "panDown": "Pan down",
       "xAxis": "X-axis quantity",
       "yAxis": "Y-axis quantity",
-      "preset": "Preset configuration",
-      "timeStep": "Time step"
+      "preset": "Preset configuration"
     }
   },
   "keyboardShortcuts": {

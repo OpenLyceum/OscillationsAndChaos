@@ -312,8 +312,7 @@
       "panDown": "Défiler vers le bas",
       "xAxis": "Grandeur de l'axe X",
       "yAxis": "Grandeur de l'axe Y",
-      "preset": "Configuration prédéfinie",
-      "timeStep": "Pas de temps"
+      "preset": "Configuration prédéfinie"
     }
   },
   "keyboardShortcuts": {
