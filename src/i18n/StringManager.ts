@@ -58,6 +58,14 @@ export class StringManager {
     return stringProperties.a11y.controlNames;
   }
 
+  /**
+   * Accessible help text for non-obvious interactive controls (draggable bodies,
+   * graph axis selectors, preset selectors).
+   */
+  public getControlHelpText() {
+    return stringProperties.a11y.controlHelpText;
+  }
+
   public getScreenNames(): {
     singleSpringStringProperty: ReadOnlyProperty<string>;
     doubleSpringStringProperty: ReadOnlyProperty<string>;

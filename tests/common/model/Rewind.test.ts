@@ -15,7 +15,7 @@ for (const Model of [SingleSpringModel, DoubleSpringModel, PendulumModel, Double
     it("restores exact recorded state and parameters after edits", () => {
       const model = new Model(new OscillationsAndChaosPreferencesModel());
       try {
-        model.isPlayingProperty.value = false;
+        model.timer.isPlayingProperty.value = false;
         const initial = snapshot(model);
         const gravity = model.gravityProperty.value;
         model.step(0.016, true);
@@ -23,16 +23,16 @@ for (const Model of [SingleSpringModel, DoubleSpringModel, PendulumModel, Double
         model.step(0.016, true);
         model.gravityProperty.value = 1;
         model.step(-0.016, true);
-        expect(model.timeProperty.value).toBeCloseTo(0.016, 12);
+        expect(model.timer.timeProperty.value).toBeCloseTo(0.016, 12);
         expect(snapshot(model)).toEqual(first);
         expect(model.gravityProperty.value).toBe(gravity);
         model.step(-0.016, true);
-        expect(model.timeProperty.value).toBe(0);
+        expect(model.timer.timeProperty.value).toBe(0);
         expect(snapshot(model)).toEqual(initial);
         expect(model.canStepBackwardProperty.value).toBe(false);
         model.step(-0.016, true);
         expect(snapshot(model)).toEqual(initial);
-        expect(model.timeProperty.value).toBe(0);
+        expect(model.timer.timeProperty.value).toBe(0);
       } finally {
         model.dispose();
       }
@@ -45,7 +45,7 @@ for (const Model of [SingleSpringModel, DoubleSpringModel, PendulumModel, Double
         model.reset();
         expect(model.canStepBackwardProperty.value).toBe(false);
         model.step(-0.016, true);
-        expect(model.timeProperty.value).toBe(0);
+        expect(model.timer.timeProperty.value).toBe(0);
         model.step(0.016, true);
         model.restartTime();
         expect(model.canStepBackwardProperty.value).toBe(false);
@@ -65,7 +65,7 @@ for (const Model of [SingleSpringModel, DoubleSpringModel, PendulumModel, Double
         const first = snapshot(model);
         model.step(0.03, true);
         model.step(-0.016, true);
-        expect(model.timeProperty.value).toBeCloseTo(0.01, 12);
+        expect(model.timer.timeProperty.value).toBeCloseTo(0.01, 12);
         expect(snapshot(model)).toEqual(first);
         model.gravityProperty.value = 1;
         model.step(0.016, true);

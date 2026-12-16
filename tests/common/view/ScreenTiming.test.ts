@@ -41,7 +41,7 @@ describe("Simulation time in the view", () => {
   it("does not advance the stopwatch or replace graph history while paused", () => {
     const { model, stopwatch, graph, step } = fixture();
     step(0.02);
-    model.isPlayingProperty.value = false;
+    model.timer.isPlayingProperty.value = false;
     for (let i = 0; i < 2100; i++) {
       step(1 / 60);
     }
@@ -49,30 +49,30 @@ describe("Simulation time in the view", () => {
     expect(graph.addDataPoint).toHaveBeenCalledTimes(1);
   });
 
-  it("follows slow and fast playback and caps long frame intervals", () => {
+  it("follows slow and normal playback and caps long frame intervals", () => {
     const { model, stopwatch, step } = fixture();
-    model.timeSpeedProperty.value = TimeSpeed.SLOW;
+    model.timer.timeSpeedProperty.value = TimeSpeed.SLOW;
     step(0.02);
     expect(stopwatch.timeProperty.value).toBeCloseTo(0.01, 12);
-    model.timeSpeedProperty.value = TimeSpeed.FAST;
+    model.timer.timeSpeedProperty.value = TimeSpeed.NORMAL;
     step(0.02);
-    expect(stopwatch.timeProperty.value).toBeCloseTo(0.05, 12);
+    expect(stopwatch.timeProperty.value).toBeCloseTo(0.03, 12);
     step(1);
-    expect(stopwatch.timeProperty.value).toBeCloseTo(0.25, 12);
-    expect(stopwatch.timeProperty.value).toBeCloseTo(model.timeProperty.value, 12);
+    expect(stopwatch.timeProperty.value).toBeCloseTo(0.13, 12);
+    expect(stopwatch.timeProperty.value).toBeCloseTo(model.timer.timeProperty.value, 12);
   });
 
   it("follows manual steps while paused and discards graph data from the old future", () => {
     const { model, stopwatch, graph, view } = fixture();
-    model.isPlayingProperty.value = false;
-    model.timeSpeedProperty.value = TimeSpeed.FAST;
+    model.timer.isPlayingProperty.value = false;
+    model.timer.timeSpeedProperty.value = TimeSpeed.SLOW;
     model.step(0.016, true);
     BaseScreenView.prototype.step.call(view as never, 0.016);
     expect(stopwatch.timeProperty.value).toBeCloseTo(0.016, 12);
     model.step(-0.016, true);
     BaseScreenView.prototype.step.call(view as never, -0.016);
     expect(stopwatch.timeProperty.value).toBeCloseTo(0, 12);
-    expect(graph.discardDataFrom).toHaveBeenCalledExactlyOnceWith(model.timeProperty.value);
+    expect(graph.discardDataFrom).toHaveBeenCalledExactlyOnceWith(model.timer.timeProperty.value);
     expect(graph.addDataPoint).toHaveBeenCalledTimes(2);
   });
 
@@ -82,7 +82,7 @@ describe("Simulation time in the view", () => {
     const restartModelTime = Reflect.get(BaseScreenView.prototype, "restartModelTime") as () => void;
     restartModelTime.call(view);
     BaseScreenView.prototype.step.call(view as never, 1 / 60);
-    expect(model.timeProperty.value).toBe(0);
+    expect(model.timer.timeProperty.value).toBe(0);
     expect(stopwatch.timeProperty.value).toBeCloseTo(0.02, 12);
     expect(graph.discardDataFrom).not.toHaveBeenCalled();
   });
@@ -111,9 +111,9 @@ for (const [Model, View] of [
     try {
       model.step(0.02);
       View.prototype.step.call(view as never, 0.02);
-      expect(model.timeProperty.value).toBeCloseTo(0.02, 12);
+      expect(model.timer.timeProperty.value).toBeCloseTo(0.02, 12);
       View.prototype.step.call(view as never, 0);
-      expect(model.timeProperty.value).toBeCloseTo(0.02, 12);
+      expect(model.timer.timeProperty.value).toBeCloseTo(0.02, 12);
     } finally {
       model.dispose();
     }

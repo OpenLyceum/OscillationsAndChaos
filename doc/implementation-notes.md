@@ -17,7 +17,7 @@ main.ts
   └─ DoublePendulumScreen
 
 src/common/model/
-  ├─ BaseModel.ts           Template Method: time control + ODE stepping
+  ├─ BaseModel.ts           Template Method: ODE stepping + rewind over the template TimeModel
   ├─ RungeKuttaSolver.ts, AdaptiveRK45Solver.ts, ForestRuthPEFRLSolver.ts, DormandPrince87Solver.ts
   ├─ SolverType.ts, NominalTimeStep.ts
   └─ StatePropertyMapper.ts, Preset.ts, …
@@ -159,7 +159,9 @@ state, parameter, and derived properties.
 
 ## Time control and rewind
 
-`BaseModel` advances physics only while playing or for a forced manual step. Forward
+`BaseModel` composes the template-owned `src/common/TimeModel.ts` as `model.timer`
+(play/pause, Normal and Slow speeds at 1× and 0.5×, elapsed time). It
+advances physics only while playing or for a forced manual step. Forward
 steps save positions, velocities, and physical parameters in a bounded history of
 10,000 frames. Backward steps restore a recorded frame at or before the requested
 time (or the earliest retained frame), rather than integrating dissipative or

@@ -195,6 +195,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       tagName: "div",
       ariaRole: "application",
       accessibleName: StringManager.getInstance().getControlAccessibleNames().mass1StringProperty,
+      accessibleHelpText: StringManager.getInstance().getControlHelpText().springMassStringProperty,
       focusable: true,
       focusHighlight: "invisible",
     });
@@ -220,6 +221,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       tagName: "div",
       ariaRole: "application",
       accessibleName: StringManager.getInstance().getControlAccessibleNames().mass2StringProperty,
+      accessibleHelpText: StringManager.getInstance().getControlHelpText().springMassStringProperty,
       focusable: true,
       focusHighlight: "invisible",
     });
@@ -447,7 +449,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       },
       {
         name: propertyNames.timeStringProperty,
-        property: this.model.timeProperty,
+        property: this.model.timer.timeProperty,
         unit: "s",
       },
     ];

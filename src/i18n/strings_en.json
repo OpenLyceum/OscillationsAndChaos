@@ -313,6 +313,14 @@
       "xAxis": "X-axis quantity",
       "yAxis": "Y-axis quantity",
       "preset": "Preset configuration"
+    },
+    "controlHelpText": {
+      "preset": "Choose a preset configuration of physical parameters and initial conditions.",
+      "xAxis": "Choose the physical quantity plotted along the horizontal axis of the graph.",
+      "yAxis": "Choose the physical quantity plotted along the vertical axis of the graph.",
+      "springMass": "Drag vertically or use the up and down arrow keys to set the initial displacement, then release to oscillate.",
+      "pendulumBob": "Drag or use the arrow keys to set the pendulum's initial angle, then release to swing.",
+      "doublePendulumBob": "Drag or use the arrow keys to set this bob's initial position and explore chaotic motion."
     }
   },
   "keyboardShortcuts": {

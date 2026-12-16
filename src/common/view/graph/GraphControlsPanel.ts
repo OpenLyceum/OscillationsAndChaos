@@ -69,6 +69,7 @@ export class GraphControlsPanel {
     }));
 
     const controlNames = StringManager.getInstance().getControlAccessibleNames();
+    const controlHelpText = StringManager.getInstance().getControlHelpText();
     const xComboBox = new ComboBox(this.xPropertyProperty, xItems, listParent, {
       cornerRadius: 5,
       xMargin: 6,
@@ -79,6 +80,7 @@ export class GraphControlsPanel {
       listStroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
       highlightFill: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
       accessibleName: controlNames.xAxisStringProperty,
+      accessibleHelpText: controlHelpText.xAxisStringProperty,
     });
 
     const yItems = this.availableProperties.map((prop) => ({
@@ -101,6 +103,7 @@ export class GraphControlsPanel {
       listStroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
       highlightFill: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
       accessibleName: controlNames.yAxisStringProperty,
+      accessibleHelpText: controlHelpText.yAxisStringProperty,
     });
 
     // Create title in format "(Y vs X)"

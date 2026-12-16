@@ -192,6 +192,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       tagName: "div",
       ariaRole: "application",
       accessibleName: StringManager.getInstance().getControlAccessibleNames().upperBobStringProperty,
+      accessibleHelpText: StringManager.getInstance().getControlHelpText().doublePendulumBobStringProperty,
       focusable: true,
       focusHighlight: "invisible",
     });
@@ -215,6 +216,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       tagName: "div",
       ariaRole: "application",
       accessibleName: StringManager.getInstance().getControlAccessibleNames().lowerBobStringProperty,
+      accessibleHelpText: StringManager.getInstance().getControlHelpText().doublePendulumBobStringProperty,
       focusable: true,
       focusHighlight: "invisible",
     });
@@ -512,7 +514,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       },
       {
         name: propertyNames.timeStringProperty,
-        property: this.model.timeProperty,
+        property: this.model.timer.timeProperty,
         unit: "s",
       },
     ];
@@ -758,7 +760,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
     this.rod2Node.setLine(bob1ViewPos.x, bob1ViewPos.y, bob2ViewPos.x, bob2ViewPos.y);
 
     // Render-only updates (including paused frames) must not age the trail.
-    const time = this.model.timeProperty.value;
+    const time = this.model.timer.timeProperty.value;
     let last = this.trail.at(-1);
     if (last && time < last.time) {
       while (last && last.time >= time) {

@@ -86,7 +86,7 @@ describe("DoublePendulumModel", () => {
 
   it("steps the upper bob back toward vertical from a displaced rest state", () => {
     model = new DoublePendulumModel(oscillationsAndChaosPreferences);
-    model.isPlayingProperty.value = false;
+    model.timer.isPlayingProperty.value = false;
     model.dampingProperty.value = 0;
     model.angle1Property.value = 0.4;
     model.angle2Property.value = 0;

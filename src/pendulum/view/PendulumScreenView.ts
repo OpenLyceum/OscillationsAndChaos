@@ -147,6 +147,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
       tagName: "div",
       ariaRole: "application",
       accessibleName: StringManager.getInstance().getControlAccessibleNames().pendulumBobStringProperty,
+      accessibleHelpText: StringManager.getInstance().getControlHelpText().pendulumBobStringProperty,
       focusable: true,
       focusHighlight: "invisible",
     });
@@ -316,7 +317,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
       },
       {
         name: propertyNames.timeStringProperty,
-        property: this.model.timeProperty,
+        property: this.model.timer.timeProperty,
         unit: "s",
       },
     ];

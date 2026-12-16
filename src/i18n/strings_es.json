@@ -313,6 +313,14 @@
       "xAxis": "Magnitud del eje X",
       "yAxis": "Magnitud del eje Y",
       "preset": "Configuración predefinida"
+    },
+    "controlHelpText": {
+      "preset": "Elegir una configuración predefinida de parámetros físicos y condiciones iniciales.",
+      "xAxis": "Elegir la magnitud física representada en el eje horizontal de la gráfica.",
+      "yAxis": "Elegir la magnitud física representada en el eje vertical de la gráfica.",
+      "springMass": "Arrastrar verticalmente o usar las flechas arriba y abajo para fijar el desplazamiento inicial y soltar para oscilar.",
+      "pendulumBob": "Arrastrar o usar las flechas para fijar el ángulo inicial del péndulo y soltar para oscilar.",
+      "doublePendulumBob": "Arrastrar o usar las flechas para fijar la posición inicial de esta masa y explorar el movimiento caótico."
     }
   },
   "keyboardShortcuts": {

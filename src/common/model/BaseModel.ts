@@ -6,17 +6,19 @@
  * implement getState(), setState(), and getDerivatives() to define their specific physics.
  *
  * Responsibilities:
- * - Manages time control (play/pause, time speed, manual stepping)
+ * - Composes the template TimeModel (play/pause, time speed, elapsed time) and adds
+ *   manual stepping, a dt cap and rewind history on top of it
  * - Handles ODE solver selection and configuration
  * - Coordinates physics integration via strategy pattern (ODESolver)
  * - Provides common reset functionality for time-related properties
  */
 
 import { assert } from "scenerystack";
-import { BooleanProperty, EnumerationProperty, NumberProperty } from "scenerystack/axon";
+import { BooleanProperty, type NumberProperty } from "scenerystack/axon";
 import { TimeSpeed } from "scenerystack/scenery-phet";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
+import { TimeModel } from "../TimeModel.js";
 import { AdaptiveRK45Solver } from "./AdaptiveRK45Solver.js";
 import { DormandPrince87Solver } from "./DormandPrince87Solver.js";
 import { ForestRuthPEFRLSolver } from "./ForestRuthPEFRLSolver.js";
@@ -30,10 +32,14 @@ import { SolverType } from "./SolverType.js";
  * Handles time management, play/pause state, and physics stepping.
  */
 export abstract class BaseModel {
-  // Time control properties (common to all simulations)
-  public readonly isPlayingProperty: BooleanProperty;
-  public readonly timeSpeedProperty: EnumerationProperty<TimeSpeed>;
-  public readonly timeProperty: NumberProperty;
+  /** Play/pause, speed and elapsed time. Rewind history lives here in BaseModel. */
+  public readonly timer = new TimeModel({
+    initiallyPlaying: true,
+    timeSpeedMultipliers: new Map([
+      [TimeSpeed.NORMAL, 1],
+      [TimeSpeed.SLOW, 0.5],
+    ]),
+  });
   public readonly canStepBackwardProperty = new BooleanProperty(false);
 
   // Bound memory while retaining roughly three minutes at 60 frames per second.
@@ -62,13 +68,6 @@ export abstract class BaseModel {
   protected constructor(preferences: OscillationsAndChaosPreferencesModel, supportsPEFRL: boolean = true) {
     this.preferences = preferences;
     this.supportsPEFRL = supportsPEFRL;
-    // Initialize time control properties
-    this.timeProperty = new NumberProperty(0.0);
-
-    this.isPlayingProperty = new BooleanProperty(true);
-
-    this.timeSpeedProperty = new EnumerationProperty(TimeSpeed.NORMAL);
-
     // Create initial physics solver based on preference
     this.solver = this.createSolver(this.preferences.solverTypeProperty.value);
 
@@ -116,8 +115,7 @@ export abstract class BaseModel {
    */
   protected resetCommon(): void {
     this.restartTime();
-    this.isPlayingProperty.reset();
-    this.timeSpeedProperty.reset();
+    this.timer.reset();
   }
 
   /**
@@ -132,12 +130,12 @@ export abstract class BaseModel {
     assert?.(Number.isFinite(dt), "dt must be finite");
 
     // Only step if playing (unless forced for manual stepping)
-    if (dt === 0 || !(this.isPlayingProperty.value || forceStep)) {
+    if (dt === 0 || !(this.timer.isPlayingProperty.value || forceStep)) {
       return;
     }
 
     if (dt < 0) {
-      this.restorePreviousState(Math.max(0, this.timeProperty.value + dt));
+      this.restorePreviousState(Math.max(0, this.timer.timeProperty.value + dt));
       return;
     }
 
@@ -147,7 +145,7 @@ export abstract class BaseModel {
     const cappedDt = Math.min(Math.abs(dt), MAX_DT) * Math.sign(dt);
 
     // Apply time speed multiplier (only when auto-playing, not for manual steps)
-    const timeSpeedMultiplier = forceStep ? 1.0 : this.getTimeSpeedMultiplier();
+    const timeSpeedMultiplier = forceStep ? 1.0 : this.timer.speedMultiplier;
     const adjustedDt = cappedDt * timeSpeedMultiplier;
 
     // Get the current state from the subclass
@@ -162,7 +160,7 @@ export abstract class BaseModel {
     );
 
     this.history.push({
-      time: this.timeProperty.value,
+      time: this.timer.timeProperty.value,
       state: state.slice(),
       parameters: this.getHistoryParameters().map((property) => ({ property, value: property.value })),
     });
@@ -174,7 +172,7 @@ export abstract class BaseModel {
     // Check each step so changing damping immediately switches integration methods.
     const solver =
       this.solver instanceof ForestRuthPEFRLSolver && !this.isPEFRLCompatible() ? this.dampedSolver : this.solver;
-    const newTime = solver.step(state, this.getDerivatives.bind(this), this.timeProperty.value, adjustedDt);
+    const newTime = solver.step(state, this.getDerivatives.bind(this), this.timer.timeProperty.value, adjustedDt);
 
     // Validate computed time
     assert?.(Number.isFinite(newTime), "newTime must be finite");
@@ -183,7 +181,7 @@ export abstract class BaseModel {
     this.setState(state);
 
     // Update time
-    this.timeProperty.value = newTime;
+    this.timer.timeProperty.value = newTime;
     this.canStepBackwardProperty.value = true;
   }
 
@@ -191,7 +189,7 @@ export abstract class BaseModel {
   public restartTime(): void {
     this.history.length = 0;
     this.canStepBackwardProperty.value = false;
-    this.timeProperty.value = 0;
+    this.timer.timeProperty.value = 0;
   }
 
   /** Restore a recorded frame at or before the requested time, never integrate backward. */
@@ -211,26 +209,12 @@ export abstract class BaseModel {
       property.value = value;
     }
     this.setState(snapshot.state);
-    this.timeProperty.value = snapshot.time;
+    this.timer.timeProperty.value = snapshot.time;
     this.canStepBackwardProperty.value = this.history.length > 0;
   }
 
   /** Physical parameters must be restored together with positions and velocities. */
   protected abstract getHistoryParameters(): NumberProperty[];
-
-  /**
-   * Get the time speed multiplier based on the current time speed setting.
-   */
-  private getTimeSpeedMultiplier(): number {
-    const timeSpeed = this.timeSpeedProperty.value;
-    if (timeSpeed === TimeSpeed.SLOW) {
-      return 0.5;
-    } else if (timeSpeed === TimeSpeed.FAST) {
-      return 2.0;
-    } else {
-      return 1.0; // NORMAL
-    }
-  }
 
   /**
    * Get the current state vector for physics integration.
@@ -269,9 +253,7 @@ export abstract class BaseModel {
     this.preferences.nominalTimeStepProperty.unlink(this.nominalTimeStepListener);
     this.history.length = 0;
     this.canStepBackwardProperty.dispose();
-    this.timeProperty.dispose();
-    this.isPlayingProperty.dispose();
-    this.timeSpeedProperty.dispose();
+    this.timer.dispose();
   }
 }
 

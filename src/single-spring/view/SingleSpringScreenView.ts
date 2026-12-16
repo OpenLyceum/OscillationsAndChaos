@@ -153,6 +153,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
       tagName: "div",
       ariaRole: "application",
       accessibleName: StringManager.getInstance().getControlAccessibleNames().massStringProperty,
+      accessibleHelpText: StringManager.getInstance().getControlHelpText().springMassStringProperty,
       focusable: true,
       focusHighlight: "invisible",
     });
@@ -352,7 +353,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
       },
       {
         name: propertyNames.timeStringProperty,
-        property: this.model.timeProperty,
+        property: this.model.timer.timeProperty,
         unit: "s",
       },
     ];

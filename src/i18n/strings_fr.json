@@ -313,6 +313,14 @@
       "xAxis": "Grandeur de l'axe X",
       "yAxis": "Grandeur de l'axe Y",
       "preset": "Configuration prédéfinie"
+    },
+    "controlHelpText": {
+      "preset": "Choisir une configuration prédéfinie des paramètres physiques et des conditions initiales.",
+      "xAxis": "Choisir la grandeur physique tracée sur l'axe horizontal du graphique.",
+      "yAxis": "Choisir la grandeur physique tracée sur l'axe vertical du graphique.",
+      "springMass": "Glisser verticalement ou utiliser les flèches haut et bas pour fixer le déplacement initial, puis relâcher pour osciller.",
+      "pendulumBob": "Glisser ou utiliser les flèches pour régler l'angle initial du pendule, puis relâcher pour osciller.",
+      "doublePendulumBob": "Glisser ou utiliser les flèches pour régler la position initiale de cette masse et explorer le mouvement chaotique."
     }
   },
   "keyboardShortcuts": {

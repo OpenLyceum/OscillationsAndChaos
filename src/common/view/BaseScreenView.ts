@@ -16,14 +16,7 @@
  * - createScreenSummaryContent() - return the screen's *ScreenSummaryContent instance
  */
 
-import {
-  BooleanProperty,
-  DerivedProperty,
-  type EnumerationProperty,
-  Property,
-  type TProperty,
-  type TReadOnlyProperty,
-} from "scenerystack/axon";
+import { BooleanProperty, DerivedProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, type Range, Vector2 } from "scenerystack/dot";
 import { optionize } from "scenerystack/phet-core";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
@@ -39,17 +32,18 @@ import {
   Stopwatch,
   StopwatchNode,
   TimeControlNode,
-  type TimeSpeed,
 } from "scenerystack/scenery-phet";
 import type { DialogOptions } from "scenerystack/sim";
 import { Dialog, type ScreenSummaryContent, ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { ComboBox, Panel } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 import type { Preset } from "../model/Preset.js";
 import OscillationsAndChaosHotkeyData from "../OscillationsAndChaosHotkeyData.js";
+import type { TimeModel } from "../TimeModel.js";
 import SimulationAnnouncer from "../util/SimulationAnnouncer.js";
 import { GRAPH_LEFT_MARGIN, GRAPH_TO_VECTOR_PANEL_SPACING } from "./DialogAndPanelConstants.js";
 import { FONT_SIZE_BODY_TEXT, FONT_SIZE_SECONDARY_LABEL } from "./FontSizeConstants.js";
@@ -71,9 +65,7 @@ import { VectorControlPanel } from "./VectorControlPanel.js";
  */
 export type TimeControllableModel = {
   readonly preferences: OscillationsAndChaosPreferencesModel;
-  isPlayingProperty: BooleanProperty;
-  timeSpeedProperty: EnumerationProperty<TimeSpeed>;
-  timeProperty: TProperty<number>;
+  readonly timer: TimeModel;
   canStepBackwardProperty: BooleanProperty;
   restartTime(): void;
   reset(): void;
@@ -169,7 +161,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     );
     super(options);
     this.model = model;
-    this.lastModelTime = model.timeProperty.value;
+    this.lastModelTime = model.timer.timeProperty.value;
 
     // Initialize vector visualization properties with provided initial values
     this.showVelocityProperty = new BooleanProperty(options.showVelocity);
@@ -473,18 +465,19 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     const manualStepSize = 0.016; // ~1 frame at 60 FPS
 
     // Create derived property: stepper buttons enabled only when paused
-    const stepperEnabledProperty = new DerivedProperty([this.model.isPlayingProperty], (isPlaying) => !isPlaying);
+    const stepperEnabledProperty = new DerivedProperty([this.model.timer.isPlayingProperty], (isPlaying) => !isPlaying);
     this.disposeEmitter.addListener(() => stepperEnabledProperty.dispose());
 
     const backwardEnabledProperty = new DerivedProperty(
-      [this.model.isPlayingProperty, this.model.canStepBackwardProperty],
+      [this.model.timer.isPlayingProperty, this.model.canStepBackwardProperty],
       (isPlaying, canStepBackward) => !isPlaying && canStepBackward,
     );
     this.disposeEmitter.addListener(() => backwardEnabledProperty.dispose());
 
     // Time controls (play/pause and speed)
-    const timeControlNode = new TimeControlNode(this.model.isPlayingProperty, {
-      timeSpeedProperty: this.model.timeSpeedProperty,
+    const timeControlNode = new TimeControlNode(this.model.timer.isPlayingProperty, {
+      timeSpeedProperty: this.model.timer.timeSpeedProperty,
+      timeSpeeds: [...this.model.timer.timeSpeeds],
       playPauseStepButtonOptions: {
         includeStepForwardButton: true,
         includeStepBackwardButton: true,
@@ -524,11 +517,14 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     this.addChild(timeControlNode);
 
     // Reset button
+    const a11yStrings = this.getA11yStrings();
+    const resetUtterance = new Utterance({ alert: a11yStrings.simulationResetStringProperty });
     const resetButton = new ResetAllButton({
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       listener: () => {
         this.model.reset();
         this.reset();
+        this.addAccessibleContextResponse(resetUtterance);
       },
       right: this.layoutBounds.maxX - 10,
       bottom: this.layoutBounds.maxY - 10,
@@ -573,7 +569,6 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
 
     // Add comprehensive keyboard shortcuts for accessibility
     // Using global keyboard listener so shortcuts work regardless of focus
-    const a11yStrings = this.getA11yStrings();
     const keyboardListener = KeyboardListener.createGlobal(this, {
       keys: [
         ...OscillationsAndChaosHotkeyData.RESET_KEYS,
@@ -587,16 +582,17 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
           this.model.reset();
           this.reset();
           SimulationAnnouncer.announceSimulationReset(a11yStrings.simulationResetStringProperty.value);
+          this.addAccessibleContextResponse(resetUtterance);
         } else if (keysPressed === "space") {
           // Toggle play/pause with Space key
-          this.model.isPlayingProperty.value = !this.model.isPlayingProperty.value;
-          const announcement = this.model.isPlayingProperty.value
+          this.model.timer.isPlayingProperty.value = !this.model.timer.isPlayingProperty.value;
+          const announcement = this.model.timer.isPlayingProperty.value
             ? a11yStrings.simulationPlayingStringProperty.value
             : a11yStrings.simulationPausedStringProperty.value;
           SimulationAnnouncer.announceSimulationState(this.model.preferences, announcement);
         } else if (
           keysPressed === "arrowLeft" &&
-          !this.model.isPlayingProperty.value &&
+          !this.model.timer.isPlayingProperty.value &&
           this.model.canStepBackwardProperty.value
         ) {
           // Step backward with Left Arrow (only when paused)
@@ -606,7 +602,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
             this.model.preferences,
             a11yStrings.steppedBackwardStringProperty.value,
           );
-        } else if (keysPressed === "arrowRight" && !this.model.isPlayingProperty.value) {
+        } else if (keysPressed === "arrowRight" && !this.model.timer.isPlayingProperty.value) {
           // Step forward with Right Arrow (only when paused)
           this.model.step(manualStepSize, true);
           this.step(manualStepSize);
@@ -628,15 +624,15 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     const handleVisibilityChange = () => {
       if (document.hidden) {
         // Tab became hidden
-        if (this.model.preferences.autoPauseWhenTabHiddenProperty.value && this.model.isPlayingProperty.value) {
+        if (this.model.preferences.autoPauseWhenTabHiddenProperty.value && this.model.timer.isPlayingProperty.value) {
           // Store that we were playing before hiding
           this.wasPlayingBeforeHidden = true;
           // Pause the simulation
-          this.model.isPlayingProperty.value = false;
+          this.model.timer.isPlayingProperty.value = false;
         }
       } else if (this.model.preferences.autoPauseWhenTabHiddenProperty.value && this.wasPlayingBeforeHidden) {
         // Tab became visible — restore playing state
-        this.model.isPlayingProperty.value = true;
+        this.model.timer.isPlayingProperty.value = true;
         this.wasPlayingBeforeHidden = false;
       }
     };
@@ -659,7 +655,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    * Reset method that subclasses can override to add custom reset behavior.
    */
   public reset(): void {
-    this.lastModelTime = this.model.timeProperty.value;
+    this.lastModelTime = this.model.timer.timeProperty.value;
     // Reset the stopwatch if it exists
     if (this.stopwatch) {
       this.stopwatch.reset();
@@ -692,7 +688,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    * @param dt - Time step in seconds (can be negative for backward stepping)
    */
   public override step(_dt: number): void {
-    const time = this.model.timeProperty.value;
+    const time = this.model.timer.timeProperty.value;
     const elapsed = time - this.lastModelTime;
     this.lastModelTime = time;
     if (elapsed === 0) {
@@ -717,20 +713,25 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    */
   private setupAccessibilityListeners(): void {
     const a11yStrings = this.getA11yStrings();
+    const stateResponseUtterance = new Utterance();
 
     // Announce when play state changes
-    this.lazyLinkProperty(this.model.isPlayingProperty, (isPlaying) => {
-      const announcement = isPlaying
-        ? a11yStrings.simulationStartedStringProperty.value
-        : a11yStrings.simulationPausedStringProperty.value;
-      SimulationAnnouncer.announceSimulationState(this.model.preferences, announcement);
+    this.lazyLinkProperty(this.model.timer.isPlayingProperty, (isPlaying) => {
+      const announcementProperty = isPlaying
+        ? a11yStrings.simulationStartedStringProperty
+        : a11yStrings.simulationPausedStringProperty;
+      SimulationAnnouncer.announceSimulationState(this.model.preferences, announcementProperty.value);
+      stateResponseUtterance.alert = announcementProperty;
+      this.addAccessibleContextResponse(stateResponseUtterance);
     });
 
     // Announce when speed changes
-    this.lazyLinkProperty(this.model.timeSpeedProperty, (speed) => {
+    this.lazyLinkProperty(this.model.timer.timeSpeedProperty, (speed) => {
       const template = a11yStrings.speedChangedStringProperty.value;
       const announcement = template.replace("{{speed}}", speed.name);
       SimulationAnnouncer.announceSimulationState(this.model.preferences, announcement);
+      stateResponseUtterance.alert = announcement;
+      this.addAccessibleContextResponse(stateResponseUtterance);
     });
   }
 
@@ -782,6 +783,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
       listStroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
       highlightFill: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
       accessibleName: StringManager.getInstance().getControlAccessibleNames().presetStringProperty,
+      accessibleHelpText: StringManager.getInstance().getControlHelpText().presetStringProperty,
     });
 
     const presetLabel = new Text(presetLabels.labelStringProperty, {
@@ -863,9 +865,20 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     this.presetProperty = presetProperty;
 
     // Listen for preset changes to apply configuration
+    const a11yStrings = this.getA11yStrings();
+    const presetResponseUtterance = new Utterance();
     this.linkProperty(presetProperty, (preset) => {
       if (preset !== "Custom" && !this.isApplyingPreset) {
         applyPresetCallback(preset);
+      }
+    });
+    this.lazyLinkProperty(presetProperty, (preset) => {
+      if (preset !== "Custom") {
+        presetResponseUtterance.alert = a11yStrings.presetAppliedStringProperty.value.replace(
+          "{{preset}}",
+          preset.nameProperty.value,
+        );
+        this.addAccessibleContextResponse(presetResponseUtterance);
       }
     });
 

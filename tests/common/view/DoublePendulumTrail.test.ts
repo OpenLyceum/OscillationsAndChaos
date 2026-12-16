@@ -38,7 +38,7 @@ it("preserves the trail during pause and removes the abandoned future on rewind"
     step(0.016);
     const first = points().map((point) => point.copy());
     step(0.016);
-    model.isPlayingProperty.value = false;
+    model.timer.isPlayingProperty.value = false;
     const paused = points().map((point) => point.copy());
     for (let i = 0; i < 600; i++) {
       model.step(1 / 60);
@@ -47,7 +47,7 @@ it("preserves the trail during pause and removes the abandoned future on rewind"
     expect(points()).toEqual(paused);
     step(-0.016);
     expect(points()).toEqual(first);
-    expect(trail.every(({ time }) => time <= model.timeProperty.value)).toBe(true);
+    expect(trail.every(({ time }) => time <= model.timer.timeProperty.value)).toBe(true);
     model.reset();
     view.reset();
     expect(trail.map(({ time }) => time)).toEqual([0]);

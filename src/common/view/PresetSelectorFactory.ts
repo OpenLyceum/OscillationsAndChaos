@@ -66,5 +66,6 @@ export function createPresetSelector(
     listStroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
     highlightFill: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
     accessibleName: StringManager.getInstance().getControlAccessibleNames().presetStringProperty,
+    accessibleHelpText: StringManager.getInstance().getControlHelpText().presetStringProperty,
   });
 }

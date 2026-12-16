@@ -14,16 +14,16 @@ describe("SingleSpringModel", () => {
 
     expect(model.positionProperty.value).toBeCloseTo(1, 6);
     expect(model.velocityProperty.value).toBeCloseTo(0, 6);
-    expect(model.timeProperty.value).toBeCloseTo(0, 6);
+    expect(model.timer.timeProperty.value).toBeCloseTo(0, 6);
   });
 
   it("advances time on a forced step while paused", () => {
     model = new SingleSpringModel(new OscillationsAndChaosPreferencesModel());
-    model.isPlayingProperty.value = false;
+    model.timer.isPlayingProperty.value = false;
 
     model.step(0.05, true);
 
-    expect(model.timeProperty.value).toBeGreaterThan(0);
+    expect(model.timer.timeProperty.value).toBeGreaterThan(0);
   });
 
   it("reset restores initial state and time", () => {
@@ -36,12 +36,12 @@ describe("SingleSpringModel", () => {
 
     expect(model.positionProperty.value).toBeCloseTo(model.positionProperty.initialValue, 6);
     expect(model.velocityProperty.value).toBeCloseTo(0, 6);
-    expect(model.timeProperty.value).toBeCloseTo(0, 6);
+    expect(model.timer.timeProperty.value).toBeCloseTo(0, 6);
   });
 
   it("displaced mass gains nonzero velocity when stepped", () => {
     model = new SingleSpringModel(new OscillationsAndChaosPreferencesModel());
-    model.isPlayingProperty.value = false;
+    model.timer.isPlayingProperty.value = false;
     model.positionProperty.value = 2;
     model.velocityProperty.value = 0;
 

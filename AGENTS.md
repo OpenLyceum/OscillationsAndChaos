@@ -55,7 +55,6 @@ per-screen `get*ScreenSummaryStrings()` / `get*VoicingStrings()` accessors.
 - **View-side topical constants:** layout/visualization numerics stay under `src/common/view/*Constants.ts`.
   Shared accessibility delays live in root `OscillationsAndChaosConstants.ts` (re-exported from
   `src/common/util/AccessibilityDelayConstants.ts`).
-- **Domain clock:** `BaseModel` owns play/pause and forced stepping instead of composing fleet-standard `TimeModel`.
 - **Biome `style.noNonNullAssertion`** is disabled only for `AdaptiveRK45Solver.ts`, `DormandPrince87Solver.ts`,
   `ForestRuthPEFRLSolver.ts`, and `RungeKuttaSolver.ts`. Their integration loops index state and stage arrays
   bounded by the state dimension.
