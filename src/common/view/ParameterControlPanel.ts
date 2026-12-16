@@ -107,6 +107,7 @@ export class ParameterControlPanel extends Panel {
     // Create parameter controls
     const parameterControls = parameters.map((paramConfig) => {
       const controlOptions: NumberControlOptions = {
+        accessibleName: paramConfig.labelProperty,
         delta: paramConfig.delta,
         numberDisplayOptions: {
           decimalPlaces: paramConfig.decimalPlaces,

@@ -781,6 +781,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    */
   protected createNumberControl(parameter: ControlPanelParameter): NumberControl {
     return new NumberControl(parameter.labelProperty, parameter.property, parameter.range, {
+      accessibleName: parameter.labelProperty,
       delta: parameter.delta,
       numberDisplayOptions: {
         decimalPlaces: parameter.decimalPlaces,
