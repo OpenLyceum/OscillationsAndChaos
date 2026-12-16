@@ -1,0 +1,77 @@
+/**
+ * Drag listener for one bob of the double pendulum, by pointer or by keyboard.
+ * Dragging sets the bob's angle about its pivot (the fixed pivot for the upper bob,
+ * the upper bob for the lower one), stops its rotation and clears the trail.
+ * Left/Right arrows change the angle. Start and release are announced.
+ */
+
+import { StringUtils } from "scenerystack";
+import type { BooleanProperty, Property, TReadOnlyProperty } from "scenerystack/axon";
+import type { Vector2 } from "scenerystack/dot";
+import { RichDragListener } from "scenerystack/scenery";
+import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
+import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
+import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
+
+export type BobDragListenerOptions = {
+  angleProperty: Property<number>;
+  angularVelocityProperty: Property<number>;
+  /** The point this bob swings about, in the view's local coordinates. */
+  pivotViewPosition: () => Vector2;
+  /** Converts a pointer's global point to the view's local coordinates. */
+  globalToLocalPoint: (globalPoint: Vector2) => Vector2;
+  isDraggingProperty: BooleanProperty;
+  preferences: OscillationsAndChaosPreferencesModel;
+  /** Announced when a drag starts. */
+  draggingStringProperty: TReadOnlyProperty<string>;
+  /** Announced on release; `{{angle}}` is replaced with the angle in degrees. */
+  releasedAtStringProperty: TReadOnlyProperty<string>;
+  /** Called on every drag step (the view clears the trail). */
+  onDrag: () => void;
+};
+
+export function createBobDragListener(options: BobDragListenerOptions): RichDragListener {
+  const { angleProperty, angularVelocityProperty, isDraggingProperty, preferences } = options;
+
+  const start = (): void => {
+    isDraggingProperty.value = true;
+    SimulationAnnouncer.announceDragInteraction(preferences, options.draggingStringProperty.value);
+  };
+
+  const end = (): void => {
+    isDraggingProperty.value = false;
+    const angleDegrees = StringUtils.toFixedNumberLTR((angleProperty.value * 180) / Math.PI, 1);
+    const template = options.releasedAtStringProperty.value;
+    SimulationAnnouncer.announceDragInteraction(preferences, template.replace("{{angle}}", angleDegrees));
+  };
+
+  const setAngle = (angle: number): void => {
+    angleProperty.value = angle;
+    angularVelocityProperty.value = 0;
+    options.onDrag();
+  };
+
+  return new RichDragListener({
+    dragListenerOptions: {
+      translateNode: false,
+      start: start,
+      drag: (event) => {
+        const delta = options.globalToLocalPoint(event.pointer.point).minus(options.pivotViewPosition());
+        setAngle(Math.atan2(delta.x, delta.y));
+      },
+      end: end,
+    },
+    keyboardDragListenerOptions: {
+      keyboardDragDirection: "leftRight",
+      dragDelta: 0.05,
+      shiftDragDelta: 0.01,
+      start: start,
+      drag: (_event, listener) => {
+        setAngle(angleProperty.value + listener.modelDelta.x);
+      },
+      end: end,
+    },
+  });
+}
+
+OscillationsAndChaosNamespace.register("createBobDragListener", createBobDragListener);

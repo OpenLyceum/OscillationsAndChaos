@@ -9,24 +9,13 @@ import { Range, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
-import {
-  Circle,
-  KeyboardListener,
-  Line,
-  type Node,
-  Path,
-  RichDragListener,
-  RichText,
-  Text,
-  VBox,
-} from "scenerystack/scenery";
+import { Circle, KeyboardListener, Line, type Node, Path, RichText, Text, VBox } from "scenerystack/scenery";
 import { FormulaNode, PhetFont } from "scenerystack/scenery-phet";
 import type { ScreenSummaryContent } from "scenerystack/sim";
 import type { Preset } from "../../common/model/Preset.js";
 import OscillationsAndChaosHotkeyData from "../../common/OscillationsAndChaosHotkeyData.js";
 import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
-import type { PlottableProperty } from "../../common/view/graph/PlottableProperty.js";
 import { ParameterControlPanel } from "../../common/view/ParameterControlPanel.js";
 import { PendulumLabProtractorNode } from "../../common/view/PendulumLabProtractorNode.js";
 import type { PresetOption } from "../../common/view/PresetSelectorFactory.js";
@@ -43,6 +32,8 @@ import {
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { DoublePendulumModel } from "../model/DoublePendulumModel.js";
 import { DoublePendulumPresets } from "../model/DoublePendulumPresets.js";
+import { createBobDragListener } from "./createBobDragListener.js";
+import { createDoublePendulumPlottableProperties } from "./createDoublePendulumPlottableProperties.js";
 import { DoublePendulumScreenSummaryContent } from "./DoublePendulumScreenSummaryContent.js";
 
 export type DoublePendulumScreenViewOptions = BaseScreenViewOptions;
@@ -239,123 +230,37 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
 
     this.addDisposableInputListener(
       this.bob1Node,
-      new RichDragListener({
-        dragListenerOptions: {
-          translateNode: false,
-          start: () => {
-            this.isDraggingProperty.value = true;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.draggingUpperBobStringProperty.value,
-            );
-          },
-          drag: (event) => {
-            const parentPoint = this.globalToLocalPoint(event.pointer.point);
-            const delta = parentPoint.minus(this.pivotPoint);
-            const angle = Math.atan2(delta.x, delta.y);
-            this.model.angle1Property.value = angle;
-            this.model.angularVelocity1Property.value = 0;
-            this.clearTrail();
-          },
-          end: () => {
-            this.isDraggingProperty.value = false;
-            const angleDegrees = StringUtils.toFixedNumberLTR((this.model.angle1Property.value * 180) / Math.PI, 1);
-            const template = this.a11yStrings.upperBobReleasedAtStringProperty.value;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              template.replace("{{angle}}", angleDegrees),
-            );
-          },
-        },
-        keyboardDragListenerOptions: {
-          keyboardDragDirection: "leftRight",
-          dragDelta: 0.05,
-          shiftDragDelta: 0.01,
-          start: () => {
-            this.isDraggingProperty.value = true;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.draggingUpperBobStringProperty.value,
-            );
-          },
-          drag: (_event, listener) => {
-            this.model.angle1Property.value += listener.modelDelta.x;
-            this.model.angularVelocity1Property.value = 0;
-            this.clearTrail();
-          },
-          end: () => {
-            this.isDraggingProperty.value = false;
-            const angleDegrees = StringUtils.toFixedNumberLTR((this.model.angle1Property.value * 180) / Math.PI, 1);
-            const template = this.a11yStrings.upperBobReleasedAtStringProperty.value;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              template.replace("{{angle}}", angleDegrees),
-            );
-          },
-        },
+      createBobDragListener({
+        angleProperty: this.model.angle1Property,
+        angularVelocityProperty: this.model.angularVelocity1Property,
+        pivotViewPosition: () => this.pivotPoint,
+        globalToLocalPoint: (point) => this.globalToLocalPoint(point),
+        isDraggingProperty: this.isDraggingProperty,
+        preferences: this.model.preferences,
+        draggingStringProperty: this.a11yStrings.draggingUpperBobStringProperty,
+        releasedAtStringProperty: this.a11yStrings.upperBobReleasedAtStringProperty,
+        onDrag: () => this.clearTrail(),
       }),
     );
 
+    // The lower bob swings about the upper bob
     this.addDisposableInputListener(
       this.bob2Node,
-      new RichDragListener({
-        dragListenerOptions: {
-          translateNode: false,
-          start: () => {
-            this.isDraggingProperty.value = true;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.draggingLowerBobStringProperty.value,
-            );
-          },
-          drag: (event) => {
-            const parentPoint = this.globalToLocalPoint(event.pointer.point);
-            const angle1 = this.model.angle1Property.value;
-            const length1 = this.model.length1Property.value;
-            const bob1ModelPos = new Vector2(length1 * Math.sin(angle1), length1 * Math.cos(angle1));
-            const bob1ViewPos = this.modelViewTransform.modelToViewPosition(bob1ModelPos);
-            const delta = parentPoint.minus(bob1ViewPos);
-            const angle = Math.atan2(delta.x, delta.y);
-            this.model.angle2Property.value = angle;
-            this.model.angularVelocity2Property.value = 0;
-            this.clearTrail();
-          },
-          end: () => {
-            this.isDraggingProperty.value = false;
-            const angleDegrees = StringUtils.toFixedNumberLTR((this.model.angle2Property.value * 180) / Math.PI, 1);
-            const template = this.a11yStrings.lowerBobReleasedAtStringProperty.value;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              template.replace("{{angle}}", angleDegrees),
-            );
-          },
+      createBobDragListener({
+        angleProperty: this.model.angle2Property,
+        angularVelocityProperty: this.model.angularVelocity2Property,
+        pivotViewPosition: () => {
+          const angle1 = this.model.angle1Property.value;
+          const length1 = this.model.length1Property.value;
+          const bob1ModelPos = new Vector2(length1 * Math.sin(angle1), length1 * Math.cos(angle1));
+          return this.modelViewTransform.modelToViewPosition(bob1ModelPos);
         },
-        keyboardDragListenerOptions: {
-          keyboardDragDirection: "leftRight",
-          dragDelta: 0.05,
-          shiftDragDelta: 0.01,
-          start: () => {
-            this.isDraggingProperty.value = true;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.draggingLowerBobStringProperty.value,
-            );
-          },
-          drag: (_event, listener) => {
-            this.model.angle2Property.value += listener.modelDelta.x;
-            this.model.angularVelocity2Property.value = 0;
-            this.clearTrail();
-          },
-          end: () => {
-            this.isDraggingProperty.value = false;
-            const angleDegrees = StringUtils.toFixedNumberLTR((this.model.angle2Property.value * 180) / Math.PI, 1);
-            const template = this.a11yStrings.lowerBobReleasedAtStringProperty.value;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              template.replace("{{angle}}", angleDegrees),
-            );
-          },
-        },
+        globalToLocalPoint: (point) => this.globalToLocalPoint(point),
+        isDraggingProperty: this.isDraggingProperty,
+        preferences: this.model.preferences,
+        draggingStringProperty: this.a11yStrings.draggingLowerBobStringProperty,
+        releasedAtStringProperty: this.a11yStrings.lowerBobReleasedAtStringProperty,
+        onDrag: () => this.clearTrail(),
       }),
     );
 
@@ -465,59 +370,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
     this.applyPreset(this.presets[0]);
 
     // Create configurable graph with available properties
-    const propertyNames = this.stringManager.getGraphPropertyNames();
-    const availableProperties: PlottableProperty[] = [
-      {
-        name: propertyNames.angle1StringProperty,
-        property: this.model.angle1Property,
-        unit: "rad",
-      },
-      {
-        name: propertyNames.angle2StringProperty,
-        property: this.model.angle2Property,
-        unit: "rad",
-      },
-      {
-        name: propertyNames.angularVelocity1StringProperty,
-        property: this.model.angularVelocity1Property,
-        unit: "rad/s",
-      },
-      {
-        name: propertyNames.angularVelocity2StringProperty,
-        property: this.model.angularVelocity2Property,
-        unit: "rad/s",
-      },
-      {
-        name: propertyNames.angularAcceleration1StringProperty,
-        property: this.model.angularAcceleration1Property,
-        unit: "rad/s²",
-      },
-      {
-        name: propertyNames.angularAcceleration2StringProperty,
-        property: this.model.angularAcceleration2Property,
-        unit: "rad/s²",
-      },
-      {
-        name: propertyNames.kineticEnergyStringProperty,
-        property: this.model.kineticEnergyProperty,
-        unit: "J",
-      },
-      {
-        name: propertyNames.potentialEnergyStringProperty,
-        property: this.model.potentialEnergyProperty,
-        unit: "J",
-      },
-      {
-        name: propertyNames.totalEnergyStringProperty,
-        property: this.model.totalEnergyProperty,
-        unit: "J",
-      },
-      {
-        name: propertyNames.timeStringProperty,
-        property: this.model.timer.timeProperty,
-        unit: "s",
-      },
-    ];
+    const availableProperties = createDoublePendulumPlottableProperties(this.model);
 
     // Setup the configurable graph (angle1 vs time by default)
     const graph = this.setupConfigurableGraph(availableProperties, 0);

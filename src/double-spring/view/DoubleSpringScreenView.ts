@@ -5,18 +5,16 @@
 
 import { StringUtils } from "scenerystack";
 import { Property } from "scenerystack/axon";
-import { Range, toFixed, Vector2 } from "scenerystack/dot";
+import { Range, Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { Line, type Node, Rectangle, RichDragListener, RichText, Text, VBox } from "scenerystack/scenery";
+import { Line, type Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
 import { FormulaNode, PhetFont } from "scenerystack/scenery-phet";
 import type { ScreenSummaryContent } from "scenerystack/sim";
 import type { Preset } from "../../common/model/Preset.js";
 import { SpringVisualizationType } from "../../common/SpringVisualizationType.js";
-import { constrainSpringDragPosition } from "../../common/util/constrainSpringDragPosition.js";
 import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
-import type { PlottableProperty } from "../../common/view/graph/PlottableProperty.js";
 import { ParameterControlPanel } from "../../common/view/ParameterControlPanel.js";
 import { ParametricSpringNode } from "../../common/view/ParametricSpringNode.js";
 import type { PresetOption } from "../../common/view/PresetSelectorFactory.js";
@@ -39,6 +37,8 @@ import {
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { DoubleSpringModel } from "../model/DoubleSpringModel.js";
 import { DoubleSpringPresets } from "../model/DoubleSpringPresets.js";
+import { createDoubleSpringPlottableProperties } from "./createDoubleSpringPlottableProperties.js";
+import { createMassDragListener } from "./createMassDragListener.js";
 import { DoubleSpringScreenSummaryContent } from "./DoubleSpringScreenSummaryContent.js";
 
 export type DoubleSpringScreenViewOptions = BaseScreenViewOptions;
@@ -248,113 +248,28 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
     });
 
     // Drag listeners with accessibility announcements
-    let dragOffsetModel1 = 0; // Track the offset in model coordinates for mass1
-    const announceMass1Released = (): void => {
-      const position = toFixed(this.model.position1Property.value, 2);
-      const template = this.a11yStrings.mass1ReleasedAtStringProperty.value;
-      const announcement = template.replace("{{position}}", position);
-      SimulationAnnouncer.announceDragInteraction(this.model.preferences, announcement);
-    };
     this.addDisposableInputListener(
       this.mass1Node,
-      new RichDragListener({
-        transform: this.modelViewTransform,
-        dragListenerOptions: {
-          translateNode: false,
-          start: (event) => {
-            const parentPoint = this.globalToLocalPoint(event.pointer.point);
-            const pointerModelY = this.modelViewTransform.viewToModelY(parentPoint.y);
-            dragOffsetModel1 = this.model.position1Property.value - pointerModelY;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.draggingMass1StringProperty.value,
-            );
-          },
-          drag: (event) => {
-            const parentPoint = this.globalToLocalPoint(event.pointer.point);
-            const pointerModelY = this.modelViewTransform.viewToModelY(parentPoint.y);
-            this.model.position1Property.value = constrainSpringDragPosition(
-              this.model.position1Property.value,
-              pointerModelY + dragOffsetModel1,
-            );
-            this.model.velocity1Property.value = 0;
-          },
-          end: announceMass1Released,
-        },
-        keyboardDragListenerOptions: {
-          keyboardDragDirection: "upDown",
-          dragSpeed: 80,
-          shiftDragSpeed: 30,
-          start: () => {
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.draggingMass1StringProperty.value,
-            );
-          },
-          drag: (_event, listener) => {
-            this.model.position1Property.value = constrainSpringDragPosition(
-              this.model.position1Property.value,
-              this.model.position1Property.value + listener.modelDelta.y,
-            );
-            this.model.velocity1Property.value = 0;
-          },
-          end: announceMass1Released,
-        },
+      createMassDragListener({
+        positionProperty: this.model.position1Property,
+        velocityProperty: this.model.velocity1Property,
+        modelViewTransform: this.modelViewTransform,
+        globalToLocalPoint: (point) => this.globalToLocalPoint(point),
+        preferences: this.model.preferences,
+        draggingStringProperty: this.a11yStrings.draggingMass1StringProperty,
+        releasedAtStringProperty: this.a11yStrings.mass1ReleasedAtStringProperty,
       }),
     );
-
-    let dragOffsetModel2 = 0; // Track the offset in model coordinates for mass2
-    const announceMass2Released = (): void => {
-      const position = toFixed(this.model.position2Property.value, 2);
-      const template = this.a11yStrings.mass2ReleasedAtStringProperty.value;
-      const announcement = template.replace("{{position}}", position);
-      SimulationAnnouncer.announceDragInteraction(this.model.preferences, announcement);
-    };
     this.addDisposableInputListener(
       this.mass2Node,
-      new RichDragListener({
-        transform: this.modelViewTransform,
-        dragListenerOptions: {
-          translateNode: false,
-          start: (event) => {
-            const parentPoint = this.globalToLocalPoint(event.pointer.point);
-            const pointerModelY = this.modelViewTransform.viewToModelY(parentPoint.y);
-            dragOffsetModel2 = this.model.position2Property.value - pointerModelY;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.draggingMass2StringProperty.value,
-            );
-          },
-          drag: (event) => {
-            const parentPoint = this.globalToLocalPoint(event.pointer.point);
-            const pointerModelY = this.modelViewTransform.viewToModelY(parentPoint.y);
-            this.model.position2Property.value = constrainSpringDragPosition(
-              this.model.position2Property.value,
-              pointerModelY + dragOffsetModel2,
-            );
-            this.model.velocity2Property.value = 0;
-          },
-          end: announceMass2Released,
-        },
-        keyboardDragListenerOptions: {
-          keyboardDragDirection: "upDown",
-          dragSpeed: 80,
-          shiftDragSpeed: 30,
-          start: () => {
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.draggingMass2StringProperty.value,
-            );
-          },
-          drag: (_event, listener) => {
-            this.model.position2Property.value = constrainSpringDragPosition(
-              this.model.position2Property.value,
-              this.model.position2Property.value + listener.modelDelta.y,
-            );
-            this.model.velocity2Property.value = 0;
-          },
-          end: announceMass2Released,
-        },
+      createMassDragListener({
+        positionProperty: this.model.position2Property,
+        velocityProperty: this.model.velocity2Property,
+        modelViewTransform: this.modelViewTransform,
+        globalToLocalPoint: (point) => this.globalToLocalPoint(point),
+        preferences: this.model.preferences,
+        draggingStringProperty: this.a11yStrings.draggingMass2StringProperty,
+        releasedAtStringProperty: this.a11yStrings.mass2ReleasedAtStringProperty,
       }),
     );
 
@@ -408,49 +323,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
     controlPanel.top = this.layoutBounds.minY + 10;
 
     // Create configurable graph with available properties
-    const propertyNames = this.stringManager.getGraphPropertyNames();
-    const availableProperties: PlottableProperty[] = [
-      {
-        name: propertyNames.position1StringProperty,
-        property: this.model.position1Property,
-        unit: "m",
-      },
-      {
-        name: propertyNames.position2StringProperty,
-        property: this.model.position2Property,
-        unit: "m",
-      },
-      {
-        name: propertyNames.velocity1StringProperty,
-        property: this.model.velocity1Property,
-        unit: "m/s",
-      },
-      {
-        name: propertyNames.velocity2StringProperty,
-        property: this.model.velocity2Property,
-        unit: "m/s",
-      },
-      {
-        name: propertyNames.acceleration1StringProperty,
-        property: this.model.acceleration1Property,
-        unit: "m/s²",
-      },
-      {
-        name: propertyNames.acceleration2StringProperty,
-        property: this.model.acceleration2Property,
-        unit: "m/s²",
-      },
-      {
-        name: propertyNames.totalEnergyStringProperty,
-        property: this.model.totalEnergyProperty,
-        unit: "J",
-      },
-      {
-        name: propertyNames.timeStringProperty,
-        property: this.model.timer.timeProperty,
-        unit: "s",
-      },
-    ];
+    const availableProperties = createDoubleSpringPlottableProperties(this.model);
 
     // Setup the configurable graph (position1 vs time by default)
     const graph = this.setupConfigurableGraph(availableProperties, 0);
