@@ -42,10 +42,8 @@ to Scenery coordinates (+y down) via `ModelViewTransform2`.
   `OscillationsAndChaosPreferencesModel` and passes it explicitly into every screen, model
   (`BaseModel`), view (`BaseScreenView`, `ToolsControlPanel`, `VectorControlPanel`), preferences
   node, and `SimulationAnnouncer` rather than relying on a hidden global singleton.
-- **Root constants with nested re-export.** `src/OscillationsAndChaosConstants.ts` is the root
-  constants entry holding shared accessibility announcement delays
-  (`src/common/util/AccessibilityDelayConstants.ts` re-exports them for existing imports). View-side
-  topical numerics stay beside their consumers in `src/common/view/*Constants.ts` (see `AGENTS.md`).
+- **Root constants.** `src/OscillationsAndChaosConstants.ts` holds the sim-wide constants, grouped
+  by topic: announcement delays, layout, font sizes, spring drawing and vector scales.
 - **Per-screen summary classes.** Each screen owns a dedicated `view/*ScreenSummaryContent.ts`
   returned by `createScreenSummaryContent()` and registered by `BaseScreenView.setupScreenSummary()`.
 - **Spring rendering preference.** Classic 2D coil vs parametric 3D-style surface is a global

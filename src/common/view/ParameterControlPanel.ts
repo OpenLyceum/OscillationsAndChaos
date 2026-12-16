@@ -13,12 +13,17 @@ import { HBox, type Node, type TColor, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, type NumberControlOptions, PhetFont } from "scenerystack/scenery-phet";
 import { Panel, type PanelOptions } from "scenerystack/sun";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
+import {
+  FONT_SIZE_SECONDARY_LABEL,
+  PANEL_MARGIN_X,
+  PANEL_MARGIN_Y,
+  SPACING_MEDIUM,
+  SPACING_SMALL,
+} from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { Preset } from "../model/Preset.js";
-import { FONT_SIZE_SECONDARY_LABEL } from "./FontSizeConstants.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "./OscillationsAndChaosButtonOptions.js";
 import { createPresetSelector, type PresetOption } from "./PresetSelectorFactory.js";
-import { PANEL_MARGIN_X, PANEL_MARGIN_Y, SPACING_MEDIUM, SPACING_SMALL } from "./UILayoutConstants.js";
 
 /**
  * Configuration for a single parameter control

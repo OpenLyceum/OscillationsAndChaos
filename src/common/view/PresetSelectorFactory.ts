@@ -8,8 +8,8 @@ import { PhetFont } from "scenerystack/scenery-phet";
 import { ComboBox } from "scenerystack/sun";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
+import { FONT_SIZE_PRESET_LABEL } from "../../OscillationsAndChaosConstants.js";
 import type { Preset } from "../model/Preset.js";
-import { FONT_SIZE_PRESET_LABEL } from "./FontSizeConstants.js";
 
 /**
  * Preset option type - can be a Preset or the "Custom" string

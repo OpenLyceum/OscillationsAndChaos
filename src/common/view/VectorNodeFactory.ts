@@ -4,8 +4,6 @@
 
 import type { BooleanProperty } from "scenerystack/axon";
 import { PhetColorScheme } from "scenerystack/scenery-phet";
-import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
-import { VectorNode } from "./VectorNode.js";
 import {
   ACCELERATION_MIN_MAGNITUDE,
   ACCELERATION_VECTOR_SCALE,
@@ -13,7 +11,9 @@ import {
   FORCE_VECTOR_SCALE,
   VELOCITY_MIN_MAGNITUDE,
   VELOCITY_VECTOR_SCALE,
-} from "./VectorScaleConstants.js";
+} from "../../OscillationsAndChaosConstants.js";
+import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
+import { VectorNode } from "./VectorNode.js";
 
 /**
  * Set of vector nodes for a single mass/bob

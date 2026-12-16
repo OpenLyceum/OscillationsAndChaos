@@ -14,20 +14,20 @@ import type { ScreenSummaryContent } from "scenerystack/sim";
 import type { Preset } from "../../common/model/Preset.js";
 import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
-import {
-  FONT_SIZE_BODY_TEXT,
-  FONT_SIZE_SCREEN_TITLE,
-  FONT_SIZE_SECONDARY_LABEL,
-} from "../../common/view/FontSizeConstants.js";
 import type { PlottableProperty } from "../../common/view/graph/PlottableProperty.js";
 import { ParameterControlPanel } from "../../common/view/ParameterControlPanel.js";
 import { PendulumLabProtractorNode } from "../../common/view/PendulumLabProtractorNode.js";
 import type { PresetOption } from "../../common/view/PresetSelectorFactory.js";
-import { SPACING_LARGE } from "../../common/view/UILayoutConstants.js";
 import type { VectorNode } from "../../common/view/VectorNode.js";
 import { VectorNodeFactory } from "../../common/view/VectorNodeFactory.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
+import {
+  FONT_SIZE_BODY_TEXT,
+  FONT_SIZE_SCREEN_TITLE,
+  FONT_SIZE_SECONDARY_LABEL,
+  SPACING_LARGE,
+} from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { PendulumModel } from "../model/PendulumModel.js";
 import { PendulumPresets } from "../model/PendulumPresets.js";

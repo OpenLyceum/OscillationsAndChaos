@@ -39,14 +39,22 @@ import { ComboBox, Panel } from "scenerystack/sun";
 import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
+import {
+  FONT_SIZE_BODY_TEXT,
+  FONT_SIZE_SECONDARY_LABEL,
+  GRAPH_LEFT_MARGIN,
+  GRAPH_TO_VECTOR_PANEL_SPACING,
+  PANEL_MARGIN_X,
+  PANEL_MARGIN_Y,
+  SPACING_MEDIUM,
+  SPACING_SMALL,
+} from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 import type { Preset } from "../model/Preset.js";
 import OscillationsAndChaosHotkeyData from "../OscillationsAndChaosHotkeyData.js";
 import type { TimeModel } from "../TimeModel.js";
 import SimulationAnnouncer from "../util/SimulationAnnouncer.js";
-import { GRAPH_LEFT_MARGIN, GRAPH_TO_VECTOR_PANEL_SPACING } from "./DialogAndPanelConstants.js";
-import { FONT_SIZE_BODY_TEXT, FONT_SIZE_SECONDARY_LABEL } from "./FontSizeConstants.js";
 import { ConfigurableGraph } from "./graph/ConfigurableGraph.js";
 import type { PlottableProperty } from "./graph/PlottableProperty.js";
 import {
@@ -57,7 +65,6 @@ import {
 } from "./OscillationsAndChaosButtonOptions.js";
 import { SceneGridNode } from "./SceneGridNode.js";
 import { ToolsControlPanel, type ToolsControlPanelOptions } from "./ToolsControlPanel.js";
-import { PANEL_MARGIN_X, PANEL_MARGIN_Y, SPACING_MEDIUM, SPACING_SMALL } from "./UILayoutConstants.js";
 import { VectorControlPanel } from "./VectorControlPanel.js";
 
 /**

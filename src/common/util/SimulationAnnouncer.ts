@@ -9,9 +9,12 @@
 
 import { voicingUtteranceQueue } from "scenerystack/scenery";
 import { Utterance } from "scenerystack/utterance-queue";
+import {
+  GRAPH_CHANGE_ANNOUNCEMENT_DELAY,
+  PARAMETER_CHANGE_ANNOUNCEMENT_DELAY,
+} from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
-import { GRAPH_CHANGE_ANNOUNCEMENT_DELAY, PARAMETER_CHANGE_ANNOUNCEMENT_DELAY } from "./AccessibilityDelayConstants.js";
 
 /**
  * SimulationAnnouncer - Singleton class for managing voicing announcements

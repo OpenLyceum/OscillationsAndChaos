@@ -52,9 +52,7 @@ per-screen `get*ScreenSummaryStrings()` / `get*VoicingStrings()` accessors.
 
 ## Compliance carve-outs
 
-- **View-side topical constants:** layout/visualization numerics stay under `src/common/view/*Constants.ts`.
-  Shared accessibility delays live in root `OscillationsAndChaosConstants.ts` (re-exported from
-  `src/common/util/AccessibilityDelayConstants.ts`).
+None.
 
 ## Testing
 
