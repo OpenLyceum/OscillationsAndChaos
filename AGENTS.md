@@ -23,7 +23,7 @@ Shared code uses the `OscillationsAndChaos` prefix. Concept-named folders, no `-
 | Area | Location |
 |---|---|
 | ODE base + solvers | `src/common/model/BaseModel.ts`, `RungeKuttaSolver.ts`, `AdaptiveRK45Solver.ts`, `ForestRuthPEFRLSolver.ts`, `DormandPrince87Solver.ts`, `SolverType.ts` |
-| Shared view base | `src/common/view/BaseScreenView.ts` — time controls, graphs, vectors, presets, a11y hook |
+| Shared view base | `src/common/view/BaseScreenView.ts` — layout, graphs, vectors, presets, a11y hook; `TransportControls.ts` (time controls, shortcuts), `MeasurementTools.ts`, `graph/*GestureHandler.ts` |
 | Colors / namespace | `OscillationsAndChaosColors.ts`, `OscillationsAndChaosNamespace.ts` |
 | Preferences | `src/preferences/OscillationsAndChaosPreferencesModel.ts`, `OscillationsAndChaosAudioPreferencesNode.ts`, `oscillationsAndChaosQueryParameters.ts` |
 | Per-screen physics | `src/*/model/*Model.ts` |

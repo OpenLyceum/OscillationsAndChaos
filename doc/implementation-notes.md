@@ -23,7 +23,7 @@ src/common/model/
   └─ StatePropertyMapper.ts, Preset.ts, …
 
 src/common/view/
-  └─ BaseScreenView.ts      shared layout: time controls, graphs, vectors, presets, a11y hook
+  └─ BaseScreenView.ts      shared layout: graphs, vectors, presets, a11y hook (time controls in TransportControls.ts)
 
 src/single-spring/ | double-spring/ | pendulum/ | double-pendulum/
   each: *Screen.ts, model/*Model.ts, model/*Presets.ts,
