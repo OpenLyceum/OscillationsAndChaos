@@ -101,6 +101,7 @@ export class ForestRuthPEFRLSolver implements ODESolver {
     const n = state.length;
     const halfN = Math.floor(n / 2);
 
+    // Each indexed stage reads n state entries and work arrays filled by the previous stages.
     // Ensure arrays are large enough
     if (this.derivatives.length < n) {
       this.derivatives = new Array(n);
@@ -109,7 +110,7 @@ export class ForestRuthPEFRLSolver implements ODESolver {
 
     // Copy initial state
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! = state[i]!;
+      this.tempState[i] = state[i]!;
     }
 
     // PEFRL algorithm - optimized 4-stage symplectic integrator
@@ -170,7 +171,7 @@ export class ForestRuthPEFRLSolver implements ODESolver {
 
     // Copy result back to state
     for (let i = 0; i < n; i++) {
-      state[i]! = this.tempState[i]!;
+      state[i] = this.tempState[i]!;
     }
   }
 

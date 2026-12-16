@@ -78,6 +78,7 @@ export class StringManager {
    * FormulaNode math, not localized text.
    */
   public getInfoPanelStrings(): {
+    variables: typeof stringProperties.infoPanel.variables;
     whereLabelStringProperty: ReadOnlyProperty<string>;
     equationOfMotionLabelStringProperty: ReadOnlyProperty<string>;
     equationsOfMotionLabelStringProperty: ReadOnlyProperty<string>;
@@ -92,6 +93,7 @@ export class StringManager {
   } {
     const p = stringProperties.infoPanel;
     return {
+      variables: p.variables,
       whereLabelStringProperty: p.whereLabelStringProperty,
       equationOfMotionLabelStringProperty: p.equationOfMotionLabelStringProperty,
       equationsOfMotionLabelStringProperty: p.equationsOfMotionLabelStringProperty,

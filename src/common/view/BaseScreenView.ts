@@ -29,6 +29,7 @@ import { optionize } from "scenerystack/phet-core";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { HBox, KeyboardListener, Node, Text, VBox } from "scenerystack/scenery";
 import {
+  FormulaNode,
   InfoButton,
   MeasuringTapeNode,
   NumberControl,
@@ -180,6 +181,26 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
 
     // Set up accessibility listeners for state changes
     this.setupAccessibilityListeners();
+  }
+
+  /** Keep the KaTeX symbols and units fixed while the legend follows the selected locale. */
+  protected createVariableLegend(
+    rows: [symbol: string, labelProperty: TReadOnlyProperty<string>, unit: string][],
+    maxWidth: number,
+  ): FormulaNode {
+    const formulaProperty = DerivedProperty.deriveAny(
+      rows.map(([, labelProperty]) => labelProperty),
+      () => {
+        const lines = rows.map(
+          ([symbol, labelProperty, unit]) => `\\bullet\\; ${symbol} = \\text{${labelProperty.value} (}${unit}\\text{)}`,
+        );
+        return `\\begin{array}{l}${lines.join("\\\\")}\\end{array}`;
+      },
+    );
+    const legend = new FormulaNode(formulaProperty.value, { maxWidth });
+    this.lazyLinkProperty(formulaProperty, (formula) => legend.setFormula(formula));
+    this.disposeEmitter.addListener(() => formulaProperty.dispose());
+    return legend;
   }
 
   protected linkProperty<V>(property: TReadOnlyProperty<V>, listener: (value: V) => void): void {

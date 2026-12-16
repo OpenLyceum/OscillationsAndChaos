@@ -7,6 +7,22 @@
     "doublePendulum": "Double Pendulum"
   },
   "infoPanel": {
+    "variables": {
+      "mass": "mass",
+      "masses": "masses",
+      "springConstant": "spring constant",
+      "springConstants": "spring constants",
+      "dampingCoefficient": "damping coefficient",
+      "dampingCoefficients": "damping coefficients",
+      "displacement": "displacement from equilibrium",
+      "displacements": "displacements from equilibrium",
+      "gravity": "gravitational acceleration",
+      "momentOfInertia": "moment of inertia",
+      "length": "length",
+      "lengths": "lengths",
+      "angle": "angle from vertical",
+      "angles": "angles from vertical"
+    },
     "whereLabel": "Where:",
     "equationOfMotionLabel": "Equation of Motion:",
     "equationsOfMotionLabel": "Equations of Motion:",

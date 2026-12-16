@@ -128,7 +128,11 @@ export class GraphDataManager {
    */
   public discardDataFrom(time: number): void {
     let count = this.dataTimes.length;
-    while (count > 0 && this.dataTimes[count - 1]! >= time) {
+    while (count > 0) {
+      const lastTime = this.dataTimes[count - 1];
+      if (lastTime === undefined || lastTime < time) {
+        break;
+      }
       count--;
     }
     if (count === this.dataTimes.length) {

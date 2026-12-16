@@ -8,6 +8,8 @@
  */
 
 import {
+  BasicActionsKeyboardHelpSection,
+  ComboBoxKeyboardHelpSection,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
   LetterKeyNode,
@@ -64,8 +66,12 @@ export class OscillationsAndChaosKeyboardHelpContent extends TwoColumnKeyboardHe
     );
 
     super(
-      [simulationControlsSection, new TimeControlsKeyboardHelpSection()],
-      [new MoveDraggableItemsKeyboardHelpSection(), new SliderControlsKeyboardHelpSection()],
+      [simulationControlsSection, new TimeControlsKeyboardHelpSection(), new SliderControlsKeyboardHelpSection()],
+      [
+        new BasicActionsKeyboardHelpSection({ withCheckboxContent: true }),
+        new MoveDraggableItemsKeyboardHelpSection(),
+        new ComboBoxKeyboardHelpSection(),
+      ],
       {
         columnSpacing: 20,
         sectionSpacing: 15,

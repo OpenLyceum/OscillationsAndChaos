@@ -410,18 +410,18 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
     const equation = new FormulaNode("I \\frac{d^2 \\theta}{d t^2} = -mgl \\sin(\\theta) - b \\frac{d\\theta}{dt}", {
       maxWidth: 700,
     });
-    const variablesList = new FormulaNode(
-      "\\begin{array}{l}" +
-        "\\bullet\\; I = ml^2 = \\text{moment of inertia (kg}\\cdot\\text{m}^2\\text{)}\\\\" +
-        "\\bullet\\; m = \\text{mass (kg)}\\\\" +
-        "\\bullet\\; l = \\text{length (m)}\\\\" +
-        "\\bullet\\; g = \\text{gravitational acceleration (m/s}^2\\text{)}\\\\" +
-        "\\bullet\\; b = \\text{damping coefficient (N}\\cdot\\text{m}\\cdot\\text{s)}\\\\" +
-        "\\bullet\\; \\theta = \\text{angle from vertical (rad)}" +
-        "\\end{array}",
-      {
-        maxWidth: 700,
-      },
+    const infoPanelStrings = StringManager.getInstance().getInfoPanelStrings();
+    const { variables } = infoPanelStrings;
+    const variablesList = this.createVariableLegend(
+      [
+        ["I = ml^2", variables.momentOfInertiaStringProperty, "\\text{kg}\\cdot\\text{m}^2"],
+        ["m", variables.massStringProperty, "\\text{kg}"],
+        ["l", variables.lengthStringProperty, "\\text{m}"],
+        ["g", variables.gravityStringProperty, "\\text{m/s}^2"],
+        ["b", variables.dampingCoefficientStringProperty, "\\text{N}\\cdot\\text{m}\\cdot\\text{s}"],
+        ["\\theta", variables.angleStringProperty, "\\text{rad}"],
+      ],
+      700,
     );
 
     // Link text color property to formula nodes
@@ -431,7 +431,6 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
       variablesList.element.style.color = color.toCSS();
     });
 
-    const infoPanelStrings = StringManager.getInstance().getInfoPanelStrings();
     return new VBox({
       spacing: SPACING_LARGE,
       align: "left",

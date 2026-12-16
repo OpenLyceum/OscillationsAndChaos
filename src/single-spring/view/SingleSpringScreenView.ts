@@ -469,17 +469,17 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
     const equation = new FormulaNode("m \\frac{d^2 x}{d t^2} = -kx - b \\frac{dx}{dt} + mg", {
       maxWidth: 700,
     });
-    const variablesList = new FormulaNode(
-      "\\begin{array}{l}" +
-        "\\bullet\\; m = \\text{mass (kg)}\\\\" +
-        "\\bullet\\; k = \\text{spring constant (N/m)}\\\\" +
-        "\\bullet\\; b = \\text{damping coefficient (N}\\cdot\\text{s/m)}\\\\" +
-        "\\bullet\\; x = \\text{displacement from equilibrium (m)}\\\\" +
-        "\\bullet\\; g = \\text{gravitational acceleration (m/s}^2\\text{)}" +
-        "\\end{array}",
-      {
-        maxWidth: 700,
-      },
+    const infoPanelStrings = StringManager.getInstance().getInfoPanelStrings();
+    const { variables } = infoPanelStrings;
+    const variablesList = this.createVariableLegend(
+      [
+        ["m", variables.massStringProperty, "\\text{kg}"],
+        ["k", variables.springConstantStringProperty, "\\text{N/m}"],
+        ["b", variables.dampingCoefficientStringProperty, "\\text{N}\\cdot\\text{s/m}"],
+        ["x", variables.displacementStringProperty, "\\text{m}"],
+        ["g", variables.gravityStringProperty, "\\text{m/s}^2"],
+      ],
+      700,
     );
 
     // Link text color property to formula nodes
@@ -489,7 +489,6 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
       variablesList.element.style.color = color.toCSS();
     });
 
-    const infoPanelStrings = StringManager.getInstance().getInfoPanelStrings();
     return new VBox({
       spacing: SPACING_LARGE,
       align: "left",

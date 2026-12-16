@@ -669,17 +669,17 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
     const equation2 = new FormulaNode("m_2 \\frac{d^2 x_2}{d t^2} = -k_2(x_2 - x_1) - b_2\\frac{d x_2}{d t} + m_2 g", {
       maxWidth: 700,
     });
-    const variablesList = new FormulaNode(
-      "\\begin{array}{l}" +
-        "\\bullet\\; m_1, m_2 = \\text{masses (kg)}\\\\" +
-        "\\bullet\\; k_1, k_2 = \\text{spring constants (N/m)}\\\\" +
-        "\\bullet\\; b_1, b_2 = \\text{damping coefficients (N}\\!\\cdot\\!\\text{s/m)}\\\\" +
-        "\\bullet\\; x_1, x_2 = \\text{displacements from equilibrium (m)}\\\\" +
-        "\\bullet\\; g = \\text{gravitational acceleration (m/s}^2\\text{)}" +
-        "\\end{array}",
-      {
-        maxWidth: 700,
-      },
+    const infoPanelStrings = StringManager.getInstance().getInfoPanelStrings();
+    const { variables } = infoPanelStrings;
+    const variablesList = this.createVariableLegend(
+      [
+        ["m_1, m_2", variables.massesStringProperty, "\\text{kg}"],
+        ["k_1, k_2", variables.springConstantsStringProperty, "\\text{N/m}"],
+        ["b_1, b_2", variables.dampingCoefficientsStringProperty, "\\text{N}\\!\\cdot\\!\\text{s/m}"],
+        ["x_1, x_2", variables.displacementsStringProperty, "\\text{m}"],
+        ["g", variables.gravityStringProperty, "\\text{m/s}^2"],
+      ],
+      700,
     );
 
     // Link text color property to formula nodes
@@ -690,7 +690,6 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       variablesList.element.style.color = color.toCSS();
     });
 
-    const infoPanelStrings = StringManager.getInstance().getInfoPanelStrings();
     return new VBox({
       spacing: SPACING_LARGE,
       align: "left",

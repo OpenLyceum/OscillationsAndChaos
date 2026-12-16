@@ -7,6 +7,22 @@
     "doublePendulum": "Pendule Double"
   },
   "infoPanel": {
+    "variables": {
+      "mass": "masse",
+      "masses": "masses",
+      "springConstant": "constante de raideur du ressort",
+      "springConstants": "constantes de raideur des ressorts",
+      "dampingCoefficient": "coefficient d’amortissement",
+      "dampingCoefficients": "coefficients d’amortissement",
+      "displacement": "déplacement par rapport à l’équilibre",
+      "displacements": "déplacements par rapport à l’équilibre",
+      "gravity": "accélération de la pesanteur",
+      "momentOfInertia": "moment d’inertie",
+      "length": "longueur",
+      "lengths": "longueurs",
+      "angle": "angle par rapport à la verticale",
+      "angles": "angles par rapport à la verticale"
+    },
     "whereLabel": "Où :",
     "equationOfMotionLabel": "Équation du mouvement :",
     "equationsOfMotionLabel": "Équations du mouvement :",

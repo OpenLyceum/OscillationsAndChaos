@@ -111,66 +111,40 @@ export class ParametricSpringNode extends Node {
     this.frontShape = new Shape();
     this.backShape = new Shape();
 
-    // Compute the points for the coil
-    const coilPoints: Vector2[] = [];
     const numberOfCoilPoints = this.computeNumberOfCoilPoints();
+    let previousPoint: Vector2 | null = null;
+    let wasFront = true;
 
     for (let index = 0; index < numberOfCoilPoints; index++) {
-      const coilX = this.computeCoilX(index);
-      const coilY = this.computeCoilY(index);
-      coilPoints.push(new Vector2(coilX, coilY));
-    }
-
-    let wasFront = true; // was the previous point on the front path?
-
-    // Add points to Shapes
-    for (let index = 0; index < numberOfCoilPoints; index++) {
-      // is the current point on the front path?
+      const point = new Vector2(this.computeCoilX(index), this.computeCoilY(index));
       const isFront =
         ((2 * Math.PI * index) / this.pointsPerLoop + this.phase + this.deltaPhase) % (2 * Math.PI) > Math.PI;
+      const shape = isFront ? this.frontShape : this.backShape;
 
-      // horizontal line at left end
-      if (index === 0) {
-        const p = new Vector2(0, coilPoints[0]!.y);
-        this.springPoints.push(p);
-        if (isFront) {
-          this.frontShape.moveToPoint(p);
-        } else {
-          this.backShape.moveToPoint(p);
-        }
+      if (!previousPoint) {
+        const startPoint = new Vector2(0, point.y);
+        this.springPoints.push(startPoint);
+        shape.moveToPoint(startPoint);
+      } else if (isFront !== wasFront) {
+        // Connect the two paths at the last point before the switch.
+        shape.moveToPoint(previousPoint);
       }
-
-      // coil point
-      this.springPoints.push(coilPoints[index]!);
-      if (isFront) {
-        // we're in the front
-        if (!wasFront && index !== 0) {
-          // ... and we've just moved to the front
-          this.frontShape.moveToPoint(coilPoints[index - 1]!);
-        }
-        this.frontShape.lineToPoint(coilPoints[index]!);
-      } else {
-        // we're in the back
-        if (wasFront && index !== 0) {
-          // ... and we've just moved to the back
-          this.backShape.moveToPoint(coilPoints[index - 1]!);
-        }
-        this.backShape.lineToPoint(coilPoints[index]!);
-      }
-
+      this.springPoints.push(point);
+      shape.lineToPoint(point);
+      previousPoint = point;
       wasFront = isFront;
     }
 
-    // horizontal line at right end
-    // First return to centerline (y=0), then draw horizontal end line
-    const lastCoilPoint = coilPoints[numberOfCoilPoints - 1]!;
+    if (!previousPoint) {
+      throw new RangeError("A spring must have at least one coil point");
+    }
 
     // Calculate the total length of the spring shape to ensure it reaches the endpoint
     // This must match the naturalLength calculation in setEndpoints()
     const totalLength =
       this.leftEndLength + this.rightEndLength + 2 * this.radius + this.xScale * this.loops * this.radius;
 
-    const centerPoint = new Vector2(lastCoilPoint.x, 0);
+    const centerPoint = new Vector2(previousPoint.x, 0);
     const endPoint = new Vector2(totalLength, 0);
 
     this.springPoints.push(centerPoint);

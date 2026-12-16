@@ -670,17 +670,17 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
         scale: 1.0,
       },
     );
-    const variablesList = new FormulaNode(
-      "\\begin{array}{l}" +
-        "\\bullet\\; m_1, m_2 = \\text{masses (kg)}\\\\" +
-        "\\bullet\\; l_1, l_2 = \\text{lengths (m)}\\\\" +
-        "\\bullet\\; g = \\text{gravitational acceleration (m/s}^2\\text{)}\\\\" +
-        "\\bullet\\; \\theta_1, \\theta_2 = \\text{angles from vertical (rad)}\\\\" +
-        "\\bullet\\; b = \\text{damping coefficient (N}\\cdot\\text{m}\\cdot\\text{s)}" +
-        "\\end{array}",
-      {
-        maxWidth: 750,
-      },
+    const infoPanelStrings = StringManager.getInstance().getInfoPanelStrings();
+    const { variables } = infoPanelStrings;
+    const variablesList = this.createVariableLegend(
+      [
+        ["m_1, m_2", variables.massesStringProperty, "\\text{kg}"],
+        ["l_1, l_2", variables.lengthsStringProperty, "\\text{m}"],
+        ["g", variables.gravityStringProperty, "\\text{m/s}^2"],
+        ["\\theta_1, \\theta_2", variables.anglesStringProperty, "\\text{rad}"],
+        ["b", variables.dampingCoefficientStringProperty, "\\text{N}\\cdot\\text{m}\\cdot\\text{s}"],
+      ],
+      750,
     );
 
     // Link text color property to formula nodes
@@ -691,7 +691,6 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       variablesList.element.style.color = color.toCSS();
     });
 
-    const infoPanelStrings = StringManager.getInstance().getInfoPanelStrings();
     return new VBox({
       spacing: SPACING_LARGE,
       align: "left",

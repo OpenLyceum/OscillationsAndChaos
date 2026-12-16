@@ -7,6 +7,22 @@
     "doublePendulum": "Péndulo doble"
   },
   "infoPanel": {
+    "variables": {
+      "mass": "masa",
+      "masses": "masas",
+      "springConstant": "constante del resorte",
+      "springConstants": "constantes de los resortes",
+      "dampingCoefficient": "coeficiente de amortiguamiento",
+      "dampingCoefficients": "coeficientes de amortiguamiento",
+      "displacement": "desplazamiento respecto al equilibrio",
+      "displacements": "desplazamientos respecto al equilibrio",
+      "gravity": "aceleración de la gravedad",
+      "momentOfInertia": "momento de inercia",
+      "length": "longitud",
+      "lengths": "longitudes",
+      "angle": "ángulo con la vertical",
+      "angles": "ángulos con la vertical"
+    },
     "whereLabel": "Donde:",
     "equationOfMotionLabel": "Ecuación de movimiento:",
     "equationsOfMotionLabel": "Ecuaciones de movimiento:",

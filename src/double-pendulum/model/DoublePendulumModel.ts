@@ -246,10 +246,10 @@ export class DoublePendulumModel extends BaseModel {
    * These are the coupled nonlinear equations derived from Lagrangian mechanics.
    */
   protected getDerivatives(state: number[], derivatives: number[], _: number): void {
-    const theta1 = state[0]!;
-    const omega1 = state[1]!;
-    const theta2 = state[2]!;
-    const omega2 = state[3]!;
+    const [theta1, omega1, theta2, omega2] = state;
+    if (theta1 === undefined || omega1 === undefined || theta2 === undefined || omega2 === undefined) {
+      throw new RangeError("Incomplete DoublePendulumModel state");
+    }
 
     const m1 = this.mass1Property.value;
     const m2 = this.mass2Property.value;
@@ -260,10 +260,10 @@ export class DoublePendulumModel extends BaseModel {
 
     const [alpha1, alpha2] = angularAccelerations(theta1, theta2, omega1, omega2, m1, m2, L1, L2, g, b);
 
-    derivatives[0]! = omega1;
-    derivatives[1]! = alpha1;
-    derivatives[2]! = omega2;
-    derivatives[3]! = alpha2;
+    derivatives[0] = omega1;
+    derivatives[1] = alpha1;
+    derivatives[2] = omega2;
+    derivatives[3] = alpha2;
   }
 
   /** Release owned properties and global preference listeners. */

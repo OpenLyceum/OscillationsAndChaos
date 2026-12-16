@@ -94,6 +94,7 @@ export class DormandPrince87Solver implements ODESolver {
   ): { error: number; newState: number[] } {
     const n = state.length;
 
+    // Each indexed stage reads n state entries and work arrays filled by the previous stages.
     // Ensure arrays are large enough
     if (this.k1.length < n) {
       this.k1 = new Array(n);
@@ -119,38 +120,37 @@ export class DormandPrince87Solver implements ODESolver {
 
     // Stage 2: k2 = f(t + dt/18, y + dt*k1/18)
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! = state[i]! + (dt * this.k1[i]!) / 18;
+      this.tempState[i] = state[i]! + (dt * this.k1[i]!) / 18;
     }
     derivativeFn(this.tempState, this.k2, time + dt / 18);
 
     // Stage 3: k3 = f(t + dt/12, y + dt*(k1/48 + k2/16))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! = state[i]! + dt * (this.k1[i]! / 48 + this.k2[i]! / 16);
+      this.tempState[i] = state[i]! + dt * (this.k1[i]! / 48 + this.k2[i]! / 16);
     }
     derivativeFn(this.tempState, this.k3, time + dt / 12);
 
     // Stage 4: k4 = f(t + dt/8, y + dt*(k1/32 + 3*k3/32))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! = state[i]! + dt * (this.k1[i]! / 32 + (3 * this.k3[i]!) / 32);
+      this.tempState[i] = state[i]! + dt * (this.k1[i]! / 32 + (3 * this.k3[i]!) / 32);
     }
     derivativeFn(this.tempState, this.k4, time + dt / 8);
 
     // Stage 5: k5 = f(t + 5*dt/16, y + dt*(5*k1/16 - 75*k3/64 + 75*k4/64))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! =
-        state[i]! + dt * ((5 * this.k1[i]!) / 16 - (75 * this.k3[i]!) / 64 + (75 * this.k4[i]!) / 64);
+      this.tempState[i] = state[i]! + dt * ((5 * this.k1[i]!) / 16 - (75 * this.k3[i]!) / 64 + (75 * this.k4[i]!) / 64);
     }
     derivativeFn(this.tempState, this.k5, time + (5 * dt) / 16);
 
     // Stage 6: k6 = f(t + 3*dt/8, y + dt*(3*k1/80 + 3*k4/16 + 3*k5/20))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! = state[i]! + dt * ((3 * this.k1[i]!) / 80 + (3 * this.k4[i]!) / 16 + (3 * this.k5[i]!) / 20);
+      this.tempState[i] = state[i]! + dt * ((3 * this.k1[i]!) / 80 + (3 * this.k4[i]!) / 16 + (3 * this.k5[i]!) / 20);
     }
     derivativeFn(this.tempState, this.k6, time + (3 * dt) / 8);
 
     // Stage 7: k7 = f(t + 59*dt/400, y + dt*(29443841*k1/614563906 + ...))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! =
+      this.tempState[i] =
         state[i]! +
         dt *
           ((29443841 * this.k1[i]!) / 614563906 +
@@ -162,7 +162,7 @@ export class DormandPrince87Solver implements ODESolver {
 
     // Stage 8: k8 = f(t + 93*dt/200, y + dt*(...))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! =
+      this.tempState[i] =
         state[i]! +
         dt *
           ((16016141 * this.k1[i]!) / 946692911 +
@@ -175,7 +175,7 @@ export class DormandPrince87Solver implements ODESolver {
 
     // Stage 9: k9 = f(t + 5490023248*dt/9719169821, y + dt*(...))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! =
+      this.tempState[i] =
         state[i]! +
         dt *
           ((39632708 * this.k1[i]!) / 573591083 -
@@ -189,7 +189,7 @@ export class DormandPrince87Solver implements ODESolver {
 
     // Stage 10: k10 = f(t + 13*dt/20, y + dt*(...))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! =
+      this.tempState[i] =
         state[i]! +
         dt *
           ((246121993 * this.k1[i]!) / 1340847787 -
@@ -204,7 +204,7 @@ export class DormandPrince87Solver implements ODESolver {
 
     // Stage 11: k11 = f(t + 1201146811*dt/1299019798, y + dt*(...))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! =
+      this.tempState[i] =
         state[i]! +
         dt *
           ((-1028468189 * this.k1[i]!) / 846180014 +
@@ -220,7 +220,7 @@ export class DormandPrince87Solver implements ODESolver {
 
     // Stage 12: k12 = f(t + dt, y + dt*(...))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! =
+      this.tempState[i] =
         state[i]! +
         dt *
           ((185892177 * this.k1[i]!) / 718116043 -
@@ -237,7 +237,7 @@ export class DormandPrince87Solver implements ODESolver {
 
     // Stage 13: k13 = f(t + dt, y + dt*(...))
     for (let i = 0; i < n; i++) {
-      this.tempState[i]! =
+      this.tempState[i] =
         state[i]! +
         dt *
           ((403863854 * this.k1[i]!) / 491063109 -
@@ -255,7 +255,7 @@ export class DormandPrince87Solver implements ODESolver {
     // 8th order solution
     const state8 = new Array(n);
     for (let i = 0; i < n; i++) {
-      state8[i]! =
+      state8[i] =
         state[i]! +
         dt *
           ((14005451 * this.k1[i]!) / 335480064 -
@@ -272,7 +272,7 @@ export class DormandPrince87Solver implements ODESolver {
     // 7th order solution for error estimation
     const state7 = new Array(n);
     for (let i = 0; i < n; i++) {
-      state7[i]! =
+      state7[i] =
         state[i]! +
         dt *
           ((13451932 * this.k1[i]!) / 455176623 -
@@ -288,7 +288,7 @@ export class DormandPrince87Solver implements ODESolver {
     // Estimate error
     let maxError = 0;
     for (let i = 0; i < n; i++) {
-      this.error[i]! = Math.abs(state8[i]! - state7[i]!);
+      this.error[i] = Math.abs(state8[i]! - state7[i]!);
       maxError = Math.max(maxError, this.error[i]!);
     }
 
@@ -332,7 +332,7 @@ export class DormandPrince87Solver implements ODESolver {
       if (result.error < this.tolerance || currentStepSize <= this.minStepSize) {
         // Accept the step
         for (let i = 0; i < state.length; i++) {
-          state[i]! = result.newState[i]!;
+          state[i] = result.newState[i]!;
         }
         currentTime += direction * currentStepSize;
         remainingTime -= currentStepSize;
