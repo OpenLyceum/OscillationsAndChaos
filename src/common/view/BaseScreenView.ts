@@ -17,21 +17,19 @@
  */
 
 import { BooleanProperty, DerivedProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
-import { Bounds2, type Range, Vector2 } from "scenerystack/dot";
+import type { Bounds2, Range, Vector2 } from "scenerystack/dot";
 import { optionize } from "scenerystack/phet-core";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { HBox, KeyboardListener, Node, Text, VBox } from "scenerystack/scenery";
+import { HBox, Node, Text, VBox } from "scenerystack/scenery";
 import {
   FormulaNode,
   InfoButton,
-  MeasuringTapeNode,
+  type MeasuringTapeNode,
   NumberControl,
   PhetFont,
-  ProtractorNode,
   ResetAllButton,
-  Stopwatch,
-  StopwatchNode,
-  TimeControlNode,
+  type Stopwatch,
+  type StopwatchNode,
 } from "scenerystack/scenery-phet";
 import type { DialogOptions } from "scenerystack/sim";
 import { Dialog, type ScreenSummaryContent, ScreenView, type ScreenViewOptions } from "scenerystack/sim";
@@ -50,34 +48,24 @@ import {
   SPACING_SMALL,
 } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
-import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 import type { Preset } from "../model/Preset.js";
-import OscillationsAndChaosHotkeyData from "../OscillationsAndChaosHotkeyData.js";
-import type { TimeModel } from "../TimeModel.js";
 import SimulationAnnouncer from "../util/SimulationAnnouncer.js";
 import { ConfigurableGraph } from "./graph/ConfigurableGraph.js";
 import type { PlottableProperty } from "./graph/PlottableProperty.js";
+import { createMeasurementTools } from "./MeasurementTools.js";
 import {
   FLAT_INFO_BUTTON_OPTIONS,
-  FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
 } from "./OscillationsAndChaosButtonOptions.js";
 import { SceneGridNode } from "./SceneGridNode.js";
 import { ToolsControlPanel, type ToolsControlPanelOptions } from "./ToolsControlPanel.js";
+import {
+  createTimeControlNode,
+  createTransportKeyboardListener,
+  type TimeControllableModel,
+} from "./TransportControls.js";
 import { VectorControlPanel } from "./VectorControlPanel.js";
-
-/**
- * Interface that all models must implement to work with BaseScreenView
- */
-export type TimeControllableModel = {
-  readonly preferences: OscillationsAndChaosPreferencesModel;
-  readonly timer: TimeModel;
-  canStepBackwardProperty: BooleanProperty;
-  restartTime(): void;
-  reset(): void;
-  step(dt: number, forceStep?: boolean): void;
-};
 
 /**
  * Self options for BaseScreenView - options specific to this class.
@@ -265,75 +253,26 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     protractorPosition?: Vector2,
     includeProtractor = true,
   ): void {
-    // Measuring tape tool (SceneryStack component)
-    const unitsProperty = new Property({
-      name: "m",
-      multiplier: 1,
-    });
-
-    // Position measuring tape near the toolbox at bottom left
-    const baseLocation = new Vector2(this.layoutBounds.minX + 300, this.layoutBounds.maxY - 20);
-    const basePositionProperty = new Property(modelViewTransform.viewToModelPosition(baseLocation));
-    const tipPositionProperty = new Property(basePositionProperty.value.plus(new Vector2(1, 0)));
-    this.disposeEmitter.addListener(() => {
-      unitsProperty.dispose();
-      basePositionProperty.dispose();
-      tipPositionProperty.dispose();
-    });
-
-    // Convert drag bounds from view to model coordinates
-    const modelDragBounds = new Bounds2(
-      modelViewTransform.viewToModelX(this.layoutBounds.minX),
-      modelViewTransform.viewToModelY(this.layoutBounds.minY),
-      modelViewTransform.viewToModelX(this.layoutBounds.maxX),
-      modelViewTransform.viewToModelY(this.layoutBounds.maxY),
+    const tools = createMeasurementTools(
+      this.layoutBounds,
+      modelViewTransform,
+      {
+        showDistanceToolProperty: this.showDistanceToolProperty,
+        showProtractorProperty: this.showProtractorProperty,
+        showStopwatchProperty: this.showStopwatchProperty,
+      },
+      protractorPosition,
+      includeProtractor,
     );
+    this.disposeEmitter.addListener(tools.dispose);
 
-    this.measuringTapeNode = new MeasuringTapeNode(unitsProperty, {
-      basePositionProperty: basePositionProperty,
-      tipPositionProperty: tipPositionProperty,
-      modelViewTransform: modelViewTransform,
-      dragBounds: modelDragBounds,
-      textColor: OscillationsAndChaosColors.measuringTapeTextColorProperty,
-      textBackgroundColor: OscillationsAndChaosColors.measuringTapeTextBackgroundColorProperty,
-      significantFigures: 2,
-      visibleProperty: this.showDistanceToolProperty,
-    });
-    this.addChild(this.measuringTapeNode);
-
-    // Protractor tool (SceneryStack component) - only for pendulum screens
-    if (includeProtractor) {
-      this.protractorNode = new ProtractorNode({
-        rotatable: true,
-        angle: 0,
-        visibleProperty: this.showProtractorProperty,
-      });
-
-      // Position the protractor
-      if (protractorPosition) {
-        this.protractorNode.center = protractorPosition;
-      } else {
-        // Default position in upper right
-        this.protractorNode.left = this.layoutBounds.maxX - 200;
-        this.protractorNode.top = this.layoutBounds.minY + 150;
-      }
-
-      this.addChild(this.protractorNode);
+    this.measuringTapeNode = tools.measuringTapeNode;
+    this.addChild(tools.measuringTapeNode);
+    if (tools.protractorNode) {
+      this.protractorNode = tools.protractorNode;
+      this.addChild(tools.protractorNode);
     }
-
-    // Stopwatch tool (SceneryStack component)
-    // Position near the toolbox at bottom left
-    const stopwatch = new Stopwatch({
-      position: new Vector2(this.layoutBounds.minX + 160, this.layoutBounds.maxY - 80),
-      isVisible: this.showStopwatchProperty.value,
-    });
-
-    const stopwatchDragBoundsProperty = new Property(this.layoutBounds);
-    this.disposeEmitter.addListener(() => stopwatchDragBoundsProperty.dispose());
-    const stopwatchNode = new StopwatchNode(stopwatch, {
-      dragBoundsProperty: stopwatchDragBoundsProperty,
-      visibleProperty: this.showStopwatchProperty,
-    });
+    const { stopwatch, stopwatchNode } = tools;
     this.stopwatch = stopwatch;
     this.stopwatchNode = stopwatchNode;
     this.addChild(stopwatchNode);
@@ -468,55 +407,15 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    * Call this method at the end of the subclass constructor after all other components are added.
    */
   protected setupCommonControls(): void {
-    // Default time step for manual stepping (in seconds)
-    const manualStepSize = 0.016; // ~1 frame at 60 FPS
-
-    // Create derived property: stepper buttons enabled only when paused
-    const stepperEnabledProperty = new DerivedProperty([this.model.timer.isPlayingProperty], (isPlaying) => !isPlaying);
-    this.disposeEmitter.addListener(() => stepperEnabledProperty.dispose());
-
-    const backwardEnabledProperty = new DerivedProperty(
-      [this.model.timer.isPlayingProperty, this.model.canStepBackwardProperty],
-      (isPlaying, canStepBackward) => !isPlaying && canStepBackward,
-    );
-    this.disposeEmitter.addListener(() => backwardEnabledProperty.dispose());
+    // Step the model and the view together, forced even while paused
+    const manualStep = (dt: number): void => {
+      this.model.step(dt, true);
+      this.step(dt);
+    };
 
     // Time controls (play/pause and speed)
-    const timeControlNode = new TimeControlNode(this.model.timer.isPlayingProperty, {
-      timeSpeedProperty: this.model.timer.timeSpeedProperty,
-      timeSpeeds: [...this.model.timer.timeSpeeds],
-      playPauseStepButtonOptions: {
-        includeStepForwardButton: true,
-        includeStepBackwardButton: true,
-        playPauseButtonOptions: FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS.playPauseButtonOptions,
-        stepForwardButtonOptions: {
-          ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS.stepForwardButtonOptions,
-          listener: () => {
-            // Step forward by one frame (forced even when paused)
-            this.model.step(manualStepSize, true);
-            this.step(manualStepSize);
-          },
-          enabledProperty: stepperEnabledProperty,
-          radius: 15, // Smaller than play/pause button
-        },
-        stepBackwardButtonOptions: {
-          ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS.stepBackwardButtonOptions,
-          listener: () => {
-            // Step backward by one frame (negative time step, forced even when paused)
-            this.model.step(-manualStepSize, true);
-            this.step(-manualStepSize);
-          },
-          enabledProperty: backwardEnabledProperty,
-          radius: 15, // Smaller than play/pause button
-        },
-      },
-      speedRadioButtonGroupPlacement: "left",
-      speedRadioButtonGroupOptions: {
-        labelOptions: {
-          fill: OscillationsAndChaosColors.textColorProperty,
-        },
-      },
-    });
+    const { node: timeControlNode, dispose: disposeTimeControls } = createTimeControlNode(this.model, manualStep);
+    this.disposeEmitter.addListener(disposeTimeControls);
 
     // Position time controls at bottom center
     timeControlNode.centerX = this.layoutBounds.centerX;
@@ -576,50 +475,17 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
 
     // Add comprehensive keyboard shortcuts for accessibility
     // Using global keyboard listener so shortcuts work regardless of focus
-    const keyboardListener = KeyboardListener.createGlobal(this, {
-      keys: [
-        ...OscillationsAndChaosHotkeyData.RESET_KEYS,
-        ...OscillationsAndChaosHotkeyData.PLAY_PAUSE_KEYS,
-        ...OscillationsAndChaosHotkeyData.STEP_BACKWARD_KEYS,
-        ...OscillationsAndChaosHotkeyData.STEP_FORWARD_KEYS,
-      ],
-      fire: (_event, keysPressed) => {
-        if (keysPressed === "r") {
-          // Reset simulation with R key
-          this.model.reset();
-          this.reset();
-          SimulationAnnouncer.announceSimulationReset(a11yStrings.simulationResetStringProperty.value);
-          this.addAccessibleContextResponse(resetUtterance);
-        } else if (keysPressed === "space") {
-          // Toggle play/pause with Space key
-          this.model.timer.isPlayingProperty.value = !this.model.timer.isPlayingProperty.value;
-          const announcement = this.model.timer.isPlayingProperty.value
-            ? a11yStrings.simulationPlayingStringProperty.value
-            : a11yStrings.simulationPausedStringProperty.value;
-          SimulationAnnouncer.announceSimulationState(this.model.preferences, announcement);
-        } else if (
-          keysPressed === "arrowLeft" &&
-          !this.model.timer.isPlayingProperty.value &&
-          this.model.canStepBackwardProperty.value
-        ) {
-          // Step backward with Left Arrow (only when paused)
-          this.model.step(-manualStepSize, true);
-          this.step(-manualStepSize);
-          SimulationAnnouncer.announceSimulationState(
-            this.model.preferences,
-            a11yStrings.steppedBackwardStringProperty.value,
-          );
-        } else if (keysPressed === "arrowRight" && !this.model.timer.isPlayingProperty.value) {
-          // Step forward with Right Arrow (only when paused)
-          this.model.step(manualStepSize, true);
-          this.step(manualStepSize);
-          SimulationAnnouncer.announceSimulationState(
-            this.model.preferences,
-            a11yStrings.steppedForwardStringProperty.value,
-          );
-        }
+    const keyboardListener = createTransportKeyboardListener(
+      this,
+      this.model,
+      manualStep,
+      () => {
+        this.model.reset();
+        this.reset();
       },
-    });
+      () => this.addAccessibleContextResponse(resetUtterance),
+      a11yStrings,
+    );
     this.disposeEmitter.addListener(() => keyboardListener.dispose());
   }
 
