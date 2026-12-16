@@ -227,21 +227,6 @@
           }
         }
       }
-    },
-    {
-      "includes": [
-        "src/common/model/AdaptiveRK45Solver.ts",
-        "src/common/model/DormandPrince87Solver.ts",
-        "src/common/model/ForestRuthPEFRLSolver.ts",
-        "src/common/model/RungeKuttaSolver.ts"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "noNonNullAssertion": "off"
-          }
-        }
-      }
     }
   ],
   "vcs": {
