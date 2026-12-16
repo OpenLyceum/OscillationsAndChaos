@@ -7,6 +7,7 @@ import { NumberProperty, Property } from "scenerystack/axon";
 import { Node } from "scenerystack/scenery";
 import { describe, expect, it } from "vitest";
 import { StatePropertyMapper } from "../src/common/model/StatePropertyMapper.js";
+import { TimeModel } from "../src/common/TimeModel.js";
 import { ConfigurableGraph } from "../src/common/view/graph/ConfigurableGraph.js";
 import type { PlottableProperty } from "../src/common/view/graph/PlottableProperty.js";
 import { DoublePendulumModel } from "../src/double-pendulum/model/DoublePendulumModel.js";
@@ -49,15 +50,17 @@ describe("Memory leak regression", () => {
 // The preferences outlive each model, so a lingering preference listener would retain it.
 const preferences = new OscillationsAndChaosPreferencesModel();
 
-describeDisposalLeaks(
-  [SingleSpringModel, DoubleSpringModel, PendulumModel, DoublePendulumModel].map((Model) => ({
+describeDisposalLeaks([
+  { name: "TimeModel", create: () => new TimeModel() },
+  ...[SingleSpringModel, DoubleSpringModel, PendulumModel, DoublePendulumModel].map((Model) => ({
     name: Model.name,
     create: () => new Model(preferences),
   })),
-);
+]);
 
 // ConfigurableGraph.dispose() tears down these owned helpers; they are never constructed alone.
 // memory-leak-covers: GraphControlsPanel (owned by ConfigurableGraph), GraphInteractionHandler
+// memory-leak-covers: GraphListenerSet, ResizeGestureHandler (owned by GraphInteractionHandler)
 describe("ConfigurableGraph", () => {
   it("dispose() releases every sim-lifetime Property it listened to, and never links its data", async () => {
     const timeProperty = new Property(0);
