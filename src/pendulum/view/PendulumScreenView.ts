@@ -6,6 +6,7 @@
 import { PhetFont, StringUtils } from "scenerystack";
 import { BooleanProperty, Property } from "scenerystack/axon";
 import { Range, Vector2 } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Circle, Line, type Node, RichDragListener, RichText, Text, VBox } from "scenerystack/scenery";
@@ -149,7 +150,6 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
       accessibleName: StringManager.getInstance().getControlAccessibleNames().pendulumBobStringProperty,
       accessibleHelpText: StringManager.getInstance().getControlHelpText().pendulumBobStringProperty,
       focusable: true,
-      focusHighlight: "invisible",
     });
     // Note: bobNode is added to playAreaNode later in constructor
 
@@ -502,6 +502,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
 
     // Update circle radius
     this.bobNode.radius = radius;
+    this.bobNode.focusHighlight = Shape.circle(0, 0, radius + 5);
 
     // Update visualization to ensure bob is positioned correctly
     this.updateVisualization();

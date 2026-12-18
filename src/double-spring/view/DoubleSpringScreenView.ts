@@ -195,7 +195,6 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       accessibleName: StringManager.getInstance().getControlAccessibleNames().mass1StringProperty,
       accessibleHelpText: StringManager.getInstance().getControlHelpText().springMassStringProperty,
       focusable: true,
-      focusHighlight: "invisible",
     });
     // Note: mass1Node is added to playAreaNode later in constructor
 
@@ -221,7 +220,6 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       accessibleName: StringManager.getInstance().getControlAccessibleNames().mass2StringProperty,
       accessibleHelpText: StringManager.getInstance().getControlHelpText().springMassStringProperty,
       focusable: true,
-      focusHighlight: "invisible",
     });
     // Note: mass2Node is added to playAreaNode later in constructor
 

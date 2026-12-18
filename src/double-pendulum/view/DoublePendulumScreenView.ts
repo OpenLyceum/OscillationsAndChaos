@@ -185,7 +185,6 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       accessibleName: StringManager.getInstance().getControlAccessibleNames().upperBobStringProperty,
       accessibleHelpText: StringManager.getInstance().getControlHelpText().doublePendulumBobStringProperty,
       focusable: true,
-      focusHighlight: "invisible",
     });
     // Note: bob1Node is added to playAreaNode later in constructor
 
@@ -209,7 +208,6 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       accessibleName: StringManager.getInstance().getControlAccessibleNames().lowerBobStringProperty,
       accessibleHelpText: StringManager.getInstance().getControlHelpText().doublePendulumBobStringProperty,
       focusable: true,
-      focusHighlight: "invisible",
     });
     // Note: bob2Node is added to playAreaNode later in constructor
 
@@ -666,6 +664,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
 
     // Update circle radius
     this.bob1Node.radius = radius;
+    this.bob1Node.focusHighlight = Shape.circle(0, 0, radius + 5);
 
     // Update visualization to ensure bob is positioned correctly
     this.updateVisualization();
@@ -685,6 +684,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
 
     // Update circle radius
     this.bob2Node.radius = radius;
+    this.bob2Node.focusHighlight = Shape.circle(0, 0, radius + 5);
 
     // Update visualization to ensure bob is positioned correctly
     this.updateVisualization();

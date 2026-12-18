@@ -153,7 +153,6 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
       accessibleName: StringManager.getInstance().getControlAccessibleNames().massStringProperty,
       accessibleHelpText: StringManager.getInstance().getControlHelpText().springMassStringProperty,
       focusable: true,
-      focusHighlight: "invisible",
     });
     // Note: massNode is added to playAreaNode later in constructor
 
