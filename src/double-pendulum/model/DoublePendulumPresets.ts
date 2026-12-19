@@ -10,7 +10,7 @@ import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.j
 export const DoublePendulumPresets = {
   getPresets(): [Preset, ...Preset[]] {
     const stringManager = StringManager.getInstance();
-    const presetStrings = stringManager.getDoublePendulumPresets();
+    const presetStrings = stringManager.getPresetStrings().doublePendulum;
 
     return [
       {

@@ -192,8 +192,8 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       // pdom - Add PDOM properties for Interactive Description
       tagName: "div",
       ariaRole: "application",
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().mass1StringProperty,
-      accessibleHelpText: StringManager.getInstance().getControlHelpText().springMassStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.mass1StringProperty,
+      accessibleHelpText: StringManager.getInstance().getA11yStrings().common.controlHelpText.springMassStringProperty,
       focusable: true,
     });
     // Note: mass1Node is added to playAreaNode later in constructor
@@ -217,8 +217,8 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       // pdom - Add PDOM properties for Interactive Description
       tagName: "div",
       ariaRole: "application",
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().mass2StringProperty,
-      accessibleHelpText: StringManager.getInstance().getControlHelpText().springMassStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.mass2StringProperty,
+      accessibleHelpText: StringManager.getInstance().getA11yStrings().common.controlHelpText.springMassStringProperty,
       focusable: true,
     });
     // Note: mass2Node is added to playAreaNode later in constructor
@@ -254,8 +254,8 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
         modelViewTransform: this.modelViewTransform,
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         preferences: this.model.preferences,
-        draggingStringProperty: this.a11yStrings.draggingMass1StringProperty,
-        releasedAtStringProperty: this.a11yStrings.mass1ReleasedAtStringProperty,
+        draggingStringProperty: this.a11yStrings.common.drag.draggingMass1StringProperty,
+        releasedAtStringProperty: this.a11yStrings.common.drag.mass1ReleasedAtStringProperty,
       }),
     );
     this.addDisposableInputListener(
@@ -266,8 +266,8 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
         modelViewTransform: this.modelViewTransform,
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         preferences: this.model.preferences,
-        draggingStringProperty: this.a11yStrings.draggingMass2StringProperty,
-        releasedAtStringProperty: this.a11yStrings.mass2ReleasedAtStringProperty,
+        draggingStringProperty: this.a11yStrings.common.drag.draggingMass2StringProperty,
+        releasedAtStringProperty: this.a11yStrings.common.drag.mass2ReleasedAtStringProperty,
       }),
     );
 
@@ -369,25 +369,25 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       );
     };
     this.lazyLinkProperty(this.model.mass1Property, (mass) => {
-      announce(this.a11yStrings.mass1ChangedStringProperty.value, mass, 1);
+      announce(this.a11yStrings.common.parameters.mass1ChangedStringProperty.value, mass, 1);
     });
     this.lazyLinkProperty(this.model.mass2Property, (mass) => {
-      announce(this.a11yStrings.mass2ChangedStringProperty.value, mass, 1);
+      announce(this.a11yStrings.common.parameters.mass2ChangedStringProperty.value, mass, 1);
     });
     this.lazyLinkProperty(this.model.springConstant1Property, (springConstant) => {
-      announce(this.a11yStrings.springConstant1ChangedStringProperty.value, springConstant, 0);
+      announce(this.a11yStrings.common.parameters.springConstant1ChangedStringProperty.value, springConstant, 0);
     });
     this.lazyLinkProperty(this.model.springConstant2Property, (springConstant) => {
-      announce(this.a11yStrings.springConstant2ChangedStringProperty.value, springConstant, 0);
+      announce(this.a11yStrings.common.parameters.springConstant2ChangedStringProperty.value, springConstant, 0);
     });
     this.lazyLinkProperty(this.model.damping1Property, (damping) => {
-      announce(this.a11yStrings.damping1ChangedStringProperty.value, damping, 2);
+      announce(this.a11yStrings.common.parameters.damping1ChangedStringProperty.value, damping, 2);
     });
     this.lazyLinkProperty(this.model.damping2Property, (damping) => {
-      announce(this.a11yStrings.damping2ChangedStringProperty.value, damping, 2);
+      announce(this.a11yStrings.common.parameters.damping2ChangedStringProperty.value, damping, 2);
     });
     this.lazyLinkProperty(this.model.gravityProperty, (gravity) => {
-      announce(this.a11yStrings.gravityChangedStringProperty.value, gravity, 1);
+      announce(this.a11yStrings.common.parameters.gravityChangedStringProperty.value, gravity, 1);
     });
 
     // Apply the first preset immediately
@@ -426,8 +426,8 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
   }
 
   private createControlPanel(): Node {
-    const controlLabels = this.stringManager.getControlLabels();
-    const presetLabels = this.stringManager.getPresetLabels();
+    const controlLabels = this.stringManager.getControlStrings();
+    const presetLabels = this.stringManager.getPresetStrings();
 
     return new ParameterControlPanel({
       presetProperty: this.presetProperty,
@@ -825,8 +825,8 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
     }
 
     // Announce preset change
-    const template = this.a11yStrings.presetAppliedStringProperty.value;
-    const announcement = template.replace("{{preset}}", preset.nameProperty.value);
+    const template = this.a11yStrings.common.parameters.presetAppliedStringProperty.value;
+    const announcement = StringUtils.fillIn(template, { preset: preset.nameProperty.value });
     SimulationAnnouncer.announceDragInteraction(this.model.preferences, announcement);
 
     this.isApplyingPreset = false;

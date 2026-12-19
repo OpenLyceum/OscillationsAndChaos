@@ -91,9 +91,9 @@ export function createTimeControlNode(
 
 /** Announcements the keyboard shortcuts read out. */
 type TransportStrings = {
-  simulationResetStringProperty: TReadOnlyProperty<string>;
-  simulationPlayingStringProperty: TReadOnlyProperty<string>;
-  simulationPausedStringProperty: TReadOnlyProperty<string>;
+  resetStringProperty: TReadOnlyProperty<string>;
+  playingStringProperty: TReadOnlyProperty<string>;
+  pausedStringProperty: TReadOnlyProperty<string>;
   steppedBackwardStringProperty: TReadOnlyProperty<string>;
   steppedForwardStringProperty: TReadOnlyProperty<string>;
 };
@@ -122,14 +122,14 @@ export function createTransportKeyboardListener(
       if (keysPressed === "r") {
         // Reset simulation with R key
         resetAll();
-        SimulationAnnouncer.announceSimulationReset(strings.simulationResetStringProperty.value);
+        SimulationAnnouncer.announceSimulationReset(strings.resetStringProperty.value);
         respondToReset();
       } else if (keysPressed === "space") {
         // Toggle play/pause with Space key
         isPlayingProperty.value = !isPlayingProperty.value;
         const announcement = isPlayingProperty.value
-          ? strings.simulationPlayingStringProperty.value
-          : strings.simulationPausedStringProperty.value;
+          ? strings.playingStringProperty.value
+          : strings.pausedStringProperty.value;
         SimulationAnnouncer.announceSimulationState(model.preferences, announcement);
       } else if (keysPressed === "arrowLeft" && !isPlayingProperty.value && model.canStepBackwardProperty.value) {
         // Step backward with Left Arrow (only when paused)

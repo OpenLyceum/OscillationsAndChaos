@@ -182,8 +182,9 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       // pdom - Add PDOM properties for Interactive Description
       tagName: "div",
       ariaRole: "application",
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().upperBobStringProperty,
-      accessibleHelpText: StringManager.getInstance().getControlHelpText().doublePendulumBobStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.upperBobStringProperty,
+      accessibleHelpText:
+        StringManager.getInstance().getA11yStrings().common.controlHelpText.doublePendulumBobStringProperty,
       focusable: true,
     });
     // Note: bob1Node is added to playAreaNode later in constructor
@@ -205,8 +206,9 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       // pdom - Add PDOM properties for Interactive Description
       tagName: "div",
       ariaRole: "application",
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().lowerBobStringProperty,
-      accessibleHelpText: StringManager.getInstance().getControlHelpText().doublePendulumBobStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.lowerBobStringProperty,
+      accessibleHelpText:
+        StringManager.getInstance().getA11yStrings().common.controlHelpText.doublePendulumBobStringProperty,
       focusable: true,
     });
     // Note: bob2Node is added to playAreaNode later in constructor
@@ -235,8 +237,8 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         isDraggingProperty: this.isDraggingProperty,
         preferences: this.model.preferences,
-        draggingStringProperty: this.a11yStrings.draggingUpperBobStringProperty,
-        releasedAtStringProperty: this.a11yStrings.upperBobReleasedAtStringProperty,
+        draggingStringProperty: this.a11yStrings.common.drag.draggingUpperBobStringProperty,
+        releasedAtStringProperty: this.a11yStrings.common.drag.upperBobReleasedAtStringProperty,
         onDrag: () => this.clearTrail(),
       }),
     );
@@ -256,8 +258,8 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         isDraggingProperty: this.isDraggingProperty,
         preferences: this.model.preferences,
-        draggingStringProperty: this.a11yStrings.draggingLowerBobStringProperty,
-        releasedAtStringProperty: this.a11yStrings.lowerBobReleasedAtStringProperty,
+        draggingStringProperty: this.a11yStrings.common.drag.draggingLowerBobStringProperty,
+        releasedAtStringProperty: this.a11yStrings.common.drag.lowerBobReleasedAtStringProperty,
         onDrag: () => this.clearTrail(),
       }),
     );
@@ -346,22 +348,22 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       );
     };
     this.lazyLinkProperty(this.model.length1Property, (length) => {
-      announce(this.a11yStrings.upperLengthChangedStringProperty.value, length, 1);
+      announce(this.a11yStrings.common.parameters.upperLengthChangedStringProperty.value, length, 1);
     });
     this.lazyLinkProperty(this.model.length2Property, (length) => {
-      announce(this.a11yStrings.lowerLengthChangedStringProperty.value, length, 1);
+      announce(this.a11yStrings.common.parameters.lowerLengthChangedStringProperty.value, length, 1);
     });
     this.lazyLinkProperty(this.model.mass1Property, (mass) => {
-      announce(this.a11yStrings.upperMassChangedStringProperty.value, mass, 1);
+      announce(this.a11yStrings.common.parameters.upperMassChangedStringProperty.value, mass, 1);
     });
     this.lazyLinkProperty(this.model.mass2Property, (mass) => {
-      announce(this.a11yStrings.lowerMassChangedStringProperty.value, mass, 1);
+      announce(this.a11yStrings.common.parameters.lowerMassChangedStringProperty.value, mass, 1);
     });
     this.lazyLinkProperty(this.model.gravityProperty, (gravity) => {
-      announce(this.a11yStrings.gravityChangedStringProperty.value, gravity, 1);
+      announce(this.a11yStrings.common.parameters.gravityChangedStringProperty.value, gravity, 1);
     });
     this.lazyLinkProperty(this.model.dampingProperty, (damping) => {
-      announce(this.a11yStrings.dampingChangedStringProperty.value, damping, 2);
+      announce(this.a11yStrings.common.parameters.dampingChangedStringProperty.value, damping, 2);
     });
 
     // Apply the first preset immediately
@@ -431,8 +433,8 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
   }
 
   private createControlPanel(): Node {
-    const controlLabels = this.stringManager.getControlLabels();
-    const presetLabels = this.stringManager.getPresetLabels();
+    const controlLabels = this.stringManager.getControlStrings();
+    const presetLabels = this.stringManager.getPresetStrings();
 
     return new ParameterControlPanel({
       presetProperty: this.presetProperty,
@@ -853,8 +855,8 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
     }
 
     // Announce preset change
-    const template = this.a11yStrings.presetAppliedStringProperty.value;
-    const announcement = template.replace("{{preset}}", preset.nameProperty.value);
+    const template = this.a11yStrings.common.parameters.presetAppliedStringProperty.value;
+    const announcement = StringUtils.fillIn(template, { preset: preset.nameProperty.value });
     SimulationAnnouncer.announceDragInteraction(this.model.preferences, announcement);
 
     this.isApplyingPreset = false;

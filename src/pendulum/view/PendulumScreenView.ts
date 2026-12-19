@@ -147,8 +147,8 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
       // pdom - Add PDOM properties for Interactive Description
       tagName: "div",
       ariaRole: "application",
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().pendulumBobStringProperty,
-      accessibleHelpText: StringManager.getInstance().getControlHelpText().pendulumBobStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.pendulumBobStringProperty,
+      accessibleHelpText: StringManager.getInstance().getA11yStrings().common.controlHelpText.pendulumBobStringProperty,
       focusable: true,
     });
     // Note: bobNode is added to playAreaNode later in constructor
@@ -169,8 +169,8 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
     const announceBobReleased = (): void => {
       this.isDraggingProperty.value = false;
       const angleDegrees = StringUtils.toFixedNumberLTR((this.model.angleProperty.value * 180) / Math.PI, 1);
-      const template = this.a11yStrings.bobReleasedAtStringProperty.value;
-      const announcement = template.replace("{{angle}}", angleDegrees);
+      const template = this.a11yStrings.common.drag.bobReleasedAtStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { angle: angleDegrees });
       SimulationAnnouncer.announceDragInteraction(this.model.preferences, announcement);
     };
     this.addDisposableInputListener(
@@ -259,23 +259,23 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
 
     // Add accessibility announcements for parameter changes
     this.lazyLinkProperty(this.model.lengthProperty, (length) => {
-      const template = this.a11yStrings.lengthChangedStringProperty.value;
-      const announcement = template.replace("{{value}}", StringUtils.toFixedNumberLTR(length, 1));
+      const template = this.a11yStrings.common.parameters.lengthChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(length, 1) });
       SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
     });
     this.lazyLinkProperty(this.model.massProperty, (mass) => {
-      const template = this.a11yStrings.massChangedStringProperty.value;
-      const announcement = template.replace("{{value}}", StringUtils.toFixedNumberLTR(mass, 1));
+      const template = this.a11yStrings.common.parameters.massChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(mass, 1) });
       SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
     });
     this.lazyLinkProperty(this.model.gravityProperty, (gravity) => {
-      const template = this.a11yStrings.gravityChangedStringProperty.value;
-      const announcement = template.replace("{{value}}", StringUtils.toFixedNumberLTR(gravity, 1));
+      const template = this.a11yStrings.common.parameters.gravityChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(gravity, 1) });
       SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
     });
     this.lazyLinkProperty(this.model.dampingProperty, (damping) => {
-      const template = this.a11yStrings.dampingChangedStringProperty.value;
-      const announcement = template.replace("{{value}}", StringUtils.toFixedNumberLTR(damping, 2));
+      const template = this.a11yStrings.common.parameters.dampingChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(damping, 2) });
       SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
     });
 
@@ -283,7 +283,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
     this.applyPreset(this.presets[0]);
 
     // Create configurable graph with available properties
-    const propertyNames = this.stringManager.getGraphPropertyNames();
+    const propertyNames = this.stringManager.getGraphStrings().properties;
     const availableProperties: PlottableProperty[] = [
       {
         name: propertyNames.angleStringProperty,
@@ -357,8 +357,8 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
 
   private createControlPanel(): Node {
     const stringManager = StringManager.getInstance();
-    const controlLabels = stringManager.getControlLabels();
-    const presetLabels = stringManager.getPresetLabels();
+    const controlLabels = stringManager.getControlStrings();
+    const presetLabels = stringManager.getPresetStrings();
 
     return new ParameterControlPanel({
       presetProperty: this.presetProperty,
@@ -609,11 +609,10 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
 
     // Announce preset change
     const angleDegrees = StringUtils.toFixedNumberLTR(((config["angle"] || 0) * 180) / Math.PI, 1);
-    const template = this.a11yStrings.presetAppliedStringProperty.value;
-    const announcement = template.replace(
-      "{{preset}}",
-      `${preset.nameProperty.value}. Pendulum set to ${angleDegrees} degrees`,
-    );
+    const template = this.a11yStrings.common.parameters.presetAppliedStringProperty.value;
+    const announcement = StringUtils.fillIn(template, {
+      preset: `${preset.nameProperty.value}. Pendulum set to ${angleDegrees} degrees`,
+    });
     SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
 
     this.isApplyingPreset = false;

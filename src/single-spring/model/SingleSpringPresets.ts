@@ -10,7 +10,7 @@ import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.j
 export const SingleSpringPresets = {
   getPresets(): [Preset, ...Preset[]] {
     const stringManager = StringManager.getInstance();
-    const presetStrings = stringManager.getSingleSpringPresets();
+    const presetStrings = stringManager.getPresetStrings().singleSpring;
 
     return [
       {

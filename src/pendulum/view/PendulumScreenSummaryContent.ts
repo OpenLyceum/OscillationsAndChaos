@@ -14,8 +14,8 @@ import type { PendulumModel } from "../model/PendulumModel.js";
 
 export class PendulumScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: PendulumModel) {
-    const summary = StringManager.getInstance().getPendulumScreenSummaryStrings();
-    const voicing = StringManager.getInstance().getPendulumVoicingStrings();
+    const summary = StringManager.getInstance().getPendulumA11yStrings().screenSummary;
+    const voicing = StringManager.getInstance().getPendulumA11yStrings().voicing;
 
     const currentDetailsProperty = new DerivedProperty(
       [
@@ -27,17 +27,18 @@ export class PendulumScreenSummaryContent extends ScreenSummaryContent {
       ],
       (template, angle, angularVelocity, potentialEnergy, kineticEnergy) => {
         const angleDegrees = (angle * 180) / Math.PI;
-        return template
-          .replace("{{angle}}", StringUtils.toFixedNumberLTR(angleDegrees, 1))
-          .replace("{{angularVelocity}}", StringUtils.toFixedNumberLTR(angularVelocity, 2))
-          .replace("{{potentialEnergy}}", StringUtils.toFixedNumberLTR(potentialEnergy, 2))
-          .replace("{{kineticEnergy}}", StringUtils.toFixedNumberLTR(kineticEnergy, 2));
+        return StringUtils.fillIn(template, {
+          angle: StringUtils.toFixedNumberLTR(angleDegrees, 1),
+          angularVelocity: StringUtils.toFixedNumberLTR(angularVelocity, 2),
+          potentialEnergy: StringUtils.toFixedNumberLTR(potentialEnergy, 2),
+          kineticEnergy: StringUtils.toFixedNumberLTR(kineticEnergy, 2),
+        });
       },
     );
 
     super({
-      playAreaContent: summary.playAreaDescriptionStringProperty,
-      controlAreaContent: summary.controlAreaDescriptionStringProperty,
+      playAreaContent: summary.playAreaStringProperty,
+      controlAreaContent: summary.controlAreaStringProperty,
       currentDetailsContent: currentDetailsProperty,
       interactionHintContent: summary.interactionHintStringProperty,
     });

@@ -74,8 +74,8 @@ describe("ConfigurableGraph", () => {
       throw new Error("expected two plottable properties");
     }
     const strings = StringManager.getInstance();
-    const graphLabels = strings.getGraphLabels();
-    const names = strings.getControlAccessibleNames();
+    const graphLabels = strings.getGraphStrings();
+    const names = strings.getA11yStrings().common.controlNames;
     // A screen's combo-box list parent outlives the graph, as in BaseScreenView.
     const listParent = new Node();
 

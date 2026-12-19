@@ -12,6 +12,7 @@
  * only this sim can do (record/clear, add/remove objects).
  */
 
+import { StringUtils } from "scenerystack/phetcommon";
 import { Tandem } from "scenerystack/tandem";
 import { vi } from "vitest";
 import { SolverType } from "../../src/common/model/SolverType.js";
@@ -43,8 +44,8 @@ function buildSim() {
 
   // Strings for the preference-change announcements below; the preference UI itself lives in
   // OscillationsAndChaosSimulationPreferencesNode / OscillationsAndChaosAudioPreferencesNode.
-  const solverNames = stringManager.getSolverNames();
-  const springTypeNames = stringManager.getSpringTypeNames();
+  const solverNames = stringManager.getPreferences().solvers;
+  const springTypeNames = stringManager.getPreferences().springTypes;
 
   // Add accessibility announcements for preference changes
   const a11yStrings = stringManager.getA11yStrings();
@@ -66,8 +67,8 @@ function buildSim() {
           solverName = solverNames.dormandPrince87StringProperty.value;
           break;
       }
-      const template = a11yStrings.solverChangedStringProperty.value;
-      const announcement = template.replace("{{solver}}", solverName);
+      const template = a11yStrings.common.preferences.solverChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { solver: solverName });
       SimulationAnnouncer.announceSimulationState(preferences, announcement);
     }
   });
@@ -78,8 +79,8 @@ function buildSim() {
         springType === SpringVisualizationType.CLASSIC
           ? springTypeNames.classicStringProperty.value
           : springTypeNames.parametricStringProperty.value;
-      const template = a11yStrings.springVisualizationChangedStringProperty.value;
-      const announcement = template.replace("{{type}}", springTypeName);
+      const template = a11yStrings.common.preferences.springVisualizationChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { type: springTypeName });
       SimulationAnnouncer.announceSimulationState(preferences, announcement);
     }
   });

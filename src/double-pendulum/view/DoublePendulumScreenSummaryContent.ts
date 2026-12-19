@@ -14,8 +14,8 @@ import type { DoublePendulumModel } from "../model/DoublePendulumModel.js";
 
 export class DoublePendulumScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: DoublePendulumModel) {
-    const summary = StringManager.getInstance().getDoublePendulumScreenSummaryStrings();
-    const voicing = StringManager.getInstance().getDoublePendulumVoicingStrings();
+    const summary = StringManager.getInstance().getDoublePendulumA11yStrings().screenSummary;
+    const voicing = StringManager.getInstance().getDoublePendulumA11yStrings().voicing;
 
     const currentDetailsProperty = new DerivedProperty(
       [
@@ -29,18 +29,19 @@ export class DoublePendulumScreenSummaryContent extends ScreenSummaryContent {
       (template, angle1, angle2, angularVelocity1, angularVelocity2, energy) => {
         const angle1Degrees = (angle1 * 180) / Math.PI;
         const angle2Degrees = (angle2 * 180) / Math.PI;
-        return template
-          .replace("{{angle1}}", StringUtils.toFixedNumberLTR(angle1Degrees, 1))
-          .replace("{{angle2}}", StringUtils.toFixedNumberLTR(angle2Degrees, 1))
-          .replace("{{angularVelocity1}}", StringUtils.toFixedNumberLTR(angularVelocity1, 2))
-          .replace("{{angularVelocity2}}", StringUtils.toFixedNumberLTR(angularVelocity2, 2))
-          .replace("{{energy}}", StringUtils.toFixedNumberLTR(energy, 2));
+        return StringUtils.fillIn(template, {
+          angle1: StringUtils.toFixedNumberLTR(angle1Degrees, 1),
+          angle2: StringUtils.toFixedNumberLTR(angle2Degrees, 1),
+          angularVelocity1: StringUtils.toFixedNumberLTR(angularVelocity1, 2),
+          angularVelocity2: StringUtils.toFixedNumberLTR(angularVelocity2, 2),
+          energy: StringUtils.toFixedNumberLTR(energy, 2),
+        });
       },
     );
 
     super({
-      playAreaContent: summary.playAreaDescriptionStringProperty,
-      controlAreaContent: summary.controlAreaDescriptionStringProperty,
+      playAreaContent: summary.playAreaStringProperty,
+      controlAreaContent: summary.controlAreaStringProperty,
       currentDetailsContent: currentDetailsProperty,
       interactionHintContent: summary.interactionHintStringProperty,
     });

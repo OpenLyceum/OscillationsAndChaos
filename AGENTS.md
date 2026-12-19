@@ -46,9 +46,10 @@ Shared code uses the `OscillationsAndChaos` prefix. Concept-named folders, no `-
 Follows the shared [OpenLyceum accessibility convention](https://github.com/OpenLyceum/Baton/blob/main/ACCESSIBILITY.md).
 Each screen has a dedicated `*ScreenSummaryContent.ts` under its `view/` folder; `BaseScreenView.setupScreenSummary()`
 registers it via `createScreenSummaryContent()`. Current-details paragraphs are live `DerivedProperty`s over model
-state (from `voicing.*.details` templates). PDOM order uses `pdomPlayAreaNode` for interactive masses/bobs. A11y
-strings live under `a11y` / `voicing` / `screenSummary` in each locale JSON, via `StringManager.getA11yStrings()` and
-per-screen `get*ScreenSummaryStrings()` / `get*VoicingStrings()` accessors.
+state (from `a11y.<screenKey>.voicing.details` templates). PDOM order uses `pdomPlayAreaNode` for interactive
+masses/bobs. A11y strings live under `a11y` in each locale JSON: `a11y.<screenKey>.{screenSummary, voicing}` per screen
+and `a11y.common` for shared announcements, `controlNames` and `controlHelpText`, via `StringManager.getA11yStrings()`
+and the per-screen `get<Screen>A11yStrings()` accessors.
 
 ## Compliance carve-outs
 

@@ -8,6 +8,7 @@ import { ChartRectangle, ChartTransform, GridLineSet, LinePlot, TickLabelSet, Ti
 import { Range, toFixed } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Orientation } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { FireListener, HBox, Node, Rectangle, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { StringManager } from "../../../i18n/StringManager.js";
@@ -262,7 +263,7 @@ export class ConfigurableGraph extends Node {
     const buttonSpacing = 2;
 
     // Helper function to create a button
-    const buttonNames = StringManager.getInstance().getControlAccessibleNames();
+    const buttonNames = StringManager.getInstance().getA11yStrings().common.controlNames;
     const createButton = (label: string, onClick: () => void, accessibleName: TReadOnlyProperty<string>): Node => {
       const buttonText = new Text(label, {
         font: new PhetFont({ size: 14, weight: "bold" }),
@@ -389,8 +390,8 @@ export class ConfigurableGraph extends Node {
       this.xAxisLabelNode.string = this.formatAxisLabel(property);
       this.xAxisLabelNode.centerX = this.graphWidth / 2;
       this.clearData();
-      const template = a11yStrings.xAxisChangedStringProperty.value;
-      const announcement = template.replace("{{property}}", this.getNameValue(property.name));
+      const template = a11yStrings.common.graph.xAxisChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { property: this.getNameValue(property.name) });
       SimulationAnnouncer.announceGraphChange(announcement);
     });
 
@@ -398,8 +399,8 @@ export class ConfigurableGraph extends Node {
       this.yAxisLabelNode.string = this.formatAxisLabel(property);
       this.yAxisLabelNode.centerY = this.graphHeight / 2;
       this.clearData();
-      const template = a11yStrings.yAxisChangedStringProperty.value;
-      const announcement = template.replace("{{property}}", this.getNameValue(property.name));
+      const template = a11yStrings.common.graph.yAxisChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { property: this.getNameValue(property.name) });
       SimulationAnnouncer.announceGraphChange(announcement);
     });
 
