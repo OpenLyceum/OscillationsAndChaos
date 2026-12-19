@@ -17,7 +17,6 @@
  */
 
 // brand.js MUST be first; importing it runs the whole chain (init→assert→splash→brand) before main.
-import { StringUtils } from "scenerystack/phetcommon";
 import "./brand.js";
 
 // Import KaTeX and make it available globally for FormulaNode
@@ -34,6 +33,7 @@ declare global {
 
 window.katex = katex;
 
+import { StringUtils } from "scenerystack/phetcommon";
 import { onReadyToLaunch, PreferencesModel, Sim } from "scenerystack/sim";
 import { Tandem } from "scenerystack/tandem";
 import { SolverType } from "./common/model/SolverType.js";
