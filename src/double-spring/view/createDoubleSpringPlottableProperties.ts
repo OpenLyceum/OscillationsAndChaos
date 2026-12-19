@@ -8,7 +8,7 @@ import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.j
 import type { DoubleSpringModel } from "../model/DoubleSpringModel.js";
 
 export function createDoubleSpringPlottableProperties(model: DoubleSpringModel): PlottableProperty[] {
-  const propertyNames = StringManager.getInstance().getGraphPropertyNames();
+  const propertyNames = StringManager.getInstance().getGraphStrings().properties;
   return [
     {
       name: propertyNames.position1StringProperty,

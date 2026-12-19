@@ -87,7 +87,7 @@ export class PanGestureHandler {
       tagName: "div",
       ariaRole: "application",
       focusable: true,
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().panGraphStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.panGraphStringProperty,
     });
   }
 

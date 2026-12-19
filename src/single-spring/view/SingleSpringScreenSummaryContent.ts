@@ -14,8 +14,8 @@ import type { SingleSpringModel } from "../model/SingleSpringModel.js";
 
 export class SingleSpringScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: SingleSpringModel) {
-    const summary = StringManager.getInstance().getSingleSpringScreenSummaryStrings();
-    const voicing = StringManager.getInstance().getSingleSpringVoicingStrings();
+    const summary = StringManager.getInstance().getSingleSpringA11yStrings().screenSummary;
+    const voicing = StringManager.getInstance().getSingleSpringA11yStrings().voicing;
 
     const currentDetailsProperty = new DerivedProperty(
       [
@@ -27,17 +27,18 @@ export class SingleSpringScreenSummaryContent extends ScreenSummaryContent {
       ],
       (template, position, velocity, springConstant, energy) => {
         const force = -springConstant * position;
-        return template
-          .replace("{{position}}", StringUtils.toFixedNumberLTR(position, 2))
-          .replace("{{velocity}}", StringUtils.toFixedNumberLTR(velocity, 2))
-          .replace("{{force}}", StringUtils.toFixedNumberLTR(force, 2))
-          .replace("{{energy}}", StringUtils.toFixedNumberLTR(energy, 2));
+        return StringUtils.fillIn(template, {
+          position: StringUtils.toFixedNumberLTR(position, 2),
+          velocity: StringUtils.toFixedNumberLTR(velocity, 2),
+          force: StringUtils.toFixedNumberLTR(force, 2),
+          energy: StringUtils.toFixedNumberLTR(energy, 2),
+        });
       },
     );
 
     super({
-      playAreaContent: summary.playAreaDescriptionStringProperty,
-      controlAreaContent: summary.controlAreaDescriptionStringProperty,
+      playAreaContent: summary.playAreaStringProperty,
+      controlAreaContent: summary.controlAreaStringProperty,
       currentDetailsContent: currentDetailsProperty,
       interactionHintContent: summary.interactionHintStringProperty,
     });

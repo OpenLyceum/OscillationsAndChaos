@@ -42,7 +42,7 @@ export function createBobDragListener(options: BobDragListenerOptions): RichDrag
     isDraggingProperty.value = false;
     const angleDegrees = StringUtils.toFixedNumberLTR((angleProperty.value * 180) / Math.PI, 1);
     const template = options.releasedAtStringProperty.value;
-    SimulationAnnouncer.announceDragInteraction(preferences, template.replace("{{angle}}", angleDegrees));
+    SimulationAnnouncer.announceDragInteraction(preferences, StringUtils.fillIn(template, { angle: angleDegrees }));
   };
 
   const setAngle = (angle: number): void => {

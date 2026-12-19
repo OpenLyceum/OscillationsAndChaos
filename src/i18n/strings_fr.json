@@ -110,52 +110,6 @@
   "timeControls": {
     "autoPauseWhenTabHidden": "Mettre en pause automatiquement lorsque l'onglet est masqué"
   },
-  "preferences": {
-    "autoPauseWhenTabHidden": "Mettre en pause automatiquement lorsque l'onglet est masqué",
-    "autoPauseDescription": "Mettre automatiquement en pause la simulation lorsque l'onglet du navigateur est masqué",
-    "solverMethod": "Méthode de Résolution",
-    "solverDescription": "Choisir la méthode d'intégration numérique pour résoudre les équations différentielles",
-    "solvers": {
-      "rk4": "RK4 (Runge-Kutta 4e Ordre)",
-      "adaptiveRK45": "RK45 Adaptatif",
-      "forestRuthPEFRL": "PEFRL (Forest-Ruth 4e Ordre)",
-      "dormandPrince87": "RK8(7) (Dormand-Prince 8e Ordre)"
-    },
-    "solverDescriptions": {
-      "rk4": "Méthode à pas fixe d'ordre 4. Précise et stable pour la plupart des problèmes.",
-      "adaptiveRK45": "Méthode à pas variable d'ordre 5. Contrôle automatique des erreurs, idéale pour les systèmes complexes.",
-      "forestRuthPEFRL": "Méthode symplectique à pas fixe d'ordre 4. Optimisée pour minimiser l'erreur d'énergie dans les systèmes conservatifs.",
-      "dormandPrince87": "Méthode à pas variable d'ordre 8. Très haute précision pour les problèmes lisses, nécessite plus de calculs."
-    },
-    "nominalTimeStep": "Pas de Temps Nominal",
-    "nominalTimeStepDescription": "Définir le pas de temps cible pour l'intégration numérique. Des valeurs plus petites augmentent la précision mais peuvent ralentir la simulation.",
-    "timeSteps": {
-      "finest": "0,01 ms",
-      "verySmall": "0,1 ms",
-      "small": "0,5 ms",
-      "default": "1 ms",
-      "medium": "5 ms"
-    },
-    "springVisualization": "Visualisation du Ressort",
-    "springVisualizationDescription": "Choisir le style visuel pour le rendu des ressorts dans la simulation",
-    "springTypes": {
-      "classic": "Classique",
-      "parametric": "Paramétrique"
-    },
-    "springTypeDescriptions": {
-      "classic": "Motif de spirale simple avec apparence 3D basique",
-      "parametric": "Ressort 3D réaliste avec courbes lisses et ombrage dégradé"
-    },
-    "audio": {
-      "simVoicingOptions": "Options de voix de la simulation",
-      "announceParameterChanges": "Annoncer les changements de paramètres",
-      "parameterAnnouncementsDescription": "Entendre des annonces lors de la modification de la masse, de la constante de ressort, de l'amortissement et d'autres paramètres",
-      "announceStateChanges": "Annoncer les changements d'état",
-      "stateAnnouncementsDescription": "Entendre des annonces lors de la lecture, de la pause, de la réinitialisation ou du défilement de la simulation",
-      "announceDragInteractions": "Annoncer les interactions de glissement",
-      "dragAnnouncementsDescription": "Entendre des annonces lors du glissement de masses ou de pendules, y compris les informations de position"
-    }
-  },
   "presets": {
     "label": "Préréglage:",
     "custom": "Personnalisé",
@@ -223,106 +177,6 @@
       "showStopwatch": "Chronomètre"
     }
   },
-  "a11y": {
-    "simulation": {
-      "reset": "Simulation réinitialisée",
-      "playing": "Simulation en cours",
-      "paused": "Simulation en pause",
-      "started": "Simulation démarrée",
-      "steppedForward": "Avancé d'un pas",
-      "steppedBackward": "Reculé d'un pas",
-      "speedChanged": "Vitesse changée à {{speed}}"
-    },
-    "drag": {
-      "draggingMass": "Déplacement du bloc de masse",
-      "draggingMass1": "Déplacement de la masse 1",
-      "draggingMass2": "Déplacement de la masse 2",
-      "draggingBob": "Déplacement du pendule",
-      "draggingUpperBob": "Déplacement du pendule supérieur",
-      "draggingLowerBob": "Déplacement du pendule inférieur",
-      "massReleasedAt": "Masse relâchée à la position {{position}} mètres",
-      "mass1ReleasedAt": "Masse 1 relâchée à la position {{position}} mètres",
-      "mass2ReleasedAt": "Masse 2 relâchée à la position {{position}} mètres",
-      "bobReleasedAt": "Pendule relâché à {{angle}} degrés de la verticale",
-      "upperBobReleasedAt": "Pendule supérieur relâché à {{angle}} degrés",
-      "lowerBobReleasedAt": "Pendule inférieur relâché à {{angle}} degrés"
-    },
-    "parameters": {
-      "massChanged": "Masse changée à {{value}} kilogrammes",
-      "mass1Changed": "Masse 1 changée à {{value}} kilogrammes",
-      "mass2Changed": "Masse 2 changée à {{value}} kilogrammes",
-      "springConstantChanged": "Constante du ressort changée à {{value}} newtons par mètre",
-      "springConstant1Changed": "Constante du ressort 1 changée à {{value}} newtons par mètre",
-      "springConstant2Changed": "Constante du ressort 2 changée à {{value}} newtons par mètre",
-      "dampingChanged": "Amortissement changé à {{value}} newton secondes par mètre",
-      "damping1Changed": "Amortissement 1 changé à {{value}} newton secondes par mètre",
-      "damping2Changed": "Amortissement 2 changé à {{value}} newton secondes par mètre",
-      "lengthChanged": "Longueur changée à {{value}} mètres",
-      "upperLengthChanged": "Longueur du pendule supérieur changée à {{value}} mètres",
-      "lowerLengthChanged": "Longueur du pendule inférieur changée à {{value}} mètres",
-      "upperMassChanged": "Masse du pendule supérieur changée à {{value}} kilogrammes",
-      "lowerMassChanged": "Masse du pendule inférieur changée à {{value}} kilogrammes",
-      "gravityChanged": "Gravité changée à {{value}} mètres par seconde carré",
-      "presetApplied": "Préréglage appliqué : {{preset}}"
-    },
-    "graph": {
-      "shown": "Graphique affiché",
-      "hidden": "Graphique masqué",
-      "xAxisChanged": "Axe X changé à {{property}}",
-      "yAxisChanged": "Axe Y changé à {{property}}"
-    },
-    "visualization": {
-      "velocityVectorsShown": "Vecteurs de vitesse affichés",
-      "velocityVectorsHidden": "Vecteurs de vitesse masqués",
-      "forceVectorsShown": "Vecteurs de force affichés",
-      "forceVectorsHidden": "Vecteurs de force masqués",
-      "accelerationVectorsShown": "Vecteurs d'accélération affichés",
-      "accelerationVectorsHidden": "Vecteurs d'accélération masqués"
-    },
-    "tools": {
-      "gridShown": "Grille affichée",
-      "gridHidden": "Grille masquée",
-      "distanceToolShown": "Outil de distance affiché",
-      "distanceToolHidden": "Outil de distance masqué",
-      "protractorShown": "Rapporteur affiché",
-      "protractorHidden": "Rapporteur masqué",
-      "stopwatchShown": "Chronomètre affiché",
-      "stopwatchHidden": "Chronomètre masqué"
-    },
-    "preferences": {
-      "solverChanged": "Solveur changé à {{solver}}",
-      "springVisualizationChanged": "Visualisation du ressort changée à {{type}}"
-    },
-    "controlNames": {
-      "pendulumBob": "Masse du pendule",
-      "upperBob": "Masse supérieure du pendule",
-      "lowerBob": "Masse inférieure du pendule",
-      "mass": "Bloc de masse",
-      "mass1": "Masse 1",
-      "mass2": "Masse 2",
-      "rescale": "Réajuster le graphique",
-      "panGraph": "Déplacer la vue du graphique",
-      "moveGraph": "Déplacer le graphique",
-      "resizeGraph": "Redimensionner le graphique",
-      "zoomIn": "Zoom avant",
-      "zoomOut": "Zoom arrière",
-      "panLeft": "Défiler à gauche",
-      "panRight": "Défiler à droite",
-      "panUp": "Défiler vers le haut",
-      "panDown": "Défiler vers le bas",
-      "xAxis": "Grandeur de l'axe X",
-      "yAxis": "Grandeur de l'axe Y",
-      "preset": "Configuration prédéfinie"
-    },
-    "controlHelpText": {
-      "preset": "Choisir une configuration prédéfinie des paramètres physiques et des conditions initiales.",
-      "xAxis": "Choisir la grandeur physique tracée sur l'axe horizontal du graphique.",
-      "yAxis": "Choisir la grandeur physique tracée sur l'axe vertical du graphique.",
-      "springMass": "Glisser verticalement ou utiliser les flèches haut et bas pour fixer le déplacement initial, puis relâcher pour osciller.",
-      "pendulumBob": "Glisser ou utiliser les flèches pour régler l'angle initial du pendule, puis relâcher pour osciller.",
-      "doublePendulumBob": "Glisser ou utiliser les flèches pour régler la position initiale de cette masse et explorer le mouvement chaotique."
-    }
-  },
   "keyboardShortcuts": {
     "title": "Raccourcis Clavier",
     "simulationControls": "Contrôles de Simulation",
@@ -336,60 +190,212 @@
     "panView": "Déplacer la vue",
     "toggleTrail": "Afficher ou masquer la traînée de mouvement"
   },
-  "voicing": {
+  "a11y": {
     "singleSpring": {
-      "playArea": "Une masse attachée à un ressort fixé à un mur. La masse oscille verticalement lorsqu'elle est déplacée de l'équilibre.",
-      "controlArea": "Ajustez la masse, la constante du ressort, l'amortissement et la gravité. Choisissez parmi des préréglages ou créez des configurations personnalisées. Visualisez des graphiques de position, vitesse et énergie au fil du temps.",
-      "details": "Masse à {{position}} mètres, vitesse {{velocity}} mètres par seconde. Force du ressort {{force}} newtons. Énergie totale {{energy}} joules.",
-      "hint": "Faites glisser la masse vers le haut ou vers le bas pour démarrer l'oscillation. Appuyez sur lecture pour regarder le mouvement. Essayez de modifier les paramètres pour voir comment ils affectent l'oscillation."
+      "screenSummary": {
+        "title": "Oscillateur à Ressort Simple",
+        "overview": "Cet écran simule une masse attachée à un ressort. La masse oscille de haut en bas lorsqu'elle est déplacée de sa position d'équilibre.",
+        "playArea": "La zone de lecture contient un ressort vertical fixé au mur en haut, avec un bloc de masse attaché en bas. Vous pouvez faire glisser la masse vers le haut ou vers le bas pour définir la position initiale.",
+        "controlArea": "La zone de contrôle contient des curseurs pour ajuster la masse, la constante du ressort, le coefficient d'amortissement et la gravité. Il y a également des configurations prédéfinies, des contrôles de visualisation de vecteurs, des outils de mesure et un graphique configurable.",
+        "interactionHint": "Faites glisser le bloc de masse pour le déplacer de l'équilibre, puis appuyez sur lecture pour regarder l'oscillation. Essayez différents paramètres pour explorer les oscillations amorties et non amorties."
+      },
+      "voicing": {
+        "playArea": "Une masse attachée à un ressort fixé à un mur. La masse oscille verticalement lorsqu'elle est déplacée de l'équilibre.",
+        "controlArea": "Ajustez la masse, la constante du ressort, l'amortissement et la gravité. Choisissez parmi des préréglages ou créez des configurations personnalisées. Visualisez des graphiques de position, vitesse et énergie au fil du temps.",
+        "details": "Masse à {{position}} mètres, vitesse {{velocity}} mètres par seconde. Force du ressort {{force}} newtons. Énergie totale {{energy}} joules.",
+        "hint": "Faites glisser la masse vers le haut ou vers le bas pour démarrer l'oscillation. Appuyez sur lecture pour regarder le mouvement. Essayez de modifier les paramètres pour voir comment ils affectent l'oscillation."
+      }
     },
     "doubleSpring": {
-      "playArea": "Deux masses connectées par des ressorts en série. Le système crée des motifs d'oscillation complexes incluant des modes normaux et des figures de Lissajous.",
-      "controlArea": "Ajustez les masses, les constantes de ressort, l'amortissement et la gravité pour chaque masse et ressort. Choisissez parmi des préréglages démontrant différents modes d'oscillation. Visualisez des graphiques des positions, vitesses et énergies.",
-      "details": "Masse 1 à {{position1}} mètres, Masse 2 à {{position2}} mètres. Vitesses de {{velocity1}} et {{velocity2}} mètres par seconde. Énergie totale {{energy}} joules.",
-      "hint": "Faites glisser l'une ou l'autre masse pour la déplacer. Essayez de les faire glisser dans la même direction pour le mode symétrique, ou dans des directions opposées pour le mode anti-symétrique. Appuyez sur lecture pour voir le mouvement résultant."
+      "screenSummary": {
+        "title": "Oscillateur à Ressorts Doubles",
+        "overview": "Cet écran simule deux masses connectées par des ressorts dans un arrangement vertical. Le système présente des oscillations couplées complexes et des modes normaux.",
+        "playArea": "La zone de lecture montre deux systèmes masse-ressort connectés verticalement. Le ressort supérieur est fixé à un mur, avec la masse 1 attachée. La masse 2 est connectée sous la masse 1 par un deuxième ressort. Vous pouvez faire glisser chaque masse pour définir les conditions initiales.",
+        "controlArea": "La zone de contrôle fournit des contrôles séparés pour chaque masse et ressort, y compris les valeurs de masse, les constantes de ressort et les coefficients d'amortissement. Il y a également des préréglages démontrant les modes d'oscillation symétriques et asymétriques, des contrôles de visualisation et des options graphiques.",
+        "interactionHint": "Faites glisser les masses vers différentes positions pour explorer le mouvement couplé. Essayez de les faire glisser dans la même direction pour le mode symétrique, ou dans des directions opposées pour le mode antisymétrique."
+      },
+      "voicing": {
+        "playArea": "Deux masses connectées par des ressorts en série. Le système crée des motifs d'oscillation complexes incluant des modes normaux et des figures de Lissajous.",
+        "controlArea": "Ajustez les masses, les constantes de ressort, l'amortissement et la gravité pour chaque masse et ressort. Choisissez parmi des préréglages démontrant différents modes d'oscillation. Visualisez des graphiques des positions, vitesses et énergies.",
+        "details": "Masse 1 à {{position1}} mètres, Masse 2 à {{position2}} mètres. Vitesses de {{velocity1}} et {{velocity2}} mètres par seconde. Énergie totale {{energy}} joules.",
+        "hint": "Faites glisser l'une ou l'autre masse pour la déplacer. Essayez de les faire glisser dans la même direction pour le mode symétrique, ou dans des directions opposées pour le mode anti-symétrique. Appuyez sur lecture pour voir le mouvement résultant."
+      }
     },
     "pendulum": {
-      "playArea": "Un pendule simple avec un pendule suspendu à un point de pivot. Le pendule présente un comportement non linéaire à grands angles, démontrant les limites de l'approximation des petits angles.",
-      "controlArea": "Ajustez la longueur du pendule, la masse du pendule, l'amortissement et la gravité. Choisissez parmi des préréglages montrant différents régimes d'amortissement. Visualisez des graphiques d'angle, vitesse angulaire et énergie au fil du temps.",
-      "details": "Angle du pendule {{angle}} degrés de la verticale, vitesse angulaire {{angularVelocity}} radians par seconde. Énergie potentielle {{potentialEnergy}} joules, énergie cinétique {{kineticEnergy}} joules.",
-      "hint": "Faites glisser le pendule pour changer l'angle. Essayez de petits angles pour voir le mouvement harmonique simple, ou de grands angles pour observer le comportement non linéaire. Appuyez sur lecture pour regarder le pendule se balancer."
+      "screenSummary": {
+        "title": "Pendule Simple",
+        "overview": "Cet écran simule un pendule simple composé d'un pendule suspendu à un point de pivot fixe. Le pendule démontre un mouvement périodique et un comportement non linéaire à grands angles.",
+        "playArea": "La zone de lecture montre un pendule avec une tige reliant un point de pivot en haut à un pendule qui se balance d'avant en arrière. Vous pouvez faire glisser le pendule pour changer l'angle par rapport à la verticale.",
+        "controlArea": "La zone de contrôle comprend des curseurs pour la longueur du pendule, la masse du pendule, le coefficient d'amortissement et l'accélération gravitationnelle. Il y a des préréglages montrant différents comportements, des outils incluant un rapporteur pour mesurer l'angle, et un graphique pour suivre le mouvement au fil du temps.",
+        "interactionHint": "Faites glisser le pendule pour définir l'angle de départ, puis appuyez sur lecture pour le regarder se balancer. Essayez de petits angles pour le mouvement harmonique simple, ou de grands angles pour voir les effets non linéaires."
+      },
+      "voicing": {
+        "playArea": "Un pendule simple avec un pendule suspendu à un point de pivot. Le pendule présente un comportement non linéaire à grands angles, démontrant les limites de l'approximation des petits angles.",
+        "controlArea": "Ajustez la longueur du pendule, la masse du pendule, l'amortissement et la gravité. Choisissez parmi des préréglages montrant différents régimes d'amortissement. Visualisez des graphiques d'angle, vitesse angulaire et énergie au fil du temps.",
+        "details": "Angle du pendule {{angle}} degrés de la verticale, vitesse angulaire {{angularVelocity}} radians par seconde. Énergie potentielle {{potentialEnergy}} joules, énergie cinétique {{kineticEnergy}} joules.",
+        "hint": "Faites glisser le pendule pour changer l'angle. Essayez de petits angles pour voir le mouvement harmonique simple, ou de grands angles pour observer le comportement non linéaire. Appuyez sur lecture pour regarder le pendule se balancer."
+      }
     },
     "doublePendulum": {
-      "playArea": "Un double pendule avec deux pendules. Ce système chaotique démontre une dépendance sensible aux conditions initiales - de minuscules changements dans la position de départ conduisent à un mouvement radicalement différent.",
-      "controlArea": "Ajustez les longueurs et masses des deux segments de pendule, plus l'amortissement et la gravité. Choisissez parmi des préréglages montrant le transfert d'énergie et le mouvement chaotique. La traînée de mouvement visualise le chemin chaotique.",
-      "details": "Pendule supérieur à {{angle1}} degrés, pendule inférieur à {{angle2}} degrés. Vitesses angulaires {{angularVelocity1}} et {{angularVelocity2}} radians par seconde. Énergie totale {{energy}} joules.",
-      "hint": "Faites glisser l'un ou l'autre pendule pour définir les conditions initiales. Même de minuscules différences créent des résultats radicalement différents. Appuyez sur lecture et regardez la danse chaotique. Essayez la traînée de mouvement pour voir le chemin complexe."
+      "screenSummary": {
+        "title": "Double Pendule",
+        "overview": "Cet écran simule un double pendule - un système chaotique où deux segments de pendule sont connectés bout à bout. Ce système démontre une dépendance sensible aux conditions initiales, où de minuscules changements conduisent à des résultats radicalement différents.",
+        "playArea": "La zone de lecture affiche deux segments de pendule connectés. Le segment supérieur pivote à partir d'un point fixe en haut. Le segment inférieur pivote à partir du bas du segment supérieur. Vous pouvez faire glisser l'un ou l'autre pendule pour définir les angles initiaux.",
+        "controlArea": "La zone de contrôle dispose de contrôles séparés pour chaque segment de pendule, y compris la longueur, la masse, l'amortissement et la gravité. Les préréglages démontrent le transfert d'énergie et le comportement chaotique. Une option de traînée de mouvement visualise le chemin complexe du pendule inférieur.",
+        "interactionHint": "Faites glisser l'un ou l'autre pendule pour définir les conditions initiales, puis appuyez sur lecture. Essayez de relâcher depuis presque la même position plusieurs fois - vous verrez des mouvements radicalement différents à chaque fois en raison du chaos."
+      },
+      "voicing": {
+        "playArea": "Un double pendule avec deux pendules. Ce système chaotique démontre une dépendance sensible aux conditions initiales - de minuscules changements dans la position de départ conduisent à un mouvement radicalement différent.",
+        "controlArea": "Ajustez les longueurs et masses des deux segments de pendule, plus l'amortissement et la gravité. Choisissez parmi des préréglages montrant le transfert d'énergie et le mouvement chaotique. La traînée de mouvement visualise le chemin chaotique.",
+        "details": "Pendule supérieur à {{angle1}} degrés, pendule inférieur à {{angle2}} degrés. Vitesses angulaires {{angularVelocity1}} et {{angularVelocity2}} radians par seconde. Énergie totale {{energy}} joules.",
+        "hint": "Faites glisser l'un ou l'autre pendule pour définir les conditions initiales. Même de minuscules différences créent des résultats radicalement différents. Appuyez sur lecture et regardez la danse chaotique. Essayez la traînée de mouvement pour voir le chemin complexe."
+      }
+    },
+    "common": {
+      "simulation": {
+        "reset": "Simulation réinitialisée",
+        "playing": "Simulation en cours",
+        "paused": "Simulation en pause",
+        "started": "Simulation démarrée",
+        "steppedForward": "Avancé d'un pas",
+        "steppedBackward": "Reculé d'un pas",
+        "speedChanged": "Vitesse changée à {{speed}}"
+      },
+      "drag": {
+        "draggingMass": "Déplacement du bloc de masse",
+        "draggingMass1": "Déplacement de la masse 1",
+        "draggingMass2": "Déplacement de la masse 2",
+        "draggingBob": "Déplacement du pendule",
+        "draggingUpperBob": "Déplacement du pendule supérieur",
+        "draggingLowerBob": "Déplacement du pendule inférieur",
+        "massReleasedAt": "Masse relâchée à la position {{position}} mètres",
+        "mass1ReleasedAt": "Masse 1 relâchée à la position {{position}} mètres",
+        "mass2ReleasedAt": "Masse 2 relâchée à la position {{position}} mètres",
+        "bobReleasedAt": "Pendule relâché à {{angle}} degrés de la verticale",
+        "upperBobReleasedAt": "Pendule supérieur relâché à {{angle}} degrés",
+        "lowerBobReleasedAt": "Pendule inférieur relâché à {{angle}} degrés"
+      },
+      "parameters": {
+        "massChanged": "Masse changée à {{value}} kilogrammes",
+        "mass1Changed": "Masse 1 changée à {{value}} kilogrammes",
+        "mass2Changed": "Masse 2 changée à {{value}} kilogrammes",
+        "springConstantChanged": "Constante du ressort changée à {{value}} newtons par mètre",
+        "springConstant1Changed": "Constante du ressort 1 changée à {{value}} newtons par mètre",
+        "springConstant2Changed": "Constante du ressort 2 changée à {{value}} newtons par mètre",
+        "dampingChanged": "Amortissement changé à {{value}} newton secondes par mètre",
+        "damping1Changed": "Amortissement 1 changé à {{value}} newton secondes par mètre",
+        "damping2Changed": "Amortissement 2 changé à {{value}} newton secondes par mètre",
+        "lengthChanged": "Longueur changée à {{value}} mètres",
+        "upperLengthChanged": "Longueur du pendule supérieur changée à {{value}} mètres",
+        "lowerLengthChanged": "Longueur du pendule inférieur changée à {{value}} mètres",
+        "upperMassChanged": "Masse du pendule supérieur changée à {{value}} kilogrammes",
+        "lowerMassChanged": "Masse du pendule inférieur changée à {{value}} kilogrammes",
+        "gravityChanged": "Gravité changée à {{value}} mètres par seconde carré",
+        "presetApplied": "Préréglage appliqué : {{preset}}"
+      },
+      "graph": {
+        "shown": "Graphique affiché",
+        "hidden": "Graphique masqué",
+        "xAxisChanged": "Axe X changé à {{property}}",
+        "yAxisChanged": "Axe Y changé à {{property}}"
+      },
+      "visualization": {
+        "velocityVectorsShown": "Vecteurs de vitesse affichés",
+        "velocityVectorsHidden": "Vecteurs de vitesse masqués",
+        "forceVectorsShown": "Vecteurs de force affichés",
+        "forceVectorsHidden": "Vecteurs de force masqués",
+        "accelerationVectorsShown": "Vecteurs d'accélération affichés",
+        "accelerationVectorsHidden": "Vecteurs d'accélération masqués"
+      },
+      "tools": {
+        "gridShown": "Grille affichée",
+        "gridHidden": "Grille masquée",
+        "distanceToolShown": "Outil de distance affiché",
+        "distanceToolHidden": "Outil de distance masqué",
+        "protractorShown": "Rapporteur affiché",
+        "protractorHidden": "Rapporteur masqué",
+        "stopwatchShown": "Chronomètre affiché",
+        "stopwatchHidden": "Chronomètre masqué"
+      },
+      "preferences": {
+        "solverChanged": "Solveur changé à {{solver}}",
+        "springVisualizationChanged": "Visualisation du ressort changée à {{type}}"
+      },
+      "controlNames": {
+        "pendulumBob": "Masse du pendule",
+        "upperBob": "Masse supérieure du pendule",
+        "lowerBob": "Masse inférieure du pendule",
+        "mass": "Bloc de masse",
+        "mass1": "Masse 1",
+        "mass2": "Masse 2",
+        "rescale": "Réajuster le graphique",
+        "panGraph": "Déplacer la vue du graphique",
+        "moveGraph": "Déplacer le graphique",
+        "resizeGraph": "Redimensionner le graphique",
+        "zoomIn": "Zoom avant",
+        "zoomOut": "Zoom arrière",
+        "panLeft": "Défiler à gauche",
+        "panRight": "Défiler à droite",
+        "panUp": "Défiler vers le haut",
+        "panDown": "Défiler vers le bas",
+        "xAxis": "Grandeur de l'axe X",
+        "yAxis": "Grandeur de l'axe Y",
+        "preset": "Configuration prédéfinie"
+      },
+      "controlHelpText": {
+        "preset": "Choisir une configuration prédéfinie des paramètres physiques et des conditions initiales.",
+        "xAxis": "Choisir la grandeur physique tracée sur l'axe horizontal du graphique.",
+        "yAxis": "Choisir la grandeur physique tracée sur l'axe vertical du graphique.",
+        "springMass": "Glisser verticalement ou utiliser les flèches haut et bas pour fixer le déplacement initial, puis relâcher pour osciller.",
+        "pendulumBob": "Glisser ou utiliser les flèches pour régler l'angle initial du pendule, puis relâcher pour osciller.",
+        "doublePendulumBob": "Glisser ou utiliser les flèches pour régler la position initiale de cette masse et explorer le mouvement chaotique."
+      }
     }
   },
-  "screenSummary": {
-    "singleSpring": {
-      "title": "Oscillateur à Ressort Simple",
-      "overview": "Cet écran simule une masse attachée à un ressort. La masse oscille de haut en bas lorsqu'elle est déplacée de sa position d'équilibre.",
-      "playAreaDescription": "La zone de lecture contient un ressort vertical fixé au mur en haut, avec un bloc de masse attaché en bas. Vous pouvez faire glisser la masse vers le haut ou vers le bas pour définir la position initiale.",
-      "controlAreaDescription": "La zone de contrôle contient des curseurs pour ajuster la masse, la constante du ressort, le coefficient d'amortissement et la gravité. Il y a également des configurations prédéfinies, des contrôles de visualisation de vecteurs, des outils de mesure et un graphique configurable.",
-      "interactionHint": "Faites glisser le bloc de masse pour le déplacer de l'équilibre, puis appuyez sur lecture pour regarder l'oscillation. Essayez différents paramètres pour explorer les oscillations amorties et non amorties."
+  "preferences": {
+    "autoPauseWhenTabHidden": "Mettre en pause automatiquement lorsque l'onglet est masqué",
+    "autoPauseDescription": "Mettre automatiquement en pause la simulation lorsque l'onglet du navigateur est masqué",
+    "solverMethod": "Méthode de Résolution",
+    "solverDescription": "Choisir la méthode d'intégration numérique pour résoudre les équations différentielles",
+    "solvers": {
+      "rk4": "RK4 (Runge-Kutta 4e Ordre)",
+      "adaptiveRK45": "RK45 Adaptatif",
+      "forestRuthPEFRL": "PEFRL (Forest-Ruth 4e Ordre)",
+      "dormandPrince87": "RK8(7) (Dormand-Prince 8e Ordre)"
     },
-    "doubleSpring": {
-      "title": "Oscillateur à Ressorts Doubles",
-      "overview": "Cet écran simule deux masses connectées par des ressorts dans un arrangement vertical. Le système présente des oscillations couplées complexes et des modes normaux.",
-      "playAreaDescription": "La zone de lecture montre deux systèmes masse-ressort connectés verticalement. Le ressort supérieur est fixé à un mur, avec la masse 1 attachée. La masse 2 est connectée sous la masse 1 par un deuxième ressort. Vous pouvez faire glisser chaque masse pour définir les conditions initiales.",
-      "controlAreaDescription": "La zone de contrôle fournit des contrôles séparés pour chaque masse et ressort, y compris les valeurs de masse, les constantes de ressort et les coefficients d'amortissement. Il y a également des préréglages démontrant les modes d'oscillation symétriques et asymétriques, des contrôles de visualisation et des options graphiques.",
-      "interactionHint": "Faites glisser les masses vers différentes positions pour explorer le mouvement couplé. Essayez de les faire glisser dans la même direction pour le mode symétrique, ou dans des directions opposées pour le mode antisymétrique."
+    "solverDescriptions": {
+      "rk4": "Méthode à pas fixe d'ordre 4. Précise et stable pour la plupart des problèmes.",
+      "adaptiveRK45": "Méthode à pas variable d'ordre 5. Contrôle automatique des erreurs, idéale pour les systèmes complexes.",
+      "forestRuthPEFRL": "Méthode symplectique à pas fixe d'ordre 4. Optimisée pour minimiser l'erreur d'énergie dans les systèmes conservatifs.",
+      "dormandPrince87": "Méthode à pas variable d'ordre 8. Très haute précision pour les problèmes lisses, nécessite plus de calculs."
     },
-    "pendulum": {
-      "title": "Pendule Simple",
-      "overview": "Cet écran simule un pendule simple composé d'un pendule suspendu à un point de pivot fixe. Le pendule démontre un mouvement périodique et un comportement non linéaire à grands angles.",
-      "playAreaDescription": "La zone de lecture montre un pendule avec une tige reliant un point de pivot en haut à un pendule qui se balance d'avant en arrière. Vous pouvez faire glisser le pendule pour changer l'angle par rapport à la verticale.",
-      "controlAreaDescription": "La zone de contrôle comprend des curseurs pour la longueur du pendule, la masse du pendule, le coefficient d'amortissement et l'accélération gravitationnelle. Il y a des préréglages montrant différents comportements, des outils incluant un rapporteur pour mesurer l'angle, et un graphique pour suivre le mouvement au fil du temps.",
-      "interactionHint": "Faites glisser le pendule pour définir l'angle de départ, puis appuyez sur lecture pour le regarder se balancer. Essayez de petits angles pour le mouvement harmonique simple, ou de grands angles pour voir les effets non linéaires."
+    "nominalTimeStep": "Pas de Temps Nominal",
+    "nominalTimeStepDescription": "Définir le pas de temps cible pour l'intégration numérique. Des valeurs plus petites augmentent la précision mais peuvent ralentir la simulation.",
+    "timeSteps": {
+      "finest": "0,01 ms",
+      "verySmall": "0,1 ms",
+      "small": "0,5 ms",
+      "default": "1 ms",
+      "medium": "5 ms"
     },
-    "doublePendulum": {
-      "title": "Double Pendule",
-      "overview": "Cet écran simule un double pendule - un système chaotique où deux segments de pendule sont connectés bout à bout. Ce système démontre une dépendance sensible aux conditions initiales, où de minuscules changements conduisent à des résultats radicalement différents.",
-      "playAreaDescription": "La zone de lecture affiche deux segments de pendule connectés. Le segment supérieur pivote à partir d'un point fixe en haut. Le segment inférieur pivote à partir du bas du segment supérieur. Vous pouvez faire glisser l'un ou l'autre pendule pour définir les angles initiaux.",
-      "controlAreaDescription": "La zone de contrôle dispose de contrôles séparés pour chaque segment de pendule, y compris la longueur, la masse, l'amortissement et la gravité. Les préréglages démontrent le transfert d'énergie et le comportement chaotique. Une option de traînée de mouvement visualise le chemin complexe du pendule inférieur.",
-      "interactionHint": "Faites glisser l'un ou l'autre pendule pour définir les conditions initiales, puis appuyez sur lecture. Essayez de relâcher depuis presque la même position plusieurs fois - vous verrez des mouvements radicalement différents à chaque fois en raison du chaos."
+    "springVisualization": "Visualisation du Ressort",
+    "springVisualizationDescription": "Choisir le style visuel pour le rendu des ressorts dans la simulation",
+    "springTypes": {
+      "classic": "Classique",
+      "parametric": "Paramétrique"
+    },
+    "springTypeDescriptions": {
+      "classic": "Motif de spirale simple avec apparence 3D basique",
+      "parametric": "Ressort 3D réaliste avec courbes lisses et ombrage dégradé"
+    },
+    "audio": {
+      "simVoicingOptions": "Options de voix de la simulation",
+      "announceParameterChanges": "Annoncer les changements de paramètres",
+      "parameterAnnouncementsDescription": "Entendre des annonces lors de la modification de la masse, de la constante de ressort, de l'amortissement et d'autres paramètres",
+      "announceStateChanges": "Annoncer les changements d'état",
+      "stateAnnouncementsDescription": "Entendre des annonces lors de la lecture, de la pause, de la réinitialisation ou du défilement de la simulation",
+      "announceDragInteractions": "Annoncer les interactions de glissement",
+      "dragAnnouncementsDescription": "Entendre des annonces lors du glissement de masses ou de pendules, y compris les informations de position"
     }
   }
 }

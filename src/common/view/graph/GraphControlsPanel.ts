@@ -68,8 +68,8 @@ export class GraphControlsPanel {
       tandemName: `${this.sanitizeTandemName(prop.name)}Item`,
     }));
 
-    const controlNames = StringManager.getInstance().getControlAccessibleNames();
-    const controlHelpText = StringManager.getInstance().getControlHelpText();
+    const controlNames = StringManager.getInstance().getA11yStrings().common.controlNames;
+    const controlHelpText = StringManager.getInstance().getA11yStrings().common.controlHelpText;
     const xComboBox = new ComboBox(this.xPropertyProperty, xItems, listParent, {
       cornerRadius: 5,
       xMargin: 6,
@@ -107,7 +107,7 @@ export class GraphControlsPanel {
     });
 
     // Create title in format "(Y vs X)"
-    const graphLabels = StringManager.getInstance().getGraphLabels();
+    const graphLabels = StringManager.getInstance().getGraphStrings();
     const leftParen = new Text(graphLabels.titleOpenStringProperty, {
       font: new PhetFont({ size: 14 }),
       fill: OscillationsAndChaosColors.textColorProperty,

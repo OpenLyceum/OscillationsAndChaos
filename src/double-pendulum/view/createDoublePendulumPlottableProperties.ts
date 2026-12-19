@@ -8,7 +8,7 @@ import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.j
 import type { DoublePendulumModel } from "../model/DoublePendulumModel.js";
 
 export function createDoublePendulumPlottableProperties(model: DoublePendulumModel): PlottableProperty[] {
-  const propertyNames = StringManager.getInstance().getGraphPropertyNames();
+  const propertyNames = StringManager.getInstance().getGraphStrings().properties;
   return [
     {
       name: propertyNames.angle1StringProperty,
