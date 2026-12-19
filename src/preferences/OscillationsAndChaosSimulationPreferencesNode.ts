@@ -22,12 +22,12 @@ import type { OscillationsAndChaosPreferencesModel } from "./OscillationsAndChao
 export class OscillationsAndChaosSimulationPreferencesNode extends VBox {
   public constructor(preferences: OscillationsAndChaosPreferencesModel) {
     const stringManager = StringManager.getInstance();
-    const preferencesLabels = stringManager.getPreferencesLabels();
-    const solverNames = stringManager.getSolverNames();
-    const solverDescriptions = stringManager.getSolverDescriptions();
-    const timeStepNames = stringManager.getTimeStepNames();
-    const springTypeNames = stringManager.getSpringTypeNames();
-    const springTypeDescriptions = stringManager.getSpringTypeDescriptions();
+    const preferencesLabels = stringManager.getPreferences();
+    const solverNames = stringManager.getPreferences().solvers;
+    const solverDescriptions = stringManager.getPreferences().solverDescriptions;
+    const timeStepNames = stringManager.getPreferences().timeSteps;
+    const springTypeNames = stringManager.getPreferences().springTypes;
+    const springTypeDescriptions = stringManager.getPreferences().springTypeDescriptions;
 
     // Auto-pause preference
     const autoPauseSection = new VBox({

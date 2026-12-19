@@ -26,7 +26,7 @@ export class OscillationsAndChaosAudioPreferencesNode extends VBox {
     });
 
     const stringManager = StringManager.getInstance();
-    const audioStrings = stringManager.getAudioPreferencesLabels();
+    const audioStrings = stringManager.getPreferences().audio;
 
     // Preferences dialog is always white — use control-surface colors.
     const header = new Text(audioStrings.simVoicingOptionsStringProperty, {

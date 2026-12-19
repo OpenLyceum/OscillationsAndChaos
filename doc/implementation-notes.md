@@ -81,10 +81,11 @@ parameters. Presets implement the shared `Preset` interface for the combo box in
 ## Accessibility
 
 Follows [Baton/ACCESSIBILITY.md](https://github.com/OpenLyceum/Baton/blob/main/ACCESSIBILITY.md).
-A11y strings live under `a11y` (including `a11y.controlNames` for graph pan/move/resize and control
-names), `voicing`, and `screenSummary` in each locale JSON, exposed via
-`StringManager.getA11yStrings()`, `get*VoicingStrings()`, and per-screen
-`get*ScreenSummaryStrings()`. Interactive masses/bobs go on `pdomPlayAreaNode`, and controls in
+A11y strings live under `a11y` in each locale JSON: `a11y.<screenKey>.screenSummary` and
+`a11y.<screenKey>.voicing` per screen, and `a11y.common` for shared announcements (including
+`a11y.common.controlNames` for graph pan/move/resize and control names), exposed via
+`StringManager.getA11yStrings()` and per-screen `get<Screen>A11yStrings()`.
+Interactive masses/bobs go on `pdomPlayAreaNode`, and controls in
 `BaseScreenView` and `ParameterControlPanel` carry localized `accessibleName`s.
 `OscillationsAndChaosKeyboardHelpContent` documents playback hotkeys,
 `TimeControlsKeyboardHelpSection`, `MoveDraggableItemsKeyboardHelpSection`,

@@ -150,8 +150,8 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
       // pdom - Add PDOM properties for Interactive Description
       tagName: "div",
       ariaRole: "application",
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().massStringProperty,
-      accessibleHelpText: StringManager.getInstance().getControlHelpText().springMassStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.massStringProperty,
+      accessibleHelpText: StringManager.getInstance().getA11yStrings().common.controlHelpText.springMassStringProperty,
       focusable: true,
     });
     // Note: massNode is added to playAreaNode later in constructor
@@ -174,8 +174,8 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
     let dragOffsetModel = 0; // Track the offset in model coordinates
     const announceMassReleased = (): void => {
       const position = StringUtils.toFixedNumberLTR(this.model.positionProperty.value, 2);
-      const template = a11yStrings.massReleasedAtStringProperty.value;
-      const announcement = template.replace("{{position}}", position);
+      const template = a11yStrings.common.drag.massReleasedAtStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { position });
       SimulationAnnouncer.announceDragInteraction(this.model.preferences, announcement);
     };
     this.addDisposableInputListener(
@@ -191,7 +191,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
             dragOffsetModel = currentModelPosition - pointerModelY;
             SimulationAnnouncer.announceDragInteraction(
               this.model.preferences,
-              a11yStrings.draggingMassStringProperty.value,
+              a11yStrings.common.drag.draggingMassStringProperty.value,
             );
           },
           drag: (event) => {
@@ -212,7 +212,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
           start: () => {
             SimulationAnnouncer.announceDragInteraction(
               this.model.preferences,
-              a11yStrings.draggingMassStringProperty.value,
+              a11yStrings.common.drag.draggingMassStringProperty.value,
             );
           },
           drag: (_event, listener) => {
@@ -281,23 +281,23 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
 
     // Add accessibility announcements for parameter changes
     this.lazyLinkProperty(this.model.massProperty, (mass) => {
-      const template = a11yStrings.massChangedStringProperty.value;
-      const announcement = template.replace("{{value}}", StringUtils.toFixedNumberLTR(mass, 1));
+      const template = a11yStrings.common.parameters.massChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(mass, 1) });
       SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
     });
     this.lazyLinkProperty(this.model.springConstantProperty, (springConstant) => {
-      const template = a11yStrings.springConstantChangedStringProperty.value;
-      const announcement = template.replace("{{value}}", StringUtils.toFixedNumberLTR(springConstant, 0));
+      const template = a11yStrings.common.parameters.springConstantChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(springConstant, 0) });
       SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
     });
     this.lazyLinkProperty(this.model.dampingProperty, (damping) => {
-      const template = a11yStrings.dampingChangedStringProperty.value;
-      const announcement = template.replace("{{value}}", StringUtils.toFixedNumberLTR(damping, 1));
+      const template = a11yStrings.common.parameters.dampingChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(damping, 1) });
       SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
     });
     this.lazyLinkProperty(this.model.gravityProperty, (gravity) => {
-      const template = a11yStrings.gravityChangedStringProperty.value;
-      const announcement = template.replace("{{value}}", StringUtils.toFixedNumberLTR(gravity, 1));
+      const template = a11yStrings.common.parameters.gravityChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(gravity, 1) });
       SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
     });
 
@@ -306,7 +306,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
 
     // Create configurable graph with available properties
     const stringManager = StringManager.getInstance();
-    const propertyNames = stringManager.getGraphPropertyNames();
+    const propertyNames = stringManager.getGraphStrings().properties;
     const availableProperties: PlottableProperty[] = [
       {
         name: propertyNames.positionStringProperty,
@@ -393,8 +393,8 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
    */
   private createControlPanel(): Node {
     const stringManager = StringManager.getInstance();
-    const controlLabels = stringManager.getControlLabels();
-    const presetLabels = stringManager.getPresetLabels();
+    const controlLabels = stringManager.getControlStrings();
+    const presetLabels = stringManager.getPresetStrings();
 
     return new ParameterControlPanel({
       presetProperty: this.presetProperty,
@@ -670,8 +670,8 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
 
     // Announce preset change
     const a11yStrings = this.getA11yStrings();
-    const template = a11yStrings.presetAppliedStringProperty.value;
-    const announcement = template.replace("{{preset}}", preset.nameProperty.value);
+    const template = a11yStrings.common.parameters.presetAppliedStringProperty.value;
+    const announcement = StringUtils.fillIn(template, { preset: preset.nameProperty.value });
     SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
 
     this.isApplyingPreset = false;

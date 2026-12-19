@@ -174,7 +174,7 @@ export class ResizeGestureHandler {
       tagName: "div",
       ariaRole: "application",
       focusable: true,
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().resizeGraphStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.resizeGraphStringProperty,
     });
     this.listeners.attach(
       handle,

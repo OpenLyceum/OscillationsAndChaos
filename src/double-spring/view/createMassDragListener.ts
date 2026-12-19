@@ -7,6 +7,7 @@
 import type { Property, TReadOnlyProperty } from "scenerystack/axon";
 import { toFixed, type Vector2 } from "scenerystack/dot";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { RichDragListener } from "scenerystack/scenery";
 import { constrainSpringDragPosition } from "../../common/util/constrainSpringDragPosition.js";
 import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
@@ -42,7 +43,7 @@ export function createMassDragListener(options: MassDragListenerOptions): RichDr
   const announceReleased = (): void => {
     const position = toFixed(positionProperty.value, 2);
     const template = options.releasedAtStringProperty.value;
-    SimulationAnnouncer.announceDragInteraction(preferences, template.replace("{{position}}", position));
+    SimulationAnnouncer.announceDragInteraction(preferences, StringUtils.fillIn(template, { position }));
   };
 
   const moveTo = (position: number): void => {

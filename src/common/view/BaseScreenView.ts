@@ -20,6 +20,7 @@ import { BooleanProperty, DerivedProperty, Property, type TReadOnlyProperty } fr
 import type { Bounds2, Range, Vector2 } from "scenerystack/dot";
 import { optionize } from "scenerystack/phet-core";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, Text, VBox } from "scenerystack/scenery";
 import {
   FormulaNode,
@@ -296,16 +297,16 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    */
   protected setupGrid(gridSpacing: number, modelViewTransform: ModelViewTransform2, viewBounds?: Bounds2): void {
     const bounds = viewBounds ?? this.layoutBounds;
-    const visualizationLabels = StringManager.getInstance().getVisualizationLabels();
+    const visualizationLabels = StringManager.getInstance().getVisualizationStrings();
 
     this.showGridProperty = new BooleanProperty(false);
 
     // Create scale label property for grid
     const gridScaleLabelProperty = new Property(
-      visualizationLabels.gridScaleLabelStringProperty.value.replace("{{value}}", gridSpacing.toString()),
+      StringUtils.fillIn(visualizationLabels.grid.scaleLabelStringProperty.value, { value: gridSpacing.toString() }),
     );
-    this.linkProperty(visualizationLabels.gridScaleLabelStringProperty, (template: string) => {
-      gridScaleLabelProperty.value = template.replace("{{value}}", gridSpacing.toString());
+    this.linkProperty(visualizationLabels.grid.scaleLabelStringProperty, (template: string) => {
+      gridScaleLabelProperty.value = StringUtils.fillIn(template, { value: gridSpacing.toString() });
     });
     this.disposeEmitter.addListener(() => gridScaleLabelProperty.dispose());
 
@@ -424,7 +425,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
 
     // Reset button
     const a11yStrings = this.getA11yStrings();
-    const resetUtterance = new Utterance({ alert: a11yStrings.simulationResetStringProperty });
+    const resetUtterance = new Utterance({ alert: a11yStrings.common.simulation.resetStringProperty });
     const resetButton = new ResetAllButton({
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       listener: () => {
@@ -484,7 +485,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
         this.reset();
       },
       () => this.addAccessibleContextResponse(resetUtterance),
-      a11yStrings,
+      a11yStrings.common.simulation,
     );
     this.disposeEmitter.addListener(() => keyboardListener.dispose());
   }
@@ -591,8 +592,8 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     // Announce when play state changes
     this.lazyLinkProperty(this.model.timer.isPlayingProperty, (isPlaying) => {
       const announcementProperty = isPlaying
-        ? a11yStrings.simulationStartedStringProperty
-        : a11yStrings.simulationPausedStringProperty;
+        ? a11yStrings.common.simulation.startedStringProperty
+        : a11yStrings.common.simulation.pausedStringProperty;
       SimulationAnnouncer.announceSimulationState(this.model.preferences, announcementProperty.value);
       stateResponseUtterance.alert = announcementProperty;
       this.addAccessibleContextResponse(stateResponseUtterance);
@@ -600,8 +601,8 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
 
     // Announce when speed changes
     this.lazyLinkProperty(this.model.timer.timeSpeedProperty, (speed) => {
-      const template = a11yStrings.speedChangedStringProperty.value;
-      const announcement = template.replace("{{speed}}", speed.name);
+      const template = a11yStrings.common.simulation.speedChangedStringProperty.value;
+      const announcement = StringUtils.fillIn(template, { speed: speed.name });
       SimulationAnnouncer.announceSimulationState(this.model.preferences, announcement);
       stateResponseUtterance.alert = announcement;
       this.addAccessibleContextResponse(stateResponseUtterance);
@@ -616,7 +617,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    */
   protected createPresetSelector(presetProperty: Property<Preset | "Custom">, presets: Preset[]): Node {
     const stringManager = StringManager.getInstance();
-    const presetLabels = stringManager.getPresetLabels();
+    const presetLabels = stringManager.getPresetStrings();
 
     // Create preset selector items
     const presetItems: Array<{
@@ -655,8 +656,8 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
       listFill: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
       listStroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
       highlightFill: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().presetStringProperty,
-      accessibleHelpText: StringManager.getInstance().getControlHelpText().presetStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.presetStringProperty,
+      accessibleHelpText: StringManager.getInstance().getA11yStrings().common.controlHelpText.presetStringProperty,
     });
 
     const presetLabel = new Text(presetLabels.labelStringProperty, {
@@ -747,9 +748,9 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     });
     this.lazyLinkProperty(presetProperty, (preset) => {
       if (preset !== "Custom") {
-        presetResponseUtterance.alert = a11yStrings.presetAppliedStringProperty.value.replace(
-          "{{preset}}",
-          preset.nameProperty.value,
+        presetResponseUtterance.alert = StringUtils.fillIn(
+          a11yStrings.common.parameters.presetAppliedStringProperty.value,
+          { preset: preset.nameProperty.value },
         );
         this.addAccessibleContextResponse(presetResponseUtterance);
       }
@@ -775,8 +776,8 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    */
   protected setupVectorAndToolsPanels(graph: ConfigurableGraph, includeProtractor: boolean): Node {
     const stringManager = StringManager.getInstance();
-    const visualizationLabels = stringManager.getVisualizationLabels();
-    const graphLabels = stringManager.getGraphLabels();
+    const visualizationLabels = stringManager.getVisualizationStrings();
+    const graphLabels = stringManager.getGraphStrings();
     const a11yStrings = this.getA11yStrings();
 
     // Create vector control panel
@@ -785,24 +786,24 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
         showProperty: this.showVelocityProperty,
         labelProperty: visualizationLabels.velocityStringProperty,
         a11yStrings: {
-          shown: a11yStrings.velocityVectorsShownStringProperty,
-          hidden: a11yStrings.velocityVectorsHiddenStringProperty,
+          shown: a11yStrings.common.visualization.velocityVectorsShownStringProperty,
+          hidden: a11yStrings.common.visualization.velocityVectorsHiddenStringProperty,
         },
       },
       force: {
         showProperty: this.showForceProperty,
         labelProperty: visualizationLabels.forceStringProperty,
         a11yStrings: {
-          shown: a11yStrings.forceVectorsShownStringProperty,
-          hidden: a11yStrings.forceVectorsHiddenStringProperty,
+          shown: a11yStrings.common.visualization.forceVectorsShownStringProperty,
+          hidden: a11yStrings.common.visualization.forceVectorsHiddenStringProperty,
         },
       },
       acceleration: {
         showProperty: this.showAccelerationProperty,
         labelProperty: visualizationLabels.accelerationStringProperty,
         a11yStrings: {
-          shown: a11yStrings.accelerationVectorsShownStringProperty,
-          hidden: a11yStrings.accelerationVectorsHiddenStringProperty,
+          shown: a11yStrings.common.visualization.accelerationVectorsShownStringProperty,
+          hidden: a11yStrings.common.visualization.accelerationVectorsHiddenStringProperty,
         },
       },
     });
@@ -820,32 +821,32 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
         showProperty: showGridProperty,
         labelProperty: visualizationLabels.showGridStringProperty,
         a11yStrings: {
-          shown: a11yStrings.gridShownStringProperty,
-          hidden: a11yStrings.gridHiddenStringProperty,
+          shown: a11yStrings.common.tools.gridShownStringProperty,
+          hidden: a11yStrings.common.tools.gridHiddenStringProperty,
         },
       },
       distance: {
         showProperty: this.showDistanceToolProperty,
-        labelProperty: visualizationLabels.showDistanceToolStringProperty,
+        labelProperty: visualizationLabels.tools.showDistanceToolStringProperty,
         a11yStrings: {
-          shown: a11yStrings.distanceToolShownStringProperty,
-          hidden: a11yStrings.distanceToolHiddenStringProperty,
+          shown: a11yStrings.common.tools.distanceToolShownStringProperty,
+          hidden: a11yStrings.common.tools.distanceToolHiddenStringProperty,
         },
       },
       stopwatch: {
         showProperty: this.showStopwatchProperty,
-        labelProperty: visualizationLabels.showStopwatchStringProperty,
+        labelProperty: visualizationLabels.tools.showStopwatchStringProperty,
         a11yStrings: {
-          shown: a11yStrings.stopwatchShownStringProperty,
-          hidden: a11yStrings.stopwatchHiddenStringProperty,
+          shown: a11yStrings.common.tools.stopwatchShownStringProperty,
+          hidden: a11yStrings.common.tools.stopwatchHiddenStringProperty,
         },
       },
       graph: {
         showProperty: graph.getGraphVisibleProperty(),
         labelProperty: graphLabels.showGraphStringProperty,
         a11yStrings: {
-          shown: a11yStrings.graphShownStringProperty,
-          hidden: a11yStrings.graphHiddenStringProperty,
+          shown: a11yStrings.common.graph.shownStringProperty,
+          hidden: a11yStrings.common.graph.hiddenStringProperty,
         },
       },
     };
@@ -854,10 +855,10 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     if (includeProtractor) {
       toolsConfig.protractor = {
         showProperty: this.showProtractorProperty,
-        labelProperty: visualizationLabels.showProtractorStringProperty,
+        labelProperty: visualizationLabels.tools.showProtractorStringProperty,
         a11yStrings: {
-          shown: a11yStrings.protractorShownStringProperty,
-          hidden: a11yStrings.protractorHiddenStringProperty,
+          shown: a11yStrings.common.tools.protractorShownStringProperty,
+          hidden: a11yStrings.common.tools.protractorHiddenStringProperty,
         },
       };
     }

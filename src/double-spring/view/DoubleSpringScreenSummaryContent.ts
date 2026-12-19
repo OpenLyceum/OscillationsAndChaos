@@ -14,8 +14,8 @@ import type { DoubleSpringModel } from "../model/DoubleSpringModel.js";
 
 export class DoubleSpringScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: DoubleSpringModel) {
-    const summary = StringManager.getInstance().getDoubleSpringScreenSummaryStrings();
-    const voicing = StringManager.getInstance().getDoubleSpringVoicingStrings();
+    const summary = StringManager.getInstance().getDoubleSpringA11yStrings().screenSummary;
+    const voicing = StringManager.getInstance().getDoubleSpringA11yStrings().voicing;
 
     const currentDetailsProperty = new DerivedProperty(
       [
@@ -27,17 +27,18 @@ export class DoubleSpringScreenSummaryContent extends ScreenSummaryContent {
         model.totalEnergyProperty,
       ],
       (template, position1, position2, velocity1, velocity2, energy) =>
-        template
-          .replace("{{position1}}", StringUtils.toFixedNumberLTR(position1, 2))
-          .replace("{{position2}}", StringUtils.toFixedNumberLTR(position2, 2))
-          .replace("{{velocity1}}", StringUtils.toFixedNumberLTR(velocity1, 2))
-          .replace("{{velocity2}}", StringUtils.toFixedNumberLTR(velocity2, 2))
-          .replace("{{energy}}", StringUtils.toFixedNumberLTR(energy, 2)),
+        StringUtils.fillIn(template, {
+          position1: StringUtils.toFixedNumberLTR(position1, 2),
+          position2: StringUtils.toFixedNumberLTR(position2, 2),
+          velocity1: StringUtils.toFixedNumberLTR(velocity1, 2),
+          velocity2: StringUtils.toFixedNumberLTR(velocity2, 2),
+          energy: StringUtils.toFixedNumberLTR(energy, 2),
+        }),
     );
 
     super({
-      playAreaContent: summary.playAreaDescriptionStringProperty,
-      controlAreaContent: summary.controlAreaDescriptionStringProperty,
+      playAreaContent: summary.playAreaStringProperty,
+      controlAreaContent: summary.controlAreaStringProperty,
       currentDetailsContent: currentDetailsProperty,
       interactionHintContent: summary.interactionHintStringProperty,
     });

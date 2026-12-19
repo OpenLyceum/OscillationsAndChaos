@@ -63,7 +63,7 @@ export class HeaderDragHandler {
       tagName: "div",
       ariaRole: "application",
       focusable: true,
-      accessibleName: StringManager.getInstance().getControlAccessibleNames().moveGraphStringProperty,
+      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.moveGraphStringProperty,
     });
     this.listeners.attach(
       this.headerBar,

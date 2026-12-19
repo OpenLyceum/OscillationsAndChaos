@@ -110,52 +110,6 @@
   "timeControls": {
     "autoPauseWhenTabHidden": "Auto-pause when tab hidden"
   },
-  "preferences": {
-    "autoPauseWhenTabHidden": "Auto-pause when tab hidden",
-    "autoPauseDescription": "Automatically pause the simulation when the browser tab is hidden",
-    "solverMethod": "Solver Method",
-    "solverDescription": "Choose the numerical integration method for solving differential equations",
-    "solvers": {
-      "rk4": "RK4 (Runge-Kutta 4th Order)",
-      "adaptiveRK45": "Adaptive RK45",
-      "forestRuthPEFRL": "PEFRL (Forest-Ruth 4th Order)",
-      "dormandPrince87": "RK8(7) (Dormand-Prince 8th Order)"
-    },
-    "solverDescriptions": {
-      "rk4": "Fixed-step 4th order method. Accurate and stable for most problems.",
-      "adaptiveRK45": "Variable-step 5th order method. Automatic error control, best for complex systems.",
-      "forestRuthPEFRL": "Fixed-step 4th order symplectic method. Optimized for minimal energy error in conservative systems.",
-      "dormandPrince87": "Variable-step 8th order method. Very high accuracy for smooth problems, requires more computation."
-    },
-    "nominalTimeStep": "Nominal Time Step",
-    "nominalTimeStepDescription": "Set the target time step for numerical integration. Smaller values increase accuracy but may slow down the simulation.",
-    "timeSteps": {
-      "finest": "0.01 ms",
-      "verySmall": "0.1 ms",
-      "small": "0.5 ms",
-      "default": "1 ms",
-      "medium": "5 ms"
-    },
-    "springVisualization": "Spring Visualization",
-    "springVisualizationDescription": "Choose the visual style for rendering springs in the simulation",
-    "springTypes": {
-      "classic": "Classic",
-      "parametric": "Parametric"
-    },
-    "springTypeDescriptions": {
-      "classic": "Simple coil pattern with basic 3D appearance",
-      "parametric": "Realistic 3D spring with smooth curves and gradient shading"
-    },
-    "audio": {
-      "simVoicingOptions": "Simulation Voicing Options",
-      "announceParameterChanges": "Announce parameter changes",
-      "parameterAnnouncementsDescription": "Hear announcements when changing mass, spring constant, damping, and other parameters",
-      "announceStateChanges": "Announce state changes",
-      "stateAnnouncementsDescription": "Hear announcements when playing, pausing, resetting, or stepping through the simulation",
-      "announceDragInteractions": "Announce drag interactions",
-      "dragAnnouncementsDescription": "Hear announcements when dragging masses or pendulum bobs, including position information"
-    }
-  },
   "presets": {
     "label": "Preset:",
     "custom": "Custom",
@@ -223,106 +177,6 @@
       "showStopwatch": "Stopwatch"
     }
   },
-  "a11y": {
-    "simulation": {
-      "reset": "Simulation reset",
-      "playing": "Simulation playing",
-      "paused": "Simulation paused",
-      "started": "Simulation started",
-      "steppedForward": "Stepped forward",
-      "steppedBackward": "Stepped backward",
-      "speedChanged": "Speed changed to {{speed}}"
-    },
-    "drag": {
-      "draggingMass": "Dragging mass block",
-      "draggingMass1": "Dragging mass 1",
-      "draggingMass2": "Dragging mass 2",
-      "draggingBob": "Dragging pendulum bob",
-      "draggingUpperBob": "Dragging upper pendulum bob",
-      "draggingLowerBob": "Dragging lower pendulum bob",
-      "massReleasedAt": "Mass released at position {{position}} meters",
-      "mass1ReleasedAt": "Mass 1 released at position {{position}} meters",
-      "mass2ReleasedAt": "Mass 2 released at position {{position}} meters",
-      "bobReleasedAt": "Pendulum bob released at {{angle}} degrees from vertical",
-      "upperBobReleasedAt": "Upper bob released at {{angle}} degrees",
-      "lowerBobReleasedAt": "Lower bob released at {{angle}} degrees"
-    },
-    "parameters": {
-      "massChanged": "Mass changed to {{value}} kilograms",
-      "mass1Changed": "Mass 1 changed to {{value}} kilograms",
-      "mass2Changed": "Mass 2 changed to {{value}} kilograms",
-      "springConstantChanged": "Spring constant changed to {{value}} newtons per meter",
-      "springConstant1Changed": "Spring 1 constant changed to {{value}} newtons per meter",
-      "springConstant2Changed": "Spring 2 constant changed to {{value}} newtons per meter",
-      "dampingChanged": "Damping changed to {{value}} newton seconds per meter",
-      "damping1Changed": "Damping 1 changed to {{value}} newton seconds per meter",
-      "damping2Changed": "Damping 2 changed to {{value}} newton seconds per meter",
-      "lengthChanged": "Length changed to {{value}} meters",
-      "upperLengthChanged": "Upper pendulum length changed to {{value}} meters",
-      "lowerLengthChanged": "Lower pendulum length changed to {{value}} meters",
-      "upperMassChanged": "Upper bob mass changed to {{value}} kilograms",
-      "lowerMassChanged": "Lower bob mass changed to {{value}} kilograms",
-      "gravityChanged": "Gravity changed to {{value}} meters per second squared",
-      "presetApplied": "Preset applied: {{preset}}"
-    },
-    "graph": {
-      "shown": "Graph shown",
-      "hidden": "Graph hidden",
-      "xAxisChanged": "X-axis changed to {{property}}",
-      "yAxisChanged": "Y-axis changed to {{property}}"
-    },
-    "visualization": {
-      "velocityVectorsShown": "Velocity vectors shown",
-      "velocityVectorsHidden": "Velocity vectors hidden",
-      "forceVectorsShown": "Force vectors shown",
-      "forceVectorsHidden": "Force vectors hidden",
-      "accelerationVectorsShown": "Acceleration vectors shown",
-      "accelerationVectorsHidden": "Acceleration vectors hidden"
-    },
-    "tools": {
-      "gridShown": "Grid shown",
-      "gridHidden": "Grid hidden",
-      "distanceToolShown": "Distance tool shown",
-      "distanceToolHidden": "Distance tool hidden",
-      "protractorShown": "Protractor shown",
-      "protractorHidden": "Protractor hidden",
-      "stopwatchShown": "Stopwatch shown",
-      "stopwatchHidden": "Stopwatch hidden"
-    },
-    "preferences": {
-      "solverChanged": "Solver changed to {{solver}}",
-      "springVisualizationChanged": "Spring visualization changed to {{type}}"
-    },
-    "controlNames": {
-      "pendulumBob": "Pendulum bob",
-      "upperBob": "Upper pendulum bob",
-      "lowerBob": "Lower pendulum bob",
-      "mass": "Mass block",
-      "mass1": "Mass 1",
-      "mass2": "Mass 2",
-      "rescale": "Rescale graph to fit",
-      "panGraph": "Pan graph",
-      "moveGraph": "Move graph",
-      "resizeGraph": "Resize graph",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "panLeft": "Pan left",
-      "panRight": "Pan right",
-      "panUp": "Pan up",
-      "panDown": "Pan down",
-      "xAxis": "X-axis quantity",
-      "yAxis": "Y-axis quantity",
-      "preset": "Preset configuration"
-    },
-    "controlHelpText": {
-      "preset": "Choose a preset configuration of physical parameters and initial conditions.",
-      "xAxis": "Choose the physical quantity plotted along the horizontal axis of the graph.",
-      "yAxis": "Choose the physical quantity plotted along the vertical axis of the graph.",
-      "springMass": "Drag vertically or use the up and down arrow keys to set the initial displacement, then release to oscillate.",
-      "pendulumBob": "Drag or use the arrow keys to set the pendulum's initial angle, then release to swing.",
-      "doublePendulumBob": "Drag or use the arrow keys to set this bob's initial position and explore chaotic motion."
-    }
-  },
   "keyboardShortcuts": {
     "title": "Keyboard Shortcuts",
     "simulationControls": "Simulation Controls",
@@ -336,60 +190,212 @@
     "panView": "Pan view",
     "toggleTrail": "Show or hide the motion trail"
   },
-  "voicing": {
+  "a11y": {
     "singleSpring": {
-      "playArea": "A mass attached to a spring fixed to a wall. The mass oscillates vertically when displaced from equilibrium.",
-      "controlArea": "Adjust mass, spring constant, damping, and gravity. Choose from presets or create custom configurations. View graphs of position, velocity, and energy over time.",
-      "details": "Mass at {{position}} meters, velocity {{velocity}} meters per second. Spring force {{force}} newtons. Total energy {{energy}} joules.",
-      "hint": "Drag the mass up or down to start oscillation. Press play to watch the motion. Try changing parameters to see how they affect the oscillation."
+      "screenSummary": {
+        "title": "Single Spring Oscillator",
+        "overview": "This screen simulates a mass attached to a spring. The mass oscillates up and down when displaced from equilibrium position.",
+        "playArea": "The Play Area contains a vertical spring attached to a wall at the top, with a mass block attached at the bottom. You can drag the mass up or down to set the initial position.",
+        "controlArea": "The Control Area contains sliders to adjust mass, spring constant, damping coefficient, and gravity. There are also preset configurations, vector visualization controls, measurement tools, and a configurable graph.",
+        "interactionHint": "Drag the mass block to displace it from equilibrium, then press play to watch the oscillation. Try different parameters to explore damped and undamped oscillations."
+      },
+      "voicing": {
+        "playArea": "A mass attached to a spring fixed to a wall. The mass oscillates vertically when displaced from equilibrium.",
+        "controlArea": "Adjust mass, spring constant, damping, and gravity. Choose from presets or create custom configurations. View graphs of position, velocity, and energy over time.",
+        "details": "Mass at {{position}} meters, velocity {{velocity}} meters per second. Spring force {{force}} newtons. Total energy {{energy}} joules.",
+        "hint": "Drag the mass up or down to start oscillation. Press play to watch the motion. Try changing parameters to see how they affect the oscillation."
+      }
     },
     "doubleSpring": {
-      "playArea": "Two masses connected by springs in a series. The system creates complex oscillation patterns including normal modes and Lissajous figures.",
-      "controlArea": "Adjust masses, spring constants, damping, and gravity for each mass and spring. Choose from presets demonstrating different oscillation modes. View graphs of positions, velocities, and energies.",
-      "details": "Mass 1 at {{position1}} meters, Mass 2 at {{position2}} meters. Velocities are {{velocity1}} and {{velocity2}} meters per second. Total energy {{energy}} joules.",
-      "hint": "Drag either mass to displace it. Try dragging them in the same direction for symmetric mode, or opposite directions for anti-symmetric mode. Press play to see the resulting motion."
+      "screenSummary": {
+        "title": "Double Spring Oscillator",
+        "overview": "This screen simulates two masses connected by springs in a vertical arrangement. The system exhibits complex coupled oscillations and normal modes.",
+        "playArea": "The Play Area shows two spring-mass systems connected vertically. The top spring is fixed to a wall, with mass 1 attached. Mass 2 is connected below mass 1 by a second spring. You can drag either mass to set initial conditions.",
+        "controlArea": "The Control Area provides separate controls for each mass and spring, including mass values, spring constants, and damping coefficients. There are also presets demonstrating symmetric and asymmetric oscillation modes, visualization controls, and graphing options.",
+        "interactionHint": "Drag the masses to different positions to explore coupled motion. Try dragging them in the same direction for symmetric mode, or opposite directions for antisymmetric mode."
+      },
+      "voicing": {
+        "playArea": "Two masses connected by springs in a series. The system creates complex oscillation patterns including normal modes and Lissajous figures.",
+        "controlArea": "Adjust masses, spring constants, damping, and gravity for each mass and spring. Choose from presets demonstrating different oscillation modes. View graphs of positions, velocities, and energies.",
+        "details": "Mass 1 at {{position1}} meters, Mass 2 at {{position2}} meters. Velocities are {{velocity1}} and {{velocity2}} meters per second. Total energy {{energy}} joules.",
+        "hint": "Drag either mass to displace it. Try dragging them in the same direction for symmetric mode, or opposite directions for anti-symmetric mode. Press play to see the resulting motion."
+      }
     },
     "pendulum": {
-      "playArea": "A simple pendulum with a bob suspended from a pivot point. The pendulum exhibits nonlinear behavior at large angles, demonstrating the limits of the small-angle approximation.",
-      "controlArea": "Adjust pendulum length, bob mass, damping, and gravity. Choose from presets showing different damping regimes. View graphs of angle, angular velocity, and energy over time.",
-      "details": "Pendulum angle {{angle}} degrees from vertical, angular velocity {{angularVelocity}} radians per second. Potential energy {{potentialEnergy}} joules, kinetic energy {{kineticEnergy}} joules.",
-      "hint": "Drag the bob to change the angle. Try small angles to see simple harmonic motion, or large angles to observe nonlinear behavior. Press play to watch the pendulum swing."
+      "screenSummary": {
+        "title": "Simple Pendulum",
+        "overview": "This screen simulates a simple pendulum consisting of a bob suspended from a fixed pivot point. The pendulum demonstrates periodic motion and nonlinear behavior at large angles.",
+        "playArea": "The Play Area shows a pendulum with a rod connecting a pivot point at the top to a bob that swings back and forth. You can drag the bob to change the angle from vertical.",
+        "controlArea": "The Control Area includes sliders for pendulum length, bob mass, damping coefficient, and gravitational acceleration. There are presets showing different behaviors, tools including a protractor to measure angle, and a graph to track motion over time.",
+        "interactionHint": "Drag the pendulum bob to set the starting angle, then press play to watch it swing. Try small angles for simple harmonic motion, or large angles to see nonlinear effects."
+      },
+      "voicing": {
+        "playArea": "A simple pendulum with a bob suspended from a pivot point. The pendulum exhibits nonlinear behavior at large angles, demonstrating the limits of the small-angle approximation.",
+        "controlArea": "Adjust pendulum length, bob mass, damping, and gravity. Choose from presets showing different damping regimes. View graphs of angle, angular velocity, and energy over time.",
+        "details": "Pendulum angle {{angle}} degrees from vertical, angular velocity {{angularVelocity}} radians per second. Potential energy {{potentialEnergy}} joules, kinetic energy {{kineticEnergy}} joules.",
+        "hint": "Drag the bob to change the angle. Try small angles to see simple harmonic motion, or large angles to observe nonlinear behavior. Press play to watch the pendulum swing."
+      }
     },
     "doublePendulum": {
-      "playArea": "A double pendulum with two bobs. This chaotic system demonstrates sensitive dependence on initial conditions - tiny changes in starting position lead to dramatically different motion.",
-      "controlArea": "Adjust lengths and masses of both pendulum segments, plus damping and gravity. Choose from presets showing energy transfer and chaotic motion. The motion trail visualizes the chaotic path.",
-      "details": "Upper bob at {{angle1}} degrees, lower bob at {{angle2}} degrees. Angular velocities {{angularVelocity1}} and {{angularVelocity2}} radians per second. Total energy {{energy}} joules.",
-      "hint": "Drag either bob to set initial conditions. Even tiny differences create wildly different outcomes. Press play and watch the chaotic dance. Try the motion trail to see the complex path."
+      "screenSummary": {
+        "title": "Double Pendulum",
+        "overview": "This screen simulates a double pendulum - a chaotic system where two pendulum segments are connected end-to-end. This system demonstrates sensitive dependence on initial conditions, where tiny changes lead to dramatically different outcomes.",
+        "playArea": "The Play Area displays two connected pendulum segments. The upper segment pivots from a fixed point at the top. The lower segment pivots from the bottom of the upper segment. You can drag either bob to set initial angles.",
+        "controlArea": "The Control Area has separate controls for each pendulum segment including length, mass, damping, and gravity. Presets demonstrate energy transfer and chaotic behavior. A motion trail option visualizes the complex path of the lower bob.",
+        "interactionHint": "Drag either pendulum bob to set initial conditions, then press play. Try releasing from nearly the same position multiple times - you'll see wildly different motions each time due to chaos."
+      },
+      "voicing": {
+        "playArea": "A double pendulum with two bobs. This chaotic system demonstrates sensitive dependence on initial conditions - tiny changes in starting position lead to dramatically different motion.",
+        "controlArea": "Adjust lengths and masses of both pendulum segments, plus damping and gravity. Choose from presets showing energy transfer and chaotic motion. The motion trail visualizes the chaotic path.",
+        "details": "Upper bob at {{angle1}} degrees, lower bob at {{angle2}} degrees. Angular velocities {{angularVelocity1}} and {{angularVelocity2}} radians per second. Total energy {{energy}} joules.",
+        "hint": "Drag either bob to set initial conditions. Even tiny differences create wildly different outcomes. Press play and watch the chaotic dance. Try the motion trail to see the complex path."
+      }
+    },
+    "common": {
+      "simulation": {
+        "reset": "Simulation reset",
+        "playing": "Simulation playing",
+        "paused": "Simulation paused",
+        "started": "Simulation started",
+        "steppedForward": "Stepped forward",
+        "steppedBackward": "Stepped backward",
+        "speedChanged": "Speed changed to {{speed}}"
+      },
+      "drag": {
+        "draggingMass": "Dragging mass block",
+        "draggingMass1": "Dragging mass 1",
+        "draggingMass2": "Dragging mass 2",
+        "draggingBob": "Dragging pendulum bob",
+        "draggingUpperBob": "Dragging upper pendulum bob",
+        "draggingLowerBob": "Dragging lower pendulum bob",
+        "massReleasedAt": "Mass released at position {{position}} meters",
+        "mass1ReleasedAt": "Mass 1 released at position {{position}} meters",
+        "mass2ReleasedAt": "Mass 2 released at position {{position}} meters",
+        "bobReleasedAt": "Pendulum bob released at {{angle}} degrees from vertical",
+        "upperBobReleasedAt": "Upper bob released at {{angle}} degrees",
+        "lowerBobReleasedAt": "Lower bob released at {{angle}} degrees"
+      },
+      "parameters": {
+        "massChanged": "Mass changed to {{value}} kilograms",
+        "mass1Changed": "Mass 1 changed to {{value}} kilograms",
+        "mass2Changed": "Mass 2 changed to {{value}} kilograms",
+        "springConstantChanged": "Spring constant changed to {{value}} newtons per meter",
+        "springConstant1Changed": "Spring 1 constant changed to {{value}} newtons per meter",
+        "springConstant2Changed": "Spring 2 constant changed to {{value}} newtons per meter",
+        "dampingChanged": "Damping changed to {{value}} newton seconds per meter",
+        "damping1Changed": "Damping 1 changed to {{value}} newton seconds per meter",
+        "damping2Changed": "Damping 2 changed to {{value}} newton seconds per meter",
+        "lengthChanged": "Length changed to {{value}} meters",
+        "upperLengthChanged": "Upper pendulum length changed to {{value}} meters",
+        "lowerLengthChanged": "Lower pendulum length changed to {{value}} meters",
+        "upperMassChanged": "Upper bob mass changed to {{value}} kilograms",
+        "lowerMassChanged": "Lower bob mass changed to {{value}} kilograms",
+        "gravityChanged": "Gravity changed to {{value}} meters per second squared",
+        "presetApplied": "Preset applied: {{preset}}"
+      },
+      "graph": {
+        "shown": "Graph shown",
+        "hidden": "Graph hidden",
+        "xAxisChanged": "X-axis changed to {{property}}",
+        "yAxisChanged": "Y-axis changed to {{property}}"
+      },
+      "visualization": {
+        "velocityVectorsShown": "Velocity vectors shown",
+        "velocityVectorsHidden": "Velocity vectors hidden",
+        "forceVectorsShown": "Force vectors shown",
+        "forceVectorsHidden": "Force vectors hidden",
+        "accelerationVectorsShown": "Acceleration vectors shown",
+        "accelerationVectorsHidden": "Acceleration vectors hidden"
+      },
+      "tools": {
+        "gridShown": "Grid shown",
+        "gridHidden": "Grid hidden",
+        "distanceToolShown": "Distance tool shown",
+        "distanceToolHidden": "Distance tool hidden",
+        "protractorShown": "Protractor shown",
+        "protractorHidden": "Protractor hidden",
+        "stopwatchShown": "Stopwatch shown",
+        "stopwatchHidden": "Stopwatch hidden"
+      },
+      "preferences": {
+        "solverChanged": "Solver changed to {{solver}}",
+        "springVisualizationChanged": "Spring visualization changed to {{type}}"
+      },
+      "controlNames": {
+        "pendulumBob": "Pendulum bob",
+        "upperBob": "Upper pendulum bob",
+        "lowerBob": "Lower pendulum bob",
+        "mass": "Mass block",
+        "mass1": "Mass 1",
+        "mass2": "Mass 2",
+        "rescale": "Rescale graph to fit",
+        "panGraph": "Pan graph",
+        "moveGraph": "Move graph",
+        "resizeGraph": "Resize graph",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "panLeft": "Pan left",
+        "panRight": "Pan right",
+        "panUp": "Pan up",
+        "panDown": "Pan down",
+        "xAxis": "X-axis quantity",
+        "yAxis": "Y-axis quantity",
+        "preset": "Preset configuration"
+      },
+      "controlHelpText": {
+        "preset": "Choose a preset configuration of physical parameters and initial conditions.",
+        "xAxis": "Choose the physical quantity plotted along the horizontal axis of the graph.",
+        "yAxis": "Choose the physical quantity plotted along the vertical axis of the graph.",
+        "springMass": "Drag vertically or use the up and down arrow keys to set the initial displacement, then release to oscillate.",
+        "pendulumBob": "Drag or use the arrow keys to set the pendulum's initial angle, then release to swing.",
+        "doublePendulumBob": "Drag or use the arrow keys to set this bob's initial position and explore chaotic motion."
+      }
     }
   },
-  "screenSummary": {
-    "singleSpring": {
-      "title": "Single Spring Oscillator",
-      "overview": "This screen simulates a mass attached to a spring. The mass oscillates up and down when displaced from equilibrium position.",
-      "playAreaDescription": "The Play Area contains a vertical spring attached to a wall at the top, with a mass block attached at the bottom. You can drag the mass up or down to set the initial position.",
-      "controlAreaDescription": "The Control Area contains sliders to adjust mass, spring constant, damping coefficient, and gravity. There are also preset configurations, vector visualization controls, measurement tools, and a configurable graph.",
-      "interactionHint": "Drag the mass block to displace it from equilibrium, then press play to watch the oscillation. Try different parameters to explore damped and undamped oscillations."
+  "preferences": {
+    "autoPauseWhenTabHidden": "Auto-pause when tab hidden",
+    "autoPauseDescription": "Automatically pause the simulation when the browser tab is hidden",
+    "solverMethod": "Solver Method",
+    "solverDescription": "Choose the numerical integration method for solving differential equations",
+    "solvers": {
+      "rk4": "RK4 (Runge-Kutta 4th Order)",
+      "adaptiveRK45": "Adaptive RK45",
+      "forestRuthPEFRL": "PEFRL (Forest-Ruth 4th Order)",
+      "dormandPrince87": "RK8(7) (Dormand-Prince 8th Order)"
     },
-    "doubleSpring": {
-      "title": "Double Spring Oscillator",
-      "overview": "This screen simulates two masses connected by springs in a vertical arrangement. The system exhibits complex coupled oscillations and normal modes.",
-      "playAreaDescription": "The Play Area shows two spring-mass systems connected vertically. The top spring is fixed to a wall, with mass 1 attached. Mass 2 is connected below mass 1 by a second spring. You can drag either mass to set initial conditions.",
-      "controlAreaDescription": "The Control Area provides separate controls for each mass and spring, including mass values, spring constants, and damping coefficients. There are also presets demonstrating symmetric and asymmetric oscillation modes, visualization controls, and graphing options.",
-      "interactionHint": "Drag the masses to different positions to explore coupled motion. Try dragging them in the same direction for symmetric mode, or opposite directions for antisymmetric mode."
+    "solverDescriptions": {
+      "rk4": "Fixed-step 4th order method. Accurate and stable for most problems.",
+      "adaptiveRK45": "Variable-step 5th order method. Automatic error control, best for complex systems.",
+      "forestRuthPEFRL": "Fixed-step 4th order symplectic method. Optimized for minimal energy error in conservative systems.",
+      "dormandPrince87": "Variable-step 8th order method. Very high accuracy for smooth problems, requires more computation."
     },
-    "pendulum": {
-      "title": "Simple Pendulum",
-      "overview": "This screen simulates a simple pendulum consisting of a bob suspended from a fixed pivot point. The pendulum demonstrates periodic motion and nonlinear behavior at large angles.",
-      "playAreaDescription": "The Play Area shows a pendulum with a rod connecting a pivot point at the top to a bob that swings back and forth. You can drag the bob to change the angle from vertical.",
-      "controlAreaDescription": "The Control Area includes sliders for pendulum length, bob mass, damping coefficient, and gravitational acceleration. There are presets showing different behaviors, tools including a protractor to measure angle, and a graph to track motion over time.",
-      "interactionHint": "Drag the pendulum bob to set the starting angle, then press play to watch it swing. Try small angles for simple harmonic motion, or large angles to see nonlinear effects."
+    "nominalTimeStep": "Nominal Time Step",
+    "nominalTimeStepDescription": "Set the target time step for numerical integration. Smaller values increase accuracy but may slow down the simulation.",
+    "timeSteps": {
+      "finest": "0.01 ms",
+      "verySmall": "0.1 ms",
+      "small": "0.5 ms",
+      "default": "1 ms",
+      "medium": "5 ms"
     },
-    "doublePendulum": {
-      "title": "Double Pendulum",
-      "overview": "This screen simulates a double pendulum - a chaotic system where two pendulum segments are connected end-to-end. This system demonstrates sensitive dependence on initial conditions, where tiny changes lead to dramatically different outcomes.",
-      "playAreaDescription": "The Play Area displays two connected pendulum segments. The upper segment pivots from a fixed point at the top. The lower segment pivots from the bottom of the upper segment. You can drag either bob to set initial angles.",
-      "controlAreaDescription": "The Control Area has separate controls for each pendulum segment including length, mass, damping, and gravity. Presets demonstrate energy transfer and chaotic behavior. A motion trail option visualizes the complex path of the lower bob.",
-      "interactionHint": "Drag either pendulum bob to set initial conditions, then press play. Try releasing from nearly the same position multiple times - you'll see wildly different motions each time due to chaos."
+    "springVisualization": "Spring Visualization",
+    "springVisualizationDescription": "Choose the visual style for rendering springs in the simulation",
+    "springTypes": {
+      "classic": "Classic",
+      "parametric": "Parametric"
+    },
+    "springTypeDescriptions": {
+      "classic": "Simple coil pattern with basic 3D appearance",
+      "parametric": "Realistic 3D spring with smooth curves and gradient shading"
+    },
+    "audio": {
+      "simVoicingOptions": "Simulation Voicing Options",
+      "announceParameterChanges": "Announce parameter changes",
+      "parameterAnnouncementsDescription": "Hear announcements when changing mass, spring constant, damping, and other parameters",
+      "announceStateChanges": "Announce state changes",
+      "stateAnnouncementsDescription": "Hear announcements when playing, pausing, resetting, or stepping through the simulation",
+      "announceDragInteractions": "Announce drag interactions",
+      "dragAnnouncementsDescription": "Hear announcements when dragging masses or pendulum bobs, including position information"
     }
   }
 }

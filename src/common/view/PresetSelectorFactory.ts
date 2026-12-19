@@ -65,7 +65,7 @@ export function createPresetSelector(
     listFill: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
     listStroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
     highlightFill: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
-    accessibleName: StringManager.getInstance().getControlAccessibleNames().presetStringProperty,
-    accessibleHelpText: StringManager.getInstance().getControlHelpText().presetStringProperty,
+    accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.presetStringProperty,
+    accessibleHelpText: StringManager.getInstance().getA11yStrings().common.controlHelpText.presetStringProperty,
   });
 }
