@@ -16,7 +16,7 @@ import { Checkbox, Panel, type PanelOptions } from "scenerystack/sun";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
-import SimulationAnnouncer from "../util/SimulationAnnouncer.js";
+import { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
 
 /**
  * Configuration for a single vector type (velocity, force, or acceleration)

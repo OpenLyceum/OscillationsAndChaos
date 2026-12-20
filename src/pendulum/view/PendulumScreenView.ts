@@ -13,7 +13,7 @@ import { Circle, Line, type Node, RichDragListener, RichText, Text, VBox } from 
 import { FormulaNode } from "scenerystack/scenery-phet";
 import type { ScreenSummaryContent } from "scenerystack/sim";
 import type { Preset } from "../../common/model/Preset.js";
-import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
+import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import type { PlottableProperty } from "../../common/view/graph/PlottableProperty.js";
 import { ParameterControlPanel } from "../../common/view/ParameterControlPanel.js";

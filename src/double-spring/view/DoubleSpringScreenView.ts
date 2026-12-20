@@ -13,7 +13,7 @@ import { FormulaNode, PhetFont } from "scenerystack/scenery-phet";
 import type { ScreenSummaryContent } from "scenerystack/sim";
 import type { Preset } from "../../common/model/Preset.js";
 import { SpringVisualizationType } from "../../common/SpringVisualizationType.js";
-import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
+import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import { ParameterControlPanel } from "../../common/view/ParameterControlPanel.js";
 import { ParametricSpringNode } from "../../common/view/ParametricSpringNode.js";

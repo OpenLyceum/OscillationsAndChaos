@@ -23,7 +23,7 @@ import {
   createSingleSpringIcon,
 } from "../../src/common/OscillationsAndChaosScreenIcons.js";
 import { SpringVisualizationType } from "../../src/common/SpringVisualizationType.js";
-import SimulationAnnouncer from "../../src/common/util/SimulationAnnouncer.js";
+import { SimulationAnnouncer } from "../../src/common/util/SimulationAnnouncer.js";
 import { DoublePendulumScreen } from "../../src/double-pendulum/DoublePendulumScreen.js";
 import { DoubleSpringScreen } from "../../src/double-spring/DoubleSpringScreen.js";
 import { StringManager } from "../../src/i18n/StringManager.js";

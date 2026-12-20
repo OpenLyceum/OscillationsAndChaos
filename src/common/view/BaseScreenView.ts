@@ -50,7 +50,7 @@ import {
 } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { Preset } from "../model/Preset.js";
-import SimulationAnnouncer from "../util/SimulationAnnouncer.js";
+import { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
 import { ConfigurableGraph } from "./graph/ConfigurableGraph.js";
 import type { PlottableProperty } from "./graph/PlottableProperty.js";
 import { createMeasurementTools } from "./MeasurementTools.js";

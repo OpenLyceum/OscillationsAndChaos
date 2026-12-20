@@ -20,7 +20,7 @@ import {
 } from "scenerystack/scenery-phet";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
-import OscillationsAndChaosHotkeyData from "../OscillationsAndChaosHotkeyData.js";
+import { OscillationsAndChaosHotkeyData } from "../OscillationsAndChaosHotkeyData.js";
 
 export type OscillationsAndChaosKeyboardHelpContentOptions = {
   /** Document the T trail toggle (Double Pendulum only). */

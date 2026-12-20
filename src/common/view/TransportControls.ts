@@ -10,9 +10,9 @@ import { TimeControlNode } from "scenerystack/scenery-phet";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
-import OscillationsAndChaosHotkeyData from "../OscillationsAndChaosHotkeyData.js";
+import { OscillationsAndChaosHotkeyData } from "../OscillationsAndChaosHotkeyData.js";
 import type { TimeModel } from "../TimeModel.js";
-import SimulationAnnouncer from "../util/SimulationAnnouncer.js";
+import { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
 import { FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS } from "./OscillationsAndChaosButtonOptions.js";
 
 /** Default time step for manual stepping (in seconds): about one frame at 60 FPS. */

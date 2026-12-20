@@ -53,7 +53,7 @@ and the per-screen `get<Screen>A11yStrings()` accessors.
 
 ## Compliance carve-outs
 
-None.
+- `katex`: renders the equation labels; used only in view code.
 
 ## Testing
 

@@ -13,8 +13,8 @@ import { Circle, KeyboardListener, Line, type Node, Path, RichText, Text, VBox }
 import { FormulaNode, PhetFont } from "scenerystack/scenery-phet";
 import type { ScreenSummaryContent } from "scenerystack/sim";
 import type { Preset } from "../../common/model/Preset.js";
-import OscillationsAndChaosHotkeyData from "../../common/OscillationsAndChaosHotkeyData.js";
-import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
+import { OscillationsAndChaosHotkeyData } from "../../common/OscillationsAndChaosHotkeyData.js";
+import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import { ParameterControlPanel } from "../../common/view/ParameterControlPanel.js";
 import { PendulumLabProtractorNode } from "../../common/view/PendulumLabProtractorNode.js";

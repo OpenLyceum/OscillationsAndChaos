@@ -14,7 +14,7 @@ const RESET_KEYS = ["r"] as const;
 const STEP_BACKWARD_KEYS = ["arrowLeft"] as const;
 const STEP_FORWARD_KEYS = ["arrowRight"] as const;
 
-const OscillationsAndChaosHotkeyData = {
+export const OscillationsAndChaosHotkeyData = {
   PLAY_PAUSE_KEYS,
   RESET_KEYS,
   STEP_BACKWARD_KEYS,
@@ -54,5 +54,3 @@ const OscillationsAndChaosHotkeyData = {
     binderName: "Toggle Trail",
   }),
 } as const;
-
-export default OscillationsAndChaosHotkeyData;

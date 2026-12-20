@@ -44,7 +44,7 @@ import {
   createSingleSpringIcon,
 } from "./common/OscillationsAndChaosScreenIcons.js";
 import { SpringVisualizationType } from "./common/SpringVisualizationType.js";
-import SimulationAnnouncer from "./common/util/SimulationAnnouncer.js";
+import { SimulationAnnouncer } from "./common/util/SimulationAnnouncer.js";
 import { DoublePendulumScreen } from "./double-pendulum/DoublePendulumScreen.js";
 import { DoubleSpringScreen } from "./double-spring/DoubleSpringScreen.js";
 import { StringManager } from "./i18n/StringManager.js";

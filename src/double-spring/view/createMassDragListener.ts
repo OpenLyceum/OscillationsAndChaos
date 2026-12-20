@@ -10,7 +10,7 @@ import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { RichDragListener } from "scenerystack/scenery";
 import { constrainSpringDragPosition } from "../../common/util/constrainSpringDragPosition.js";
-import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
+import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 

@@ -9,7 +9,7 @@ import { StringUtils } from "scenerystack";
 import type { BooleanProperty, Property, TReadOnlyProperty } from "scenerystack/axon";
 import type { Vector2 } from "scenerystack/dot";
 import { RichDragListener } from "scenerystack/scenery";
-import SimulationAnnouncer from "../../common/util/SimulationAnnouncer.js";
+import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 
