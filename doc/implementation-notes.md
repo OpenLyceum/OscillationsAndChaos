@@ -23,11 +23,16 @@ src/common/model/
   └─ StatePropertyMapper.ts, Preset.ts, …
 
 src/common/view/
-  └─ BaseScreenView.ts      shared layout: graphs, vectors, presets, a11y hook (time controls in TransportControls.ts)
+  ├─ BaseScreenView.ts      shared wiring: grid, tools, vectors, graph/tool/parameter panels, stepping, z-order
+  ├─ PresetController.ts    preset combo ↔ parameter sliders (switches to "Custom" on manual edits)
+  ├─ ParameterControlPanel.ts, VectorControlPanel.ts, ToolsControlPanel.ts, InfoDialogContent.ts
+  ├─ scene nodes: SwitchableSpringNode, MassBlockNode, BobNode, PivotNode, CeilingNode, CenterOfMass*
+  └─ graph/                 ConfigurableGraph + createGraphControlButtons, createGraphGrid, data/gesture helpers
 
 src/single-spring/ | double-spring/ | pendulum/ | double-pendulum/
   each: *Screen.ts, model/*Model.ts, model/*Presets.ts,
-        view/*ScreenView.ts, view/*ScreenSummaryContent.ts
+        view/*ScreenView.ts, view/*ScreenSummaryContent.ts,
+        view/create*Parameters.ts, view/create*PlottableProperties.ts
 ```
 
 Data flows Model → View through AXON `Property` objects. Views convert physics coordinates (+y up)
@@ -45,7 +50,7 @@ to Scenery coordinates (+y down) via `ModelViewTransform2`.
 - **Root constants.** `src/OscillationsAndChaosConstants.ts` holds the sim-wide constants, grouped
   by topic: announcement delays, layout, font sizes, spring drawing and vector scales.
 - **Per-screen summary classes.** Each screen owns a dedicated `view/*ScreenSummaryContent.ts`
-  returned by `createScreenSummaryContent()` and registered by `BaseScreenView.setupScreenSummary()`.
+  passed to `ScreenView` through the `screenSummaryContent` option.
 - **Spring rendering preference.** Classic 2D coil vs parametric 3D-style surface is a global
   preference, not per-screen physics.
 
@@ -66,9 +71,15 @@ parameters. Presets implement the shared `Preset` interface for the combo box in
 
 ## Common components
 
-- `BaseScreenView` — time control, Reset All, optional graphs (`ConfigurableGraph`,
+- `BaseScreenView` — time control, Reset All, info button, optional graph (`ConfigurableGraph`,
   `GraphControlsPanel`, `GraphInteractionHandler`), vector panel, measurement tools (stopwatch,
-  tape, `PendulumLabProtractorNode`), preset combo box.
+  tape, and on the pendulum screens a `PendulumLabProtractorNode` passed to
+  `setupMeasurementTools()`), and the parameter panel. Screen views call its `setup*` /
+  `add*` helpers and keep only their scene nodes and layout.
+- `PresetController` — owns the preset Property; applying a preset writes the parameter
+  Properties, and editing any parameter by hand switches the selection to "Custom".
+- `create<Screen>Parameters.ts` / `create<Screen>PlottableProperties.ts` — per-screen slider
+  configs and graph axes, kept beside the view so the view file stays about layout.
 - `ConfigurableGraph` / `GraphInteractionHandler` — follow an `attach()` / `dispose()` lifecycle so
   global color and string links are released on teardown; pinch-zoom clamps finger distance to at
   least 1 px to guard against division by zero.
@@ -107,7 +118,8 @@ Requires **Node ≥ 26**.
 - `tests/common/view/{DoublePendulumTrail,GraphDataManager,ScreenDisposal,ScreenTiming}.test.ts` —
   trail retention/trimming, graph data, disposal, and timing
 - `tests/memory-leak.test.ts` — WeakRef/GC dispose regression covering models, `ConfigurableGraph`,
-  `GraphControlsPanel`, and `GraphInteractionHandler`
+  `GraphControlsPanel`, `GraphInteractionHandler`, and the shared view pieces with `dispose()`
+  overrides (`PresetController`, `SwitchableSpringNode`, `InfoDialogContent`, …)
 
 Additional checks and suites:
 
