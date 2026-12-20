@@ -4,21 +4,31 @@
  */
 
 import { BooleanProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
-import { ChartRectangle, ChartTransform, GridLineSet, LinePlot, TickLabelSet, TickMarkSet } from "scenerystack/bamboo";
-import { Range, toFixed } from "scenerystack/dot";
+import { ChartRectangle, ChartTransform, LinePlot } from "scenerystack/bamboo";
+import { Range } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { Orientation } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
-import { FireListener, HBox, Node, Rectangle, Text } from "scenerystack/scenery";
+import { Node, Rectangle, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { StringManager } from "../../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../../OscillationsAndChaosNamespace.js";
 import { SimulationAnnouncer } from "../../util/SimulationAnnouncer.js";
+import { createGraphControlButtons } from "./createGraphControlButtons.js";
+import { createGraphGrid } from "./createGraphGrid.js";
 import { GraphControlsPanel } from "./GraphControlsPanel.js";
 import { GraphDataManager } from "./GraphDataManager.js";
 import { GraphInteractionHandler } from "./GraphInteractionHandler.js";
 import type { PlottableProperty } from "./PlottableProperty.js";
+
+/** Width of the y-axis tick-label region left of the chart. */
+const Y_AXIS_REGION_WIDTH = 60;
+
+/** Height of the x-axis tick-label region below the chart. */
+const X_AXIS_REGION_HEIGHT = 30;
+
+/** Distance from the chart edge to the axis titles, clear of the tick labels. */
+const AXIS_LABEL_OFFSET = 35;
 
 export class ConfigurableGraph extends Node {
   private readonly availableProperties: PlottableProperty[];
@@ -51,14 +61,6 @@ export class ConfigurableGraph extends Node {
   private readonly xAxisLabelNode: Text;
   private readonly yAxisLabelNode: Text;
 
-  // Grid and tick components
-  private readonly verticalGridLineSet: GridLineSet;
-  private readonly horizontalGridLineSet: GridLineSet;
-  private readonly xTickMarkSet: TickMarkSet;
-  private readonly yTickMarkSet: TickMarkSet;
-  private readonly xTickLabelSet: TickLabelSet;
-  private readonly yTickLabelSet: TickLabelSet;
-
   // Invisible interaction regions for axis controls
   private readonly xAxisInteractionRegion: Rectangle;
   private readonly yAxisInteractionRegion: Rectangle;
@@ -68,8 +70,8 @@ export class ConfigurableGraph extends Node {
   private readonly interactionHandler: GraphInteractionHandler;
   private readonly controlsPanel: GraphControlsPanel;
 
-  // Control buttons
-  private readonly rescaleButton: Node;
+  // Axis selection title and the rescale/zoom/pan buttons
+  private readonly titlePanel: Node;
   private readonly controlButtonsPanel: Node;
 
   /**
@@ -128,70 +130,31 @@ export class ConfigurableGraph extends Node {
     });
     this.graphContentNode.addChild(this.chartRectangle);
 
-    // Create grid lines, tick marks, and tick labels
-    const initialSpacing = GraphDataManager.calculateTickSpacing(initialRange.getLength());
+    // Grid lines, tick marks and tick labels
+    const grid = createGraphGrid(this.chartTransform, GraphDataManager.calculateTickSpacing(initialRange.getLength()));
+    for (const decoration of [
+      grid.verticalGridLineSet,
+      grid.horizontalGridLineSet,
+      grid.xTickMarkSet,
+      grid.yTickMarkSet,
+      grid.xTickLabelSet,
+      grid.yTickLabelSet,
+    ]) {
+      this.graphContentNode.addChild(decoration);
+    }
 
-    this.verticalGridLineSet = new GridLineSet(this.chartTransform, Orientation.VERTICAL, initialSpacing, {
-      stroke: OscillationsAndChaosColors.graphGridColorProperty,
-      lineWidth: 0.5,
-    });
-    this.graphContentNode.addChild(this.verticalGridLineSet);
-
-    this.horizontalGridLineSet = new GridLineSet(this.chartTransform, Orientation.HORIZONTAL, initialSpacing, {
-      stroke: OscillationsAndChaosColors.graphGridColorProperty,
-      lineWidth: 0.5,
-    });
-    this.graphContentNode.addChild(this.horizontalGridLineSet);
-
-    this.xTickMarkSet = new TickMarkSet(this.chartTransform, Orientation.HORIZONTAL, initialSpacing, {
-      edge: "min",
-      extent: 8,
-      stroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
-    });
-    this.graphContentNode.addChild(this.xTickMarkSet);
-
-    this.yTickMarkSet = new TickMarkSet(this.chartTransform, Orientation.VERTICAL, initialSpacing, {
-      edge: "min",
-      extent: 8,
-      stroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
-    });
-    this.graphContentNode.addChild(this.yTickMarkSet);
-
-    this.xTickLabelSet = new TickLabelSet(this.chartTransform, Orientation.HORIZONTAL, initialSpacing, {
-      edge: "min",
-      createLabel: (value: number) =>
-        new Text(toFixed(value, 2), {
-          font: new PhetFont({ size: 10 }),
-          fill: OscillationsAndChaosColors.graphLabelColorProperty,
-        }),
-    });
-    this.graphContentNode.addChild(this.xTickLabelSet);
-
-    this.yTickLabelSet = new TickLabelSet(this.chartTransform, Orientation.VERTICAL, initialSpacing, {
-      edge: "min",
-      createLabel: (value: number) =>
-        new Text(toFixed(value, 2), {
-          font: new PhetFont({ size: 10 }),
-          fill: OscillationsAndChaosColors.graphLabelColorProperty,
-        }),
-    });
-    this.graphContentNode.addChild(this.yTickLabelSet);
-
-    // Create invisible interaction regions for axis controls
-    // These regions capture mouse/touch events across the entire tick label area,
-    // not just on the text labels themselves
-    const axisInteractionWidth = 60; // Width for Y-axis region (left side)
-    const axisInteractionHeight = 30; // Height for X-axis region (bottom)
+    // Invisible regions over the tick labels capture axis drags and wheel events across the
+    // whole label area, not just on the label text
 
     // Y-axis interaction region (left side of graph, covering full height)
-    this.yAxisInteractionRegion = new Rectangle(-axisInteractionWidth, 0, axisInteractionWidth, height, {
+    this.yAxisInteractionRegion = new Rectangle(-Y_AXIS_REGION_WIDTH, 0, Y_AXIS_REGION_WIDTH, height, {
       fill: "transparent",
       pickable: true,
     });
     this.graphContentNode.addChild(this.yAxisInteractionRegion);
 
     // X-axis interaction region (bottom of graph, covering full width)
-    this.xAxisInteractionRegion = new Rectangle(0, height, width, axisInteractionHeight, {
+    this.xAxisInteractionRegion = new Rectangle(0, height, width, X_AXIS_REGION_HEIGHT, {
       fill: "transparent",
       pickable: true,
     });
@@ -218,7 +181,7 @@ export class ConfigurableGraph extends Node {
       font: new PhetFont({ size: 12 }),
       fill: OscillationsAndChaosColors.graphLabelColorProperty,
       centerX: this.graphWidth / 2,
-      top: this.graphHeight + 35,
+      top: this.graphHeight + AXIS_LABEL_OFFSET,
     });
     this.graphContentNode.addChild(this.xAxisLabelNode);
 
@@ -227,19 +190,12 @@ export class ConfigurableGraph extends Node {
       fill: OscillationsAndChaosColors.graphLabelColorProperty,
       rotation: -Math.PI / 2,
       centerY: this.graphHeight / 2,
-      right: -35,
+      right: -AXIS_LABEL_OFFSET,
     });
     this.graphContentNode.addChild(this.yAxisLabelNode);
 
     // Initialize data manager
-    this.dataManager = new GraphDataManager(this.chartTransform, this.linePlot, this.trailNode, maxDataPoints, {
-      verticalGridLineSet: this.verticalGridLineSet,
-      horizontalGridLineSet: this.horizontalGridLineSet,
-      xTickMarkSet: this.xTickMarkSet,
-      yTickMarkSet: this.yTickMarkSet,
-      xTickLabelSet: this.xTickLabelSet,
-      yTickLabelSet: this.yTickLabelSet,
-    });
+    this.dataManager = new GraphDataManager(this.chartTransform, this.linePlot, this.trailNode, maxDataPoints, grid);
 
     // Create controls panel helper
     const controlsPanel = new GraphControlsPanel(
@@ -252,136 +208,22 @@ export class ConfigurableGraph extends Node {
     this.controlsPanel = controlsPanel;
 
     // Create title panel with combo boxes for axis selection
-    const titlePanel = controlsPanel.createTitlePanel(listParent);
-    titlePanel.centerX = this.graphWidth / 2;
-    titlePanel.bottom = -5;
-    this.graphContentNode.addChild(titlePanel);
+    this.titlePanel = controlsPanel.createTitlePanel(listParent);
+    this.titlePanel.centerX = this.graphWidth / 2;
+    this.titlePanel.bottom = -5;
+    this.graphContentNode.addChild(this.titlePanel);
 
-    // Create control buttons panel with rescale, zoom, and pan buttons
-    const buttonSize = 24;
-    const buttonPadding = 4;
-    const buttonSpacing = 2;
-
-    // Helper function to create a button
-    const buttonNames = StringManager.getInstance().getA11yStrings().common.controlNames;
-    const createButton = (label: string, onClick: () => void, accessibleName: TReadOnlyProperty<string>): Node => {
-      const buttonText = new Text(label, {
-        font: new PhetFont({ size: 14, weight: "bold" }),
-        fill: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
-      });
-
-      const buttonBackground = new Rectangle(0, 0, buttonSize, buttonSize, 3, 3, {
-        fill: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
-        stroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
-        cursor: "pointer",
-      });
-
-      const button = new Node({
-        children: [buttonBackground, buttonText],
-        tagName: "button",
-        accessibleName,
-      });
-
-      // Center the text in the button
-      buttonText.center = buttonBackground.center;
-
-      // Add hover effect
-      button.addInputListener({
-        enter: () => {
-          buttonBackground.opacity = 0.8;
-        },
-        exit: () => {
-          buttonBackground.opacity = 1.0;
-        },
-      });
-
-      // Add click handler
-      button.addInputListener(
-        new FireListener({
-          fire: onClick,
-        }),
-      );
-
-      return button;
-    };
-
-    // Create rescale button
-    this.rescaleButton = createButton(
-      "↻",
-      () => {
-        // Reset manual zoom flag and rescale to fit data
+    // Rescale, zoom and pan buttons; the interaction handler they call is created below
+    this.controlButtonsPanel = createGraphControlButtons({
+      rescale: () => {
+        // Leave manual zoom and fit the axes to the data again
         this.dataManager.setManuallyZoomed(false);
         this.dataManager.updateAxisRanges();
       },
-      buttonNames.rescaleStringProperty,
-    );
-
-    // Create zoom buttons (will be wired up after interactionHandler is created)
-    const zoomInButton = createButton(
-      "+",
-      () => {
-        this.interactionHandler.zoomIn();
-      },
-      buttonNames.zoomInStringProperty,
-    );
-
-    const zoomOutButton = createButton(
-      "−",
-      () => {
-        this.interactionHandler.zoomOut();
-      },
-      buttonNames.zoomOutStringProperty,
-    );
-
-    // Create pan buttons (will be wired up after interactionHandler is created)
-    const panLeftButton = createButton(
-      "←",
-      () => {
-        this.interactionHandler.pan("left");
-      },
-      buttonNames.panLeftStringProperty,
-    );
-
-    const panRightButton = createButton(
-      "→",
-      () => {
-        this.interactionHandler.pan("right");
-      },
-      buttonNames.panRightStringProperty,
-    );
-
-    const panUpButton = createButton(
-      "↑",
-      () => {
-        this.interactionHandler.pan("up");
-      },
-      buttonNames.panUpStringProperty,
-    );
-
-    const panDownButton = createButton(
-      "↓",
-      () => {
-        this.interactionHandler.pan("down");
-      },
-      buttonNames.panDownStringProperty,
-    );
-
-    // Create HBox to hold all buttons
-    this.controlButtonsPanel = new HBox({
-      children: [
-        this.rescaleButton,
-        zoomInButton,
-        zoomOutButton,
-        panLeftButton,
-        panRightButton,
-        panUpButton,
-        panDownButton,
-      ],
-      spacing: buttonSpacing,
-      left: buttonPadding,
-      top: buttonPadding,
+      zoomIn: () => this.interactionHandler.zoomIn(),
+      zoomOut: () => this.interactionHandler.zoomOut(),
+      pan: (direction) => this.interactionHandler.pan(direction),
     });
-
     this.graphContentNode.addChild(this.controlButtonsPanel);
 
     // Update labels when axes change and announce using voicing
@@ -404,7 +246,7 @@ export class ConfigurableGraph extends Node {
       SimulationAnnouncer.announceGraphChange(announcement);
     });
 
-    // Create header bar (checkbox is now in ToolsControlPanel)
+    // Header bar the graph is dragged by
     this.headerBar = controlsPanel.createHeaderBar();
 
     // Add header bar first (so it's behind the combo boxes in z-order)
@@ -427,8 +269,8 @@ export class ConfigurableGraph extends Node {
       {
         headerBar: this.headerBar,
         graphNode: this,
-        xTickLabelSet: this.xTickLabelSet,
-        yTickLabelSet: this.yTickLabelSet,
+        xTickLabelSet: grid.xTickLabelSet,
+        yTickLabelSet: grid.yTickLabelSet,
         xAxisInteractionRegion: this.xAxisInteractionRegion,
         yAxisInteractionRegion: this.yAxisInteractionRegion,
       },
@@ -466,8 +308,6 @@ export class ConfigurableGraph extends Node {
     this.isResizingProperty.link((isResizing) => {
       this.opacity = isResizing ? 0.8 : 1.0;
     });
-
-    // Note: Visibility change announcements are now handled by ToolsControlPanel
   }
 
   /**
@@ -509,21 +349,15 @@ export class ConfigurableGraph extends Node {
     this.chartTransform.setViewHeight(newHeight);
 
     // Update invisible interaction regions
-    const axisInteractionWidth = 60;
-    const axisInteractionHeight = 30;
-    this.yAxisInteractionRegion.setRect(-axisInteractionWidth, 0, axisInteractionWidth, newHeight);
-    this.xAxisInteractionRegion.setRect(0, newHeight, newWidth, axisInteractionHeight);
+    this.yAxisInteractionRegion.setRect(-Y_AXIS_REGION_WIDTH, 0, Y_AXIS_REGION_WIDTH, newHeight);
+    this.xAxisInteractionRegion.setRect(0, newHeight, newWidth, X_AXIS_REGION_HEIGHT);
 
     // Update axis labels positions
     this.xAxisLabelNode.centerX = newWidth / 2;
-    this.xAxisLabelNode.top = newHeight + 35;
+    this.xAxisLabelNode.top = newHeight + AXIS_LABEL_OFFSET;
     this.yAxisLabelNode.centerY = newHeight / 2;
 
-    // Update title panel position
-    const titlePanel = this.graphContentNode.children.find((child) => child instanceof HBox);
-    if (titlePanel) {
-      titlePanel.centerX = newWidth / 2;
-    }
+    this.titlePanel.centerX = newWidth / 2;
 
     // Update interaction handler dimensions
     this.interactionHandler.updateDimensions(newWidth, newHeight);
@@ -556,20 +390,6 @@ export class ConfigurableGraph extends Node {
    */
   public clearData(): void {
     this.dataManager.clearData();
-  }
-
-  /**
-   * Get the current x-axis property
-   */
-  public getXProperty(): PlottableProperty {
-    return this.xPropertyProperty.value;
-  }
-
-  /**
-   * Get the current y-axis property
-   */
-  public getYProperty(): PlottableProperty {
-    return this.yPropertyProperty.value;
   }
 
   /**

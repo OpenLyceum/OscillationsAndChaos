@@ -135,7 +135,7 @@ export class GraphControlsPanel {
   }
 
   /**
-   * Create the header bar (without checkbox - checkbox is now in ToolsControlPanel)
+   * Create the header bar the graph is dragged by
    */
   public createHeaderBar(): Rectangle {
     // Create header bar with dynamic fill that darkens the control panel background
