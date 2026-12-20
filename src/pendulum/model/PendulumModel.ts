@@ -19,9 +19,14 @@
  */
 
 import { DerivedProperty, NumberProperty, type ReadOnlyProperty } from "scenerystack/axon";
-import { Range } from "scenerystack/dot";
 import { BaseModel } from "../../common/model/BaseModel.js";
 import { StatePropertyMapper } from "../../common/model/StatePropertyMapper.js";
+import {
+  DAMPING_RANGE,
+  GRAVITY_RANGE,
+  MASS_RANGE,
+  PENDULUM_LENGTH_RANGE,
+} from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 
@@ -56,19 +61,19 @@ export class PendulumModel extends BaseModel {
 
     // Initialize parameters
     this.lengthProperty = new NumberProperty(2.0, {
-      range: new Range(0.5, 5.0),
+      range: PENDULUM_LENGTH_RANGE,
     });
 
     this.massProperty = new NumberProperty(1.0, {
-      range: new Range(0.1, 5.0),
+      range: MASS_RANGE,
     });
 
     this.gravityProperty = new NumberProperty(9.8, {
-      range: new Range(0.0, 20.0),
+      range: GRAVITY_RANGE,
     });
 
     this.dampingProperty = new NumberProperty(0.1, {
-      range: new Range(0.0, 2.0),
+      range: DAMPING_RANGE,
     });
 
     // Computed angular acceleration

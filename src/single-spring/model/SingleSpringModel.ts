@@ -17,9 +17,14 @@
  */
 
 import { DerivedProperty, NumberProperty, type ReadOnlyProperty } from "scenerystack/axon";
-import { Range } from "scenerystack/dot";
 import { BaseModel } from "../../common/model/BaseModel.js";
 import { StatePropertyMapper } from "../../common/model/StatePropertyMapper.js";
+import {
+  GRAVITY_RANGE,
+  MASS_RANGE,
+  SINGLE_SPRING_DAMPING_RANGE,
+  SPRING_CONSTANT_RANGE,
+} from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 
@@ -57,19 +62,19 @@ export class SingleSpringModel extends BaseModel {
 
     // Initialize parameters to match first preset ("Heavy and Slow")
     this.massProperty = new NumberProperty(5.0, {
-      range: new Range(0.1, 5.0),
+      range: MASS_RANGE,
     });
 
     this.springConstantProperty = new NumberProperty(15.0, {
-      range: new Range(1.0, 50.0),
+      range: SPRING_CONSTANT_RANGE,
     });
 
     this.dampingProperty = new NumberProperty(0.5, {
-      range: new Range(0.0, 20.0),
+      range: SINGLE_SPRING_DAMPING_RANGE,
     });
 
     this.gravityProperty = new NumberProperty(9.8, {
-      range: new Range(0.0, 20.0),
+      range: GRAVITY_RANGE,
     });
 
     this.naturalLengthProperty = new NumberProperty(1.0);
