@@ -433,6 +433,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
   }
 
   private createControlPanel(): Node {
+    const unitStrings = StringManager.getInstance().getUnitStrings();
     const controlLabels = this.stringManager.getControlStrings();
     const presetLabels = this.stringManager.getPresetStrings();
 
@@ -449,7 +450,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
           range: new Range(0.5, 3.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "m",
+          valuePattern: unitStrings.metersStringProperty,
           thumbFill: OscillationsAndChaosColors.mass1FillColorProperty,
         },
         {
@@ -458,7 +459,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
           range: new Range(0.5, 3.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "m",
+          valuePattern: unitStrings.metersStringProperty,
           thumbFill: OscillationsAndChaosColors.mass2FillColorProperty,
         },
         {
@@ -467,7 +468,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
           range: new Range(0.1, 5.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "kg",
+          valuePattern: unitStrings.kilogramsStringProperty,
           thumbFill: OscillationsAndChaosColors.mass1FillColorProperty,
         },
         {
@@ -476,7 +477,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
           range: new Range(0.1, 5.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "kg",
+          valuePattern: unitStrings.kilogramsStringProperty,
           thumbFill: OscillationsAndChaosColors.mass2FillColorProperty,
         },
         {
@@ -485,7 +486,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
           range: new Range(0.0, 20.0),
           delta: 0.5,
           decimalPlaces: 1,
-          unit: "m/s²",
+          valuePattern: unitStrings.metersPerSecondSquaredStringProperty,
         },
         {
           labelProperty: controlLabels.dampingStringProperty,
@@ -493,7 +494,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
           range: new Range(0.0, 2.0),
           delta: 0.05,
           decimalPlaces: 2,
-          unit: "N·m·s",
+          valuePattern: unitStrings.newtonMeterSecondsStringProperty,
         },
       ],
     });

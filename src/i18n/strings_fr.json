@@ -105,7 +105,8 @@
     },
     "titleOpen": "(",
     "titleVs": "vs",
-    "titleClose": ")"
+    "titleClose": ")",
+    "axisLabelPattern": "{{name}} ({{unit}})"
   },
   "timeControls": {
     "autoPauseWhenTabHidden": "Mettre en pause automatiquement lorsque l'onglet est masqué"
@@ -291,7 +292,8 @@
         "upperMassChanged": "Masse du pendule supérieur changée à {{value}} kilogrammes",
         "lowerMassChanged": "Masse du pendule inférieur changée à {{value}} kilogrammes",
         "gravityChanged": "Gravité changée à {{value}} mètres par seconde carré",
-        "presetApplied": "Préréglage appliqué : {{preset}}"
+        "presetApplied": "Préréglage appliqué : {{preset}}",
+        "presetAppliedWithAngle": "{{preset}}. Pendule placé à {{angle}} degrés"
       },
       "graph": {
         "shown": "Graphique affiché",

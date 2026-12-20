@@ -426,6 +426,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
   }
 
   private createControlPanel(): Node {
+    const unitStrings = StringManager.getInstance().getUnitStrings();
     const controlLabels = this.stringManager.getControlStrings();
     const presetLabels = this.stringManager.getPresetStrings();
 
@@ -442,7 +443,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
           range: new Range(0.1, 5.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "kg",
+          valuePattern: unitStrings.kilogramsStringProperty,
           thumbFill: OscillationsAndChaosColors.mass1FillColorProperty,
         },
         {
@@ -451,7 +452,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
           range: new Range(0.1, 5.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "kg",
+          valuePattern: unitStrings.kilogramsStringProperty,
           thumbFill: OscillationsAndChaosColors.mass2FillColorProperty,
         },
         {
@@ -460,7 +461,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
           range: new Range(1.0, 50.0),
           delta: 1.0,
           decimalPlaces: 0,
-          unit: "N/m",
+          valuePattern: unitStrings.newtonsPerMeterStringProperty,
           thumbFill: OscillationsAndChaosColors.mass1FillColorProperty,
         },
         {
@@ -469,7 +470,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
           range: new Range(1.0, 50.0),
           delta: 1.0,
           decimalPlaces: 0,
-          unit: "N/m",
+          valuePattern: unitStrings.newtonsPerMeterStringProperty,
           thumbFill: OscillationsAndChaosColors.mass2FillColorProperty,
         },
         {
@@ -478,7 +479,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
           range: new Range(0.0, 2.0),
           delta: 0.05,
           decimalPlaces: 2,
-          unit: "N·s/m",
+          valuePattern: unitStrings.newtonSecondsPerMeterStringProperty,
           thumbFill: OscillationsAndChaosColors.mass1FillColorProperty,
         },
         {
@@ -487,7 +488,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
           range: new Range(0.0, 2.0),
           delta: 0.05,
           decimalPlaces: 2,
-          unit: "N·s/m",
+          valuePattern: unitStrings.newtonSecondsPerMeterStringProperty,
           thumbFill: OscillationsAndChaosColors.mass2FillColorProperty,
         },
         {
@@ -496,7 +497,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
           range: new Range(0.0, 20.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "m/s²",
+          valuePattern: unitStrings.metersPerSecondSquaredStringProperty,
         },
       ],
     });

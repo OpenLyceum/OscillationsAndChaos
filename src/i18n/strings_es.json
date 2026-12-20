@@ -105,7 +105,8 @@
     },
     "titleOpen": "(",
     "titleVs": "vs",
-    "titleClose": ")"
+    "titleClose": ")",
+    "axisLabelPattern": "{{name}} ({{unit}})"
   },
   "timeControls": {
     "autoPauseWhenTabHidden": "Pausar automáticamente cuando la pestaña está oculta"
@@ -291,7 +292,8 @@
         "upperMassChanged": "Masa de la lenteja superior cambiada a {{value}} kilogramos",
         "lowerMassChanged": "Masa de la lenteja inferior cambiada a {{value}} kilogramos",
         "gravityChanged": "Gravedad cambiada a {{value}} metros por segundo al cuadrado",
-        "presetApplied": "Preajuste aplicado: {{preset}}"
+        "presetApplied": "Preajuste aplicado: {{preset}}",
+        "presetAppliedWithAngle": "{{preset}}. Péndulo colocado a {{angle}} grados"
       },
       "graph": {
         "shown": "Gráfica mostrada",

@@ -105,7 +105,8 @@
     },
     "titleOpen": "(",
     "titleVs": "vs",
-    "titleClose": ")"
+    "titleClose": ")",
+    "axisLabelPattern": "{{name}} ({{unit}})"
   },
   "timeControls": {
     "autoPauseWhenTabHidden": "Auto-pause when tab hidden"
@@ -291,7 +292,8 @@
         "upperMassChanged": "Upper bob mass changed to {{value}} kilograms",
         "lowerMassChanged": "Lower bob mass changed to {{value}} kilograms",
         "gravityChanged": "Gravity changed to {{value}} meters per second squared",
-        "presetApplied": "Preset applied: {{preset}}"
+        "presetApplied": "Preset applied: {{preset}}",
+        "presetAppliedWithAngle": "{{preset}}. Pendulum set to {{angle}} degrees"
       },
       "graph": {
         "shown": "Graph shown",

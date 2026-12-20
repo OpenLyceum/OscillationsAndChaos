@@ -483,7 +483,10 @@ export class ConfigurableGraph extends Node {
   private formatAxisLabel(property: PlottableProperty): string {
     const nameValue = this.getNameValue(property.name);
     if (property.unit) {
-      return `${nameValue} (${property.unit})`;
+      return StringUtils.fillIn(StringManager.getInstance().getGraphStrings().axisLabelPatternStringProperty.value, {
+        name: nameValue,
+        unit: property.unit,
+      });
     }
     return nameValue;
   }

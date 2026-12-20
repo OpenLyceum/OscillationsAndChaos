@@ -39,8 +39,8 @@ interface ParameterControlConfig {
   delta: number;
   /** Number of decimal places to display */
   decimalPlaces: number;
-  /** Unit string (e.g., "kg", "N/m", "m/s²") */
-  unit: string;
+  /** Localized value-with-unit pattern from the `units` string group, e.g. "{{value}} kg" */
+  valuePattern: TReadOnlyProperty<string>;
   /** Optional thumb fill color for slider (for color-coding masses) */
   thumbFill?: TColor;
 }
@@ -116,7 +116,7 @@ export class ParameterControlPanel extends Panel {
         delta: paramConfig.delta,
         numberDisplayOptions: {
           decimalPlaces: paramConfig.decimalPlaces,
-          valuePattern: `{{value}} ${paramConfig.unit}`,
+          valuePattern: paramConfig.valuePattern,
           textOptions: { fill: OscillationsAndChaosColors.controlSurfaceTextColorProperty },
           backgroundFill: OscillationsAndChaosColors.controlSurfaceColorProperty,
         },

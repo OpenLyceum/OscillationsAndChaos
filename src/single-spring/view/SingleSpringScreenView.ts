@@ -392,6 +392,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
    * Create the control panel with parameter sliders.
    */
   private createControlPanel(): Node {
+    const unitStrings = StringManager.getInstance().getUnitStrings();
     const stringManager = StringManager.getInstance();
     const controlLabels = stringManager.getControlStrings();
     const presetLabels = stringManager.getPresetStrings();
@@ -409,7 +410,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
           range: new Range(0.1, 5.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "kg",
+          valuePattern: unitStrings.kilogramsStringProperty,
         },
         {
           labelProperty: controlLabels.springConstantStringProperty,
@@ -417,7 +418,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
           range: new Range(1.0, 50.0),
           delta: 1.0,
           decimalPlaces: 0,
-          unit: "N/m",
+          valuePattern: unitStrings.newtonsPerMeterStringProperty,
         },
         {
           labelProperty: controlLabels.dampingStringProperty,
@@ -425,7 +426,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
           range: new Range(0.0, 20.0),
           delta: 0.5,
           decimalPlaces: 1,
-          unit: "N·s/m",
+          valuePattern: unitStrings.newtonSecondsPerMeterStringProperty,
         },
         {
           labelProperty: controlLabels.gravityStringProperty,
@@ -433,7 +434,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
           range: new Range(0.0, 20.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "m/s²",
+          valuePattern: unitStrings.metersPerSecondSquaredStringProperty,
         },
       ],
     });

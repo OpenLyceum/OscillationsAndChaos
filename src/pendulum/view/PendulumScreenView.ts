@@ -180,7 +180,10 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
           translateNode: false,
           start: () => {
             this.isDraggingProperty.value = true;
-            SimulationAnnouncer.announceDragInteraction(this.model.preferences, "Dragging pendulum bob");
+            SimulationAnnouncer.announceDragInteraction(
+              this.model.preferences,
+              this.a11yStrings.common.drag.draggingBobStringProperty.value,
+            );
           },
           drag: (event) => {
             const parentPoint = this.globalToLocalPoint(event.pointer.point);
@@ -197,7 +200,10 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
           shiftDragDelta: 0.01,
           start: () => {
             this.isDraggingProperty.value = true;
-            SimulationAnnouncer.announceDragInteraction(this.model.preferences, "Dragging pendulum bob");
+            SimulationAnnouncer.announceDragInteraction(
+              this.model.preferences,
+              this.a11yStrings.common.drag.draggingBobStringProperty.value,
+            );
           },
           drag: (_event, listener) => {
             this.model.angleProperty.value += listener.modelDelta.x;
@@ -356,6 +362,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
   }
 
   private createControlPanel(): Node {
+    const unitStrings = StringManager.getInstance().getUnitStrings();
     const stringManager = StringManager.getInstance();
     const controlLabels = stringManager.getControlStrings();
     const presetLabels = stringManager.getPresetStrings();
@@ -373,7 +380,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
           range: new Range(0.1, 5.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "kg",
+          valuePattern: unitStrings.kilogramsStringProperty,
         },
         {
           labelProperty: controlLabels.lengthStringProperty,
@@ -381,7 +388,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
           range: new Range(0.5, 3.0),
           delta: 0.1,
           decimalPlaces: 1,
-          unit: "m",
+          valuePattern: unitStrings.metersStringProperty,
         },
         {
           labelProperty: controlLabels.dampingStringProperty,
@@ -389,7 +396,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
           range: new Range(0.0, 2.0),
           delta: 0.05,
           decimalPlaces: 2,
-          unit: "N·m·s",
+          valuePattern: unitStrings.newtonMeterSecondsStringProperty,
         },
         {
           labelProperty: controlLabels.gravityStringProperty,
@@ -397,7 +404,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
           range: new Range(0.0, 20.0),
           delta: 0.5,
           decimalPlaces: 1,
-          unit: "m/s²",
+          valuePattern: unitStrings.metersPerSecondSquaredStringProperty,
         },
       ],
     });
@@ -609,9 +616,12 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
 
     // Announce preset change
     const angleDegrees = StringUtils.toFixedNumberLTR(((config["angle"] || 0) * 180) / Math.PI, 1);
-    const template = this.a11yStrings.common.parameters.presetAppliedStringProperty.value;
-    const announcement = StringUtils.fillIn(template, {
-      preset: `${preset.nameProperty.value}. Pendulum set to ${angleDegrees} degrees`,
+    const parameterStrings = this.a11yStrings.common.parameters;
+    const announcement = StringUtils.fillIn(parameterStrings.presetAppliedStringProperty.value, {
+      preset: StringUtils.fillIn(parameterStrings.presetAppliedWithAngleStringProperty.value, {
+        preset: preset.nameProperty.value,
+        angle: angleDegrees,
+      }),
     });
     SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
 
