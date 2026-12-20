@@ -5,7 +5,7 @@
  */
 
 import type { Property, TReadOnlyProperty } from "scenerystack/axon";
-import { toFixed, type Vector2 } from "scenerystack/dot";
+import type { Vector2 } from "scenerystack/dot";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { RichDragListener } from "scenerystack/scenery";
@@ -25,13 +25,10 @@ export type MassDragListenerOptions = {
   draggingStringProperty: TReadOnlyProperty<string>;
   /** Announced on release; `{{position}}` is replaced with the position in meters. */
   releasedAtStringProperty: TReadOnlyProperty<string>;
-  /** Formats the released position; defaults to two fixed decimal places. */
-  formatPosition?: (position: number) => string;
 };
 
 export function createMassDragListener(options: MassDragListenerOptions): RichDragListener {
   const { positionProperty, velocityProperty, modelViewTransform, preferences } = options;
-  const formatPosition = options.formatPosition ?? ((position: number) => toFixed(position, 2));
 
   // Offset between the pointer and the mass in model coordinates, so the mass doesn't jump
   let dragOffsetModel = 0;
@@ -44,7 +41,7 @@ export function createMassDragListener(options: MassDragListenerOptions): RichDr
   };
 
   const announceReleased = (): void => {
-    const position = formatPosition(positionProperty.value);
+    const position = StringUtils.toFixedNumberLTR(positionProperty.value, 2);
     const template = options.releasedAtStringProperty.value;
     SimulationAnnouncer.announceDragInteraction(preferences, StringUtils.fillIn(template, { position }));
   };

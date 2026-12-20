@@ -165,7 +165,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
         this.model.gravityProperty,
       ],
       onPresetApplied: (preset) => {
-        SimulationAnnouncer.announceDragInteraction(this.model.preferences, this.createPresetAppliedMessage(preset));
+        SimulationAnnouncer.announceParameterChange(this.model.preferences, this.createPresetAppliedMessage(preset));
       },
     });
     this.addParameterControlPanel(presetController, createDoubleSpringParameters(this.model));

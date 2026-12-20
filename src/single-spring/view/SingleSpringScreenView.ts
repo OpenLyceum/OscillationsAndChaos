@@ -5,7 +5,7 @@
 
 import { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
+import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import type { Node } from "scenerystack/scenery";
 import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
@@ -102,7 +102,6 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
         preferences: this.model.preferences,
         draggingStringProperty: a11yStrings.drag.draggingMassStringProperty,
         releasedAtStringProperty: a11yStrings.drag.massReleasedAtStringProperty,
-        formatPosition: (position) => StringUtils.toFixedNumberLTR(position, 2),
       }),
     );
 
