@@ -186,11 +186,6 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       this.trailNode.clear();
     });
 
-    // Vectors start hidden but Reset All shows velocity and force
-    this.showVelocityProperty.setInitialValue(true);
-    this.showForceProperty.setInitialValue(true);
-    this.showAccelerationProperty.setInitialValue(false);
-
     this.vectors1 = this.addVectorNodes("₁");
     this.vectors2 = this.addVectorNodes("₂");
 
@@ -217,7 +212,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       ],
       onPresetApplied: (preset) => {
         this.trailNode.clear();
-        SimulationAnnouncer.announceDragInteraction(this.model.preferences, this.createPresetAppliedMessage(preset));
+        SimulationAnnouncer.announceParameterChange(this.model.preferences, this.createPresetAppliedMessage(preset));
       },
     });
     this.addParameterControlPanel(presetController, createDoublePendulumParameters(this.model));

@@ -123,11 +123,6 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
     this.linkProperty(this.model.angleProperty, () => this.updateVisualization());
     this.linkProperty(this.model.lengthProperty, () => this.updateVisualization());
 
-    // Vectors start hidden but Reset All shows velocity and force
-    this.showVelocityProperty.setInitialValue(true);
-    this.showForceProperty.setInitialValue(true);
-    this.showAccelerationProperty.setInitialValue(false);
-
     this.vectors = this.addVectorNodes();
 
     const presetController = this.createPresetController({
