@@ -1,17 +1,17 @@
 /**
- * Drag listener for one bob of the double pendulum, by pointer or by keyboard.
- * Dragging sets the bob's angle about its pivot (the fixed pivot for the upper bob,
- * the upper bob for the lower one), stops its rotation and clears the trail.
- * Left/Right arrows change the angle. Start and release are announced.
+ * Drag listener for a pendulum bob, by pointer or by keyboard.
+ * Dragging sets the bob's angle about its pivot (the fixed pivot, or the upper bob for the
+ * double pendulum's lower bob) and stops its rotation. Left/Right arrows change the angle.
+ * Start and release are announced; isDraggingProperty is true while a drag is in progress.
  */
 
 import { StringUtils } from "scenerystack";
 import type { BooleanProperty, Property, TReadOnlyProperty } from "scenerystack/axon";
 import type { Vector2 } from "scenerystack/dot";
 import { RichDragListener } from "scenerystack/scenery";
-import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
+import { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
 
 export type BobDragListenerOptions = {
   angleProperty: Property<number>;
@@ -26,8 +26,8 @@ export type BobDragListenerOptions = {
   draggingStringProperty: TReadOnlyProperty<string>;
   /** Announced on release; `{{angle}}` is replaced with the angle in degrees. */
   releasedAtStringProperty: TReadOnlyProperty<string>;
-  /** Called on every drag step (the view clears the trail). */
-  onDrag: () => void;
+  /** Called on every drag step (the double pendulum clears its trail). */
+  onDrag?: () => void;
 };
 
 export function createBobDragListener(options: BobDragListenerOptions): RichDragListener {
@@ -48,7 +48,7 @@ export function createBobDragListener(options: BobDragListenerOptions): RichDrag
   const setAngle = (angle: number): void => {
     angleProperty.value = angle;
     angularVelocityProperty.value = 0;
-    options.onDrag();
+    options.onDrag?.();
   };
 
   return new RichDragListener({

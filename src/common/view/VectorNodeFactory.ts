@@ -1,8 +1,8 @@
 /**
- * Factory for creating standard vector nodes.
+ * Factory for the velocity, force and acceleration arrows drawn on a mass or bob.
+ * BaseScreenView.addVectorNodes() adds them and links their visibility.
  */
 
-import type { BooleanProperty } from "scenerystack/axon";
 import { PhetColorScheme } from "scenerystack/scenery-phet";
 import {
   ACCELERATION_MIN_MAGNITUDE,
@@ -18,15 +18,12 @@ import { VectorNode } from "./VectorNode.js";
 /**
  * Set of vector nodes for a single mass/bob
  */
-export interface VectorNodes {
+export type VectorNodes = {
   velocity: VectorNode;
   force: VectorNode;
   acceleration: VectorNode;
-}
+};
 
-/**
- * Factory class for creating standard vector node sets
- */
 export const VectorNodeFactory = {
   /**
    * Create a set of vector nodes for a single mass/bob with standard parameters.
@@ -53,21 +50,6 @@ export const VectorNodeFactory = {
         minMagnitude: ACCELERATION_MIN_MAGNITUDE,
       }),
     };
-  },
-
-  /**
-   * Link vector visibility to properties.
-   * Sets up listeners that show/hide vectors based on property values.
-   */
-  linkVectorVisibility(
-    vectorNodes: VectorNodes,
-    showVelocityProperty: BooleanProperty,
-    showForceProperty: BooleanProperty,
-    showAccelerationProperty: BooleanProperty,
-  ): void {
-    showVelocityProperty.link((show) => vectorNodes.velocity.setVectorVisible(show));
-    showForceProperty.link((show) => vectorNodes.force.setVectorVisible(show));
-    showAccelerationProperty.link((show) => vectorNodes.acceleration.setVectorVisible(show));
   },
 };
 

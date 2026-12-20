@@ -2,9 +2,11 @@
  * OscillationsAndChaosConstants.ts
  *
  * Sim-wide named constants, grouped by topic: accessibility announcement delays,
- * layout, fonts, spring drawing and vector scales. Physics presets and ranges stay
+ * layout, fonts, play-area drawing, slider ranges with the drawing sizes they map to,
+ * spring drawing and vector scales. Physics presets and model Property ranges stay
  * with the screen models that own them.
  */
+import { Range } from "scenerystack/dot";
 import OscillationsAndChaosNamespace from "./OscillationsAndChaosNamespace.js";
 
 /**
@@ -79,6 +81,155 @@ export const GRAPH_LEFT_MARGIN = 10;
  * Space between vector panel and graph
  */
 export const GRAPH_TO_VECTOR_PANEL_SPACING = 10;
+
+/**
+ * Space kept between the graph's right edge and the horizontal center of the layout
+ */
+export const GRAPH_RIGHT_MARGIN = 100;
+
+/**
+ * Initial graph height (pixels); the graph is resizable
+ */
+export const GRAPH_HEIGHT = 300;
+
+/**
+ * Maximum number of points the graph keeps
+ */
+export const GRAPH_MAX_DATA_POINTS = 2000;
+
+/**
+ * Inset of panels and buttons from the edges of the layout bounds
+ */
+export const SCREEN_VIEW_MARGIN = 10;
+
+/**
+ * Distance from the right edge of the layout to the right edge of the info button
+ */
+export const INFO_BUTTON_RIGHT_INSET = 60;
+
+/**
+ * Maximum width of the info dialog's description and equations
+ */
+export const INFO_DIALOG_MAX_WIDTH = 700;
+
+/**
+ * Vertical space between stacked equations in the info dialog
+ */
+export const INFO_DIALOG_EQUATION_SPACING = 12;
+
+// ── Play area (view pixels unless noted) ──
+
+/**
+ * Spacing of the scene grid (meters)
+ */
+export const GRID_SPACING = 0.5;
+
+/**
+ * Height of the spring screens' ceiling, where the top spring is attached
+ */
+export const SPRING_ANCHOR_Y = 80;
+
+/**
+ * Model-view scale of the spring screens (pixels per meter)
+ */
+export const SPRING_PIXELS_PER_METER = 50;
+
+/**
+ * Half the width of the ceiling bar the springs hang from
+ */
+export const CEILING_HALF_WIDTH = 20;
+
+/**
+ * Distance of the pendulum pivot below the top of the layout
+ */
+export const PENDULUM_PIVOT_Y_OFFSET = 100;
+
+/**
+ * Model-view scale of the pendulum screens (pixels per meter)
+ */
+export const PENDULUM_PIXELS_PER_METER = 100;
+
+/**
+ * Radius of the pendulum pivot
+ */
+export const PIVOT_RADIUS = 8;
+
+/**
+ * Stroke width of pendulum rods and the spring ceiling bar
+ */
+export const ROD_LINE_WIDTH = 4;
+
+/**
+ * Stroke width of masses, bobs and the pivot outline
+ */
+export const OBJECT_LINE_WIDTH = 2;
+
+/**
+ * Radius of the dot marking a bob's center of mass
+ */
+export const CENTER_OF_MASS_DOT_RADIUS = 3;
+
+/**
+ * Margin between a bob's edge and its keyboard focus highlight
+ */
+export const FOCUS_HIGHLIGHT_MARGIN = 5;
+
+/**
+ * Horizontal offsets of the velocity, acceleration and force arrows from a spring mass's
+ * center, so the three vertical arrows don't overlap
+ */
+export const VELOCITY_VECTOR_X_OFFSET = -15;
+export const ACCELERATION_VECTOR_X_OFFSET = 10;
+export const FORCE_VECTOR_X_OFFSET = 25;
+
+// ── Slider ranges and the drawing sizes they map to ──
+
+/**
+ * Mass slider range on every screen (kg); also the domain of the mass-to-size mapping
+ */
+export const MASS_RANGE = new Range(0.1, 5.0);
+
+/**
+ * Spring constant slider range (N/m); also the domain of the spring line-width mapping
+ */
+export const SPRING_CONSTANT_RANGE = new Range(1.0, 50.0);
+
+/**
+ * Gravity slider range on every screen (m/s²)
+ */
+export const GRAVITY_RANGE = new Range(0.0, 20.0);
+
+/**
+ * Pendulum length slider range on both pendulum screens (m)
+ */
+export const PENDULUM_LENGTH_RANGE = new Range(0.5, 3.0);
+
+/**
+ * Damping slider range on the pendulum and double spring screens
+ */
+export const DAMPING_RANGE = new Range(0.0, 2.0);
+
+/**
+ * Damping slider range on the single spring screen, wide enough to show overdamping (N·s/m)
+ */
+export const SINGLE_SPRING_DAMPING_RANGE = new Range(0.0, 20.0);
+
+/**
+ * Spring stroke width across the spring constant range: stiffer springs look thicker
+ */
+export const SPRING_LINE_WIDTH_RANGE = new Range(1, 2.5);
+
+/**
+ * Mass block edge length across the mass range, single and double spring screens
+ */
+export const SINGLE_SPRING_MASS_SIZE_RANGE = new Range(30, 70);
+export const DOUBLE_SPRING_MASS_SIZE_RANGE = new Range(25, 60);
+
+/**
+ * Bob radius across the mass range, pendulum and double pendulum screens
+ */
+export const PENDULUM_BOB_RADIUS_RANGE = new Range(12, 35);
+export const DOUBLE_PENDULUM_BOB_RADIUS_RANGE = new Range(10, 30);
 
 // ── Spring drawing (view pixels) ──
 
@@ -163,6 +314,38 @@ OscillationsAndChaosNamespace.register("OscillationsAndChaosConstants", {
   FONT_SIZE_PRESET_LABEL,
   GRAPH_LEFT_MARGIN,
   GRAPH_TO_VECTOR_PANEL_SPACING,
+  GRAPH_RIGHT_MARGIN,
+  GRAPH_HEIGHT,
+  GRAPH_MAX_DATA_POINTS,
+  SCREEN_VIEW_MARGIN,
+  INFO_BUTTON_RIGHT_INSET,
+  INFO_DIALOG_MAX_WIDTH,
+  INFO_DIALOG_EQUATION_SPACING,
+  GRID_SPACING,
+  SPRING_ANCHOR_Y,
+  SPRING_PIXELS_PER_METER,
+  CEILING_HALF_WIDTH,
+  PENDULUM_PIVOT_Y_OFFSET,
+  PENDULUM_PIXELS_PER_METER,
+  PIVOT_RADIUS,
+  ROD_LINE_WIDTH,
+  OBJECT_LINE_WIDTH,
+  CENTER_OF_MASS_DOT_RADIUS,
+  FOCUS_HIGHLIGHT_MARGIN,
+  VELOCITY_VECTOR_X_OFFSET,
+  ACCELERATION_VECTOR_X_OFFSET,
+  FORCE_VECTOR_X_OFFSET,
+  MASS_RANGE,
+  SPRING_CONSTANT_RANGE,
+  GRAVITY_RANGE,
+  PENDULUM_LENGTH_RANGE,
+  DAMPING_RANGE,
+  SINGLE_SPRING_DAMPING_RANGE,
+  SPRING_LINE_WIDTH_RANGE,
+  SINGLE_SPRING_MASS_SIZE_RANGE,
+  DOUBLE_SPRING_MASS_SIZE_RANGE,
+  PENDULUM_BOB_RADIUS_RANGE,
+  DOUBLE_PENDULUM_BOB_RADIUS_RANGE,
   SINGLE_SPRING_LOOPS,
   DOUBLE_SPRING_LOOPS,
   SPRING_RADIUS,

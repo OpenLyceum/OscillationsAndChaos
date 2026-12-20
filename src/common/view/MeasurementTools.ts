@@ -1,25 +1,23 @@
 /**
- * The measurement tools every screen offers: a measuring tape, an optional protractor
- * and a stopwatch, placed near the toolbox at the bottom left of the layout.
- * BaseScreenView.setupMeasurementTools() adds them to the view.
+ * The measurement tools every screen offers: a measuring tape and a stopwatch, placed near
+ * the toolbox at the bottom left of the layout. The pendulum screens add their own
+ * protractor. BaseScreenView.setupMeasurementTools() adds them to the view.
  */
 
 import { type BooleanProperty, Property } from "scenerystack/axon";
 import { Bounds2, Vector2 } from "scenerystack/dot";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { MeasuringTapeNode, ProtractorNode, Stopwatch, StopwatchNode } from "scenerystack/scenery-phet";
+import { MeasuringTapeNode, Stopwatch, StopwatchNode } from "scenerystack/scenery-phet";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 
 export type MeasurementToolsVisibility = {
   showDistanceToolProperty: BooleanProperty;
-  showProtractorProperty: BooleanProperty;
   showStopwatchProperty: BooleanProperty;
 };
 
 export type MeasurementTools = {
   measuringTapeNode: MeasuringTapeNode;
-  protractorNode: ProtractorNode | null;
   stopwatch: Stopwatch;
   stopwatchNode: StopwatchNode;
   /** Disposes the Properties the tools were built on. */
@@ -30,15 +28,11 @@ export type MeasurementTools = {
  * @param layoutBounds - the screen view's layout bounds
  * @param modelViewTransform - transform between model and view coordinates
  * @param visibility - the view's tool-visibility Properties
- * @param protractorPosition - optional protractor center (defaults to the upper right)
- * @param includeProtractor - whether to build the protractor
  */
 export function createMeasurementTools(
   layoutBounds: Bounds2,
   modelViewTransform: ModelViewTransform2,
   visibility: MeasurementToolsVisibility,
-  protractorPosition: Vector2 | undefined,
-  includeProtractor: boolean,
 ): MeasurementTools {
   // Measuring tape tool (SceneryStack component)
   const unitsProperty = new Property({
@@ -70,25 +64,6 @@ export function createMeasurementTools(
     visibleProperty: visibility.showDistanceToolProperty,
   });
 
-  // Protractor tool (SceneryStack component) - only for pendulum screens
-  let protractorNode: ProtractorNode | null = null;
-  if (includeProtractor) {
-    protractorNode = new ProtractorNode({
-      rotatable: true,
-      angle: 0,
-      visibleProperty: visibility.showProtractorProperty,
-    });
-
-    // Position the protractor
-    if (protractorPosition) {
-      protractorNode.center = protractorPosition;
-    } else {
-      // Default position in upper right
-      protractorNode.left = layoutBounds.maxX - 200;
-      protractorNode.top = layoutBounds.minY + 150;
-    }
-  }
-
   // Stopwatch tool (SceneryStack component), near the toolbox at bottom left
   const stopwatch = new Stopwatch({
     position: new Vector2(layoutBounds.minX + 160, layoutBounds.maxY - 80),
@@ -103,7 +78,6 @@ export function createMeasurementTools(
 
   return {
     measuringTapeNode: measuringTapeNode,
-    protractorNode: protractorNode,
     stopwatch: stopwatch,
     stopwatchNode: stopwatchNode,
     dispose: () => {

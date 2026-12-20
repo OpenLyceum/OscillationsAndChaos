@@ -1,61 +1,44 @@
 /**
  * Control panel for visualization tools.
- * Displays checkboxes for grid, distance tool, protractor, and stopwatch.
+ * Displays checkboxes for the grid, distance tool, protractor (pendulum screens only),
+ * stopwatch and graph, in that order.
  *
  * This component provides a consistent UI for toggling measurement and visualization
- * tools across all simulation screens. Tools can be configured per screen.
+ * tools across all simulation screens.
  */
 
-import { PhetFont } from "scenerystack";
-import type { BooleanProperty, ReadOnlyProperty } from "scenerystack/axon";
+import type { BooleanProperty, Property, TReadOnlyProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { HBox, Text, VBox } from "scenerystack/scenery";
-import { GridIcon } from "scenerystack/scenery-phet";
-import { Checkbox, Panel, type PanelOptions } from "scenerystack/sun";
+import { HBox, type Node, Text, VBox } from "scenerystack/scenery";
+import { GridIcon, PhetFont } from "scenerystack/scenery-phet";
+import { Panel, type PanelOptions } from "scenerystack/sun";
+import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
-import { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
+import { createVisibilityCheckbox } from "./createVisibilityCheckbox.js";
 
-/**
- * Configuration for a single tool
- */
-interface ToolConfig {
-  showProperty: BooleanProperty;
-  labelProperty: ReadOnlyProperty<string>;
-  a11yStrings: {
-    shown: ReadOnlyProperty<string>;
-    hidden: ReadOnlyProperty<string>;
-  };
-}
+const LABEL_FONT = new PhetFont({ size: 14 });
+const BOX_WIDTH = 16;
 
-/**
- * Self options for ToolsControlPanel - options specific to this component.
- */
-type SelfOptions = {
-  /** Grid visualization configuration */
-  grid: ToolConfig;
-  /** Distance tool (measuring tape) configuration */
-  distance: ToolConfig;
-  /** Stopwatch configuration */
-  stopwatch: ToolConfig;
-  /** Optional protractor configuration (not available on all screens) */
-  protractor?: ToolConfig;
-  /** Optional graph configuration */
-  graph?: ToolConfig;
+export type ToolVisibilityProperties = {
+  showGridProperty: BooleanProperty;
+  showDistanceToolProperty: BooleanProperty;
+  /** Omitted on screens without a protractor. */
+  showProtractorProperty?: BooleanProperty;
+  showStopwatchProperty: BooleanProperty;
+  showGraphProperty: Property<boolean>;
 };
 
-/**
- * Options for ToolsControlPanel constructor.
- * Combines self options with parent PanelOptions.
- */
-export type ToolsControlPanelOptions = SelfOptions & PanelOptions;
+export type ToolsControlPanelOptions = PanelOptions;
 
 export class ToolsControlPanel extends Panel {
-  public constructor(preferences: OscillationsAndChaosPreferencesModel, providedOptions: ToolsControlPanelOptions) {
-    const { grid, distance, stopwatch, protractor, graph, ...panelProvidedOptions } = providedOptions;
-
-    const panelOptions = optionize<PanelOptions, EmptySelfOptions, PanelOptions>()(
+  public constructor(
+    preferences: OscillationsAndChaosPreferencesModel,
+    visibility: ToolVisibilityProperties,
+    providedOptions?: ToolsControlPanelOptions,
+  ) {
+    const options = optionize<ToolsControlPanelOptions, EmptySelfOptions, PanelOptions>()(
       {
         xMargin: 10,
         yMargin: 8,
@@ -63,147 +46,72 @@ export class ToolsControlPanel extends Panel {
         stroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
         cornerRadius: 5,
       },
-      panelProvidedOptions,
+      providedOptions,
     );
 
-    const gridIcon = new GridIcon({
-      size: 16,
-    });
+    const stringManager = StringManager.getInstance();
+    const labels = stringManager.getVisualizationStrings();
+    const a11yStrings = stringManager.getA11yStrings().common;
 
-    const showGridCheckbox = new Checkbox(
-      grid.showProperty,
-      new HBox({
-        spacing: 5,
-        children: [
-          gridIcon,
-          new Text(grid.labelProperty, {
-            font: new PhetFont({ size: 14 }),
-            fill: OscillationsAndChaosColors.textColorProperty,
-          }),
-        ],
-      }),
-      {
-        boxWidth: 16,
-        checkboxColor: OscillationsAndChaosColors.textColorProperty,
-        checkboxColorBackground: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
-      },
-    );
+    const createLabel = (labelProperty: TReadOnlyProperty<string>): Text =>
+      new Text(labelProperty, { font: LABEL_FONT, fill: OscillationsAndChaosColors.textColorProperty });
 
-    const showDistanceToolCheckbox = new Checkbox(
-      distance.showProperty,
-      new Text(distance.labelProperty, {
-        font: new PhetFont({ size: 14 }),
-        fill: OscillationsAndChaosColors.textColorProperty,
-      }),
-      {
-        boxWidth: 16,
-        checkboxColor: OscillationsAndChaosColors.textColorProperty,
-        checkboxColorBackground: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
-      },
-    );
-
-    const showStopwatchCheckbox = new Checkbox(
-      stopwatch.showProperty,
-      new Text(stopwatch.labelProperty, {
-        font: new PhetFont({ size: 14 }),
-        fill: OscillationsAndChaosColors.textColorProperty,
-      }),
-      {
-        boxWidth: 16,
-        checkboxColor: OscillationsAndChaosColors.textColorProperty,
-        checkboxColorBackground: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
-      },
-    );
-
-    const children = [showGridCheckbox, showDistanceToolCheckbox, showStopwatchCheckbox];
-
-    // Add protractor checkbox if provided (for pendulum screens)
-    if (protractor) {
-      const showProtractorCheckbox = new Checkbox(
-        protractor.showProperty,
-        new Text(protractor.labelProperty, {
-          font: new PhetFont({ size: 14 }),
-          fill: OscillationsAndChaosColors.textColorProperty,
-        }),
-        {
-          boxWidth: 16,
-          checkboxColor: OscillationsAndChaosColors.textColorProperty,
-          checkboxColorBackground: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
-        },
-      );
-      // Insert protractor before stopwatch
-      children.splice(2, 0, showProtractorCheckbox);
-    }
-
-    // Add graph checkbox if provided (for configurable graph)
-    if (graph) {
-      const showGraphCheckbox = new Checkbox(
-        graph.showProperty,
-        new Text(graph.labelProperty, {
-          font: new PhetFont({ size: 14 }),
-          fill: OscillationsAndChaosColors.textColorProperty,
-        }),
-        {
-          boxWidth: 16,
-          checkboxColor: OscillationsAndChaosColors.textColorProperty,
-          checkboxColorBackground: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
-        },
-      );
-      // Add graph checkbox at the end
-      children.push(showGraphCheckbox);
-    }
-
-    const content = new VBox({
-      spacing: 8,
-      align: "left",
-      children,
-    });
-
-    super(content, panelOptions);
-
-    // Add accessibility announcements for tool visibility changes
-    grid.showProperty.lazyLink((showGrid) => {
-      if (preferences.announceStateChangesProperty.value) {
-        const announcement = showGrid ? grid.a11yStrings.shown.value : grid.a11yStrings.hidden.value;
-        SimulationAnnouncer.announceSimulationState(preferences, announcement);
-      }
-    });
-
-    distance.showProperty.lazyLink((showDistanceTool) => {
-      if (preferences.announceStateChangesProperty.value) {
-        const announcement = showDistanceTool ? distance.a11yStrings.shown.value : distance.a11yStrings.hidden.value;
-        SimulationAnnouncer.announceSimulationState(preferences, announcement);
-      }
-    });
-
-    stopwatch.showProperty.lazyLink((showStopwatch) => {
-      if (preferences.announceStateChangesProperty.value) {
-        const announcement = showStopwatch ? stopwatch.a11yStrings.shown.value : stopwatch.a11yStrings.hidden.value;
-        SimulationAnnouncer.announceSimulationState(preferences, announcement);
-      }
-    });
-
-    // Add protractor announcements if provided (for pendulum screens)
-    if (protractor) {
-      protractor.showProperty.lazyLink((showProtractor) => {
-        if (preferences.announceStateChangesProperty.value) {
-          const announcement = showProtractor
-            ? protractor.a11yStrings.shown.value
-            : protractor.a11yStrings.hidden.value;
-          SimulationAnnouncer.announceSimulationState(preferences, announcement);
-        }
+    const createToolCheckbox = (
+      showProperty: Property<boolean>,
+      labelNode: Node,
+      shownStringProperty: TReadOnlyProperty<string>,
+      hiddenStringProperty: TReadOnlyProperty<string>,
+    ) =>
+      createVisibilityCheckbox(showProperty, labelNode, {
+        boxWidth: BOX_WIDTH,
+        preferences,
+        shownStringProperty,
+        hiddenStringProperty,
       });
-    }
 
-    // Add graph announcements if provided (for configurable graph)
-    if (graph) {
-      graph.showProperty.lazyLink((showGraph) => {
-        if (preferences.announceStateChangesProperty.value) {
-          const announcement = showGraph ? graph.a11yStrings.shown.value : graph.a11yStrings.hidden.value;
-          SimulationAnnouncer.announceSimulationState(preferences, announcement);
-        }
-      });
+    const children = [
+      createToolCheckbox(
+        visibility.showGridProperty,
+        new HBox({
+          spacing: 5,
+          children: [new GridIcon({ size: 16 }), createLabel(labels.showGridStringProperty)],
+        }),
+        a11yStrings.tools.gridShownStringProperty,
+        a11yStrings.tools.gridHiddenStringProperty,
+      ),
+      createToolCheckbox(
+        visibility.showDistanceToolProperty,
+        createLabel(labels.tools.showDistanceToolStringProperty),
+        a11yStrings.tools.distanceToolShownStringProperty,
+        a11yStrings.tools.distanceToolHiddenStringProperty,
+      ),
+    ];
+    if (visibility.showProtractorProperty) {
+      children.push(
+        createToolCheckbox(
+          visibility.showProtractorProperty,
+          createLabel(labels.tools.showProtractorStringProperty),
+          a11yStrings.tools.protractorShownStringProperty,
+          a11yStrings.tools.protractorHiddenStringProperty,
+        ),
+      );
     }
+    children.push(
+      createToolCheckbox(
+        visibility.showStopwatchProperty,
+        createLabel(labels.tools.showStopwatchStringProperty),
+        a11yStrings.tools.stopwatchShownStringProperty,
+        a11yStrings.tools.stopwatchHiddenStringProperty,
+      ),
+      createToolCheckbox(
+        visibility.showGraphProperty,
+        createLabel(stringManager.getGraphStrings().showGraphStringProperty),
+        a11yStrings.graph.shownStringProperty,
+        a11yStrings.graph.hiddenStringProperty,
+      ),
+    );
+
+    super(new VBox({ spacing: 8, align: "left", children }), options);
   }
 }
 

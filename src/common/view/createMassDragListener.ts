@@ -1,5 +1,5 @@
 /**
- * Vertical drag listener for one mass of the double spring, by pointer or by keyboard.
+ * Vertical drag listener for a spring mass, by pointer or by keyboard.
  * Dragging moves the mass (clamped by constrainSpringDragPosition) and stops it;
  * Up/Down arrows move it. Start and release are announced.
  */
@@ -9,10 +9,10 @@ import { toFixed, type Vector2 } from "scenerystack/dot";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { RichDragListener } from "scenerystack/scenery";
-import { constrainSpringDragPosition } from "../../common/util/constrainSpringDragPosition.js";
-import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
+import { constrainSpringDragPosition } from "../util/constrainSpringDragPosition.js";
+import { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
 
 export type MassDragListenerOptions = {
   positionProperty: Property<number>;
@@ -25,10 +25,13 @@ export type MassDragListenerOptions = {
   draggingStringProperty: TReadOnlyProperty<string>;
   /** Announced on release; `{{position}}` is replaced with the position in meters. */
   releasedAtStringProperty: TReadOnlyProperty<string>;
+  /** Formats the released position; defaults to two fixed decimal places. */
+  formatPosition?: (position: number) => string;
 };
 
 export function createMassDragListener(options: MassDragListenerOptions): RichDragListener {
   const { positionProperty, velocityProperty, modelViewTransform, preferences } = options;
+  const formatPosition = options.formatPosition ?? ((position: number) => toFixed(position, 2));
 
   // Offset between the pointer and the mass in model coordinates, so the mass doesn't jump
   let dragOffsetModel = 0;
@@ -41,7 +44,7 @@ export function createMassDragListener(options: MassDragListenerOptions): RichDr
   };
 
   const announceReleased = (): void => {
-    const position = toFixed(positionProperty.value, 2);
+    const position = formatPosition(positionProperty.value);
     const template = options.releasedAtStringProperty.value;
     SimulationAnnouncer.announceDragInteraction(preferences, StringUtils.fillIn(template, { position }));
   };

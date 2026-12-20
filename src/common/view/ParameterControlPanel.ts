@@ -12,6 +12,7 @@ import { optionize } from "scenerystack/phet-core";
 import { HBox, type Node, type TColor, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, type NumberControlOptions, PhetFont } from "scenerystack/scenery-phet";
 import { Panel, type PanelOptions } from "scenerystack/sun";
+import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import {
   FONT_SIZE_SECONDARY_LABEL,
@@ -28,7 +29,7 @@ import { createPresetSelector, type PresetOption } from "./PresetSelectorFactory
 /**
  * Configuration for a single parameter control
  */
-interface ParameterControlConfig {
+export type ParameterControlConfig = {
   /** Label for the control */
   labelProperty: TReadOnlyProperty<string>;
   /** Property being controlled */
@@ -43,36 +44,21 @@ interface ParameterControlConfig {
   valuePattern: TReadOnlyProperty<string>;
   /** Optional thumb fill color for slider (for color-coding masses) */
   thumbFill?: TColor;
-}
+};
 
-/**
- * Self options for ParameterControlPanel - options specific to this component.
- */
 type SelfOptions = {
   /** Property holding the current preset selection */
   presetProperty: Property<PresetOption>;
   /** Array of available presets */
   presets: Preset[];
-  /** String property for the "Custom" label */
-  customLabelProperty: TReadOnlyProperty<string>;
-  /** String property for the preset selector label */
-  presetLabelProperty: TReadOnlyProperty<string>;
   /** Parent node for the combo box dropdown list */
   listParent: Node;
-  /** Array of parameter controls to display */
-  parameters: ParameterControlConfig[];
+  /** Parameter controls to display, top to bottom */
+  parameters: readonly ParameterControlConfig[];
 };
 
-/**
- * Options for ParameterControlPanel constructor.
- * Combines self options with parent PanelOptions.
- */
 export type ParameterControlPanelOptions = SelfOptions & PanelOptions;
 
-/**
- * A standardized panel for simulation parameters with preset selector.
- * This class reduces boilerplate by providing a common pattern for all screen views.
- */
 export class ParameterControlPanel extends Panel {
   public constructor(providedOptions: ParameterControlPanelOptions) {
     const options = optionize<ParameterControlPanelOptions, SelfOptions, PanelOptions>()(
@@ -86,20 +72,12 @@ export class ParameterControlPanel extends Panel {
       providedOptions,
     );
 
-    const {
-      presetProperty,
-      presets,
-      customLabelProperty,
-      presetLabelProperty,
-      listParent,
-      parameters,
-      ...panelOptions
-    } = options;
+    const { presetProperty, presets, listParent, parameters, ...panelOptions } = options;
+    const presetLabels = StringManager.getInstance().getPresetStrings();
 
-    // Create preset selector using factory
-    const presetSelector = createPresetSelector(presetProperty, presets, customLabelProperty, listParent);
+    const presetSelector = createPresetSelector(presetProperty, presets, presetLabels.customStringProperty, listParent);
 
-    const presetLabel = new Text(presetLabelProperty, {
+    const presetLabel = new Text(presetLabels.labelStringProperty, {
       font: new PhetFont({ size: FONT_SIZE_SECONDARY_LABEL }),
       fill: OscillationsAndChaosColors.textColorProperty,
     });
@@ -109,7 +87,6 @@ export class ParameterControlPanel extends Panel {
       children: [presetLabel, presetSelector],
     });
 
-    // Create parameter controls
     const parameterControls = parameters.map((paramConfig) => {
       const controlOptions: NumberControlOptions = {
         accessibleName: paramConfig.labelProperty,
@@ -126,7 +103,7 @@ export class ParameterControlPanel extends Panel {
         arrowButtonOptions: FLAT_RECTANGULAR_BUTTON_OPTIONS,
       };
 
-      // Add optional thumb fill color if provided (for color-coding masses)
+      // Color-code the slider thumb to match its mass or bob
       if (paramConfig.thumbFill) {
         controlOptions.sliderOptions = {
           thumbFill: paramConfig.thumbFill,
@@ -136,14 +113,12 @@ export class ParameterControlPanel extends Panel {
       return new NumberControl(paramConfig.labelProperty, paramConfig.property, paramConfig.range, controlOptions);
     });
 
-    // Assemble panel content
     const content = new VBox({
       spacing: SPACING_MEDIUM,
       align: "left",
       children: [presetRow, ...parameterControls],
     });
 
-    // Create panel with standard styling
     super(content, panelOptions);
   }
 }

@@ -28,7 +28,10 @@ it("preserves the trail during pause and removes the abandoned future on rewind"
   vi.stubGlobal("katex", { render: vi.fn() });
   const model = new DoublePendulumModel(new OscillationsAndChaosPreferencesModel());
   const view = new DoublePendulumScreenView(model);
-  const trail = Reflect.get(view, "trail") as { readonly point: Vector2; readonly time: number }[];
+  const trail = Reflect.get(Reflect.get(view, "trailNode"), "trail") as {
+    readonly point: Vector2;
+    readonly time: number;
+  }[];
   const points = () => trail.map(({ point }) => point);
   const step = (dt: number) => {
     model.step(dt, true);

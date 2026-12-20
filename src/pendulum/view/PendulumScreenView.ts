@@ -3,425 +3,181 @@
  * Displays a pendulum that can be dragged and swings.
  */
 
-import { PhetFont, StringUtils } from "scenerystack";
-import { BooleanProperty, Property } from "scenerystack/axon";
-import { Range, Vector2 } from "scenerystack/dot";
-import { Shape } from "scenerystack/kite";
+import { BooleanProperty } from "scenerystack/axon";
+import { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { Circle, Line, type Node, RichDragListener, RichText, Text, VBox } from "scenerystack/scenery";
-import { FormulaNode } from "scenerystack/scenery-phet";
-import type { ScreenSummaryContent } from "scenerystack/sim";
-import type { Preset } from "../../common/model/Preset.js";
+import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
+import { Line, type Node } from "scenerystack/scenery";
 import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
-import type { PlottableProperty } from "../../common/view/graph/PlottableProperty.js";
-import { ParameterControlPanel } from "../../common/view/ParameterControlPanel.js";
+import { BobNode } from "../../common/view/BobNode.js";
+import { CenterOfMassDot } from "../../common/view/CenterOfMassDot.js";
+import { createBobDragListener } from "../../common/view/createBobDragListener.js";
+import { InfoDialogContent } from "../../common/view/InfoDialogContent.js";
 import { PendulumLabProtractorNode } from "../../common/view/PendulumLabProtractorNode.js";
-import type { PresetOption } from "../../common/view/PresetSelectorFactory.js";
-import type { VectorNode } from "../../common/view/VectorNode.js";
-import { VectorNodeFactory } from "../../common/view/VectorNodeFactory.js";
+import { PivotNode } from "../../common/view/PivotNode.js";
+import type { VectorNodes } from "../../common/view/VectorNodeFactory.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import {
-  FONT_SIZE_BODY_TEXT,
-  FONT_SIZE_SCREEN_TITLE,
-  FONT_SIZE_SECONDARY_LABEL,
-  SPACING_LARGE,
+  PENDULUM_BOB_RADIUS_RANGE,
+  PENDULUM_PIVOT_Y_OFFSET,
+  PENDULUM_PIXELS_PER_METER,
+  ROD_LINE_WIDTH,
 } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
 import type { PendulumModel } from "../model/PendulumModel.js";
 import { PendulumPresets } from "../model/PendulumPresets.js";
+import { createPendulumParameters } from "./createPendulumParameters.js";
+import { createPendulumPlottableProperties } from "./createPendulumPlottableProperties.js";
 import { PendulumScreenSummaryContent } from "./PendulumScreenSummaryContent.js";
 
 export type PendulumScreenViewOptions = BaseScreenViewOptions;
 
 export class PendulumScreenView extends BaseScreenView<PendulumModel> {
-  private readonly bobNode: Circle;
-  private readonly bobReferenceDot: Circle; // Small dot showing center of mass position
+  private readonly bobNode: BobNode;
+  private readonly bobReferenceDot: CenterOfMassDot;
   private readonly rodNode: Line;
-  private readonly pivotNode: Circle;
   private readonly pivotPoint: Vector2;
-  protected override readonly presetProperty: Property<PresetOption>;
-  protected override readonly presets: [Preset, ...Preset[]];
-  protected readonly modelViewTransform: ModelViewTransform2;
-  protected override isApplyingPreset: boolean = false;
-
-  // Vector visualization
-  private readonly velocityVectorNode: VectorNode;
-  private readonly forceVectorNode: VectorNode;
-  private readonly accelerationVectorNode: VectorNode;
-
-  // Dragging state for protractor
-  private readonly isDraggingProperty: BooleanProperty;
-
-  // Accessibility strings
-  private readonly a11yStrings: ReturnType<StringManager["getA11yStrings"]>;
-  private readonly stringManager: StringManager;
+  private readonly modelViewTransform: ModelViewTransform2;
+  private readonly vectors: VectorNodes;
 
   public constructor(model: PendulumModel, providedOptions?: PendulumScreenViewOptions) {
     const options = optionize<PendulumScreenViewOptions, EmptySelfOptions, BaseScreenViewOptions>()(
-      {},
+      {
+        screenSummaryContent: new PendulumScreenSummaryContent(model),
+      },
       providedOptions,
     );
     super(model, options);
 
-    // Get available presets
-    this.presets = PendulumPresets.getPresets();
+    const a11yStrings = StringManager.getInstance().getA11yStrings().common;
 
-    // Get accessibility strings for announcements
-    this.stringManager = StringManager.getInstance();
-    this.a11yStrings = this.stringManager.getA11yStrings();
-
-    // Initialize with first preset as default
-    this.presetProperty = new Property<PresetOption>(this.presets[0]);
-
-    // Pivot point (top center of screen)
-    this.pivotPoint = new Vector2(this.layoutBounds.centerX, this.layoutBounds.minY + 100);
-
-    // Create modelViewTransform: maps model coordinates (meters) to view coordinates (pixels)
-    // Maps model origin (0, 0) to the pivot point, with 100 pixels per meter
+    // Model origin is the pivot; model y points down, angles are measured from the vertical
+    this.pivotPoint = new Vector2(this.layoutBounds.centerX, this.layoutBounds.minY + PENDULUM_PIVOT_Y_OFFSET);
     this.modelViewTransform = ModelViewTransform2.createSinglePointScaleMapping(
       Vector2.ZERO,
       this.pivotPoint,
-      100, // pixels per meter
+      PENDULUM_PIXELS_PER_METER,
     );
 
-    // Setup grid visualization (add early so it's behind other elements)
-    this.setupGrid(0.5, this.modelViewTransform); // 0.5 meter spacing
+    this.setupGrid(this.modelViewTransform);
 
-    // Initialize dragging state
-    this.isDraggingProperty = new BooleanProperty(false);
-
-    // Setup measurement tools (distance tool, stopwatch)
-    // We'll set up the protractor separately with the PendulumLabProtractorNode
-    this.setupMeasurementTools(this.modelViewTransform, this.pivotPoint);
-
-    // Replace the generic protractor with the PendulumLabProtractorNode
-    if (this.protractorNode) {
-      this.removeChild(this.protractorNode);
-    }
-
-    // Create the PendulumLabProtractorNode
-    const pendulumLabProtractor = new PendulumLabProtractorNode(
-      {
-        angleProperty: this.model.angleProperty,
-        isDraggingProperty: this.isDraggingProperty,
-        color: OscillationsAndChaosColors.mass1FillColorProperty.value.toCSS(),
-        lengthProperty: this.model.lengthProperty,
-      },
+    // The protractor highlights the angle while the bob is dragged
+    const isDraggingProperty = new BooleanProperty(false);
+    this.disposeEmitter.addListener(() => isDraggingProperty.dispose());
+    this.setupMeasurementTools(
       this.modelViewTransform,
+      new PendulumLabProtractorNode(
+        {
+          angleProperty: this.model.angleProperty,
+          isDraggingProperty: isDraggingProperty,
+          color: OscillationsAndChaosColors.mass1FillColorProperty.value.toCSS(),
+          lengthProperty: this.model.lengthProperty,
+        },
+        this.modelViewTransform,
+      ),
     );
-    this.protractorNode = pendulumLabProtractor;
-    this.addChild(pendulumLabProtractor);
 
-    // Link visibility
-    this.linkProperty(this.showProtractorProperty, (visible: boolean) => {
-      pendulumLabProtractor.visible = visible;
-    });
+    const pivotNode = new PivotNode(this.pivotPoint);
+    this.addChild(pivotNode);
 
-    // Pivot
-    this.pivotNode = new Circle(8, {
-      fill: OscillationsAndChaosColors.pivotFillColorProperty,
-      stroke: OscillationsAndChaosColors.pivotStrokeColorProperty,
-      lineWidth: 2,
-    });
-    this.pivotNode.center = this.pivotPoint;
-    this.addChild(this.pivotNode);
-
-    // Rod
     this.rodNode = new Line(0, 0, 0, 0, {
       stroke: OscillationsAndChaosColors.rodStrokeColorProperty,
-      lineWidth: 4,
+      lineWidth: ROD_LINE_WIDTH,
       lineCap: "round",
     });
     this.addChild(this.rodNode);
 
-    // Bob (size will be updated based on mass value)
-    // pdom - Will be added to playAreaNode later for proper PDOM structure
-    this.bobNode = new Circle(20, {
+    // pdom - added to the play area below
+    this.bobNode = new BobNode({
+      radiusRange: PENDULUM_BOB_RADIUS_RANGE,
       fill: OscillationsAndChaosColors.mass1FillColorProperty,
       stroke: OscillationsAndChaosColors.mass1StrokeColorProperty,
-      lineWidth: 2,
-      cursor: "pointer",
-      // pdom - Add PDOM properties for Interactive Description
-      tagName: "div",
-      ariaRole: "application",
-      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.pendulumBobStringProperty,
-      accessibleHelpText: StringManager.getInstance().getA11yStrings().common.controlHelpText.pendulumBobStringProperty,
-      focusable: true,
+      accessibleName: a11yStrings.controlNames.pendulumBobStringProperty,
+      accessibleHelpText: a11yStrings.controlHelpText.pendulumBobStringProperty,
     });
-    // Note: bobNode is added to playAreaNode later in constructor
 
-    // Center of mass reference dot (small circle at center of bob)
-    this.bobReferenceDot = new Circle(3, {
-      fill: OscillationsAndChaosColors.textColorProperty,
-      stroke: OscillationsAndChaosColors.referenceDotStrokeColorProperty,
-    });
+    this.bobReferenceDot = new CenterOfMassDot();
     this.addChild(this.bobReferenceDot);
 
-    // Link mass to visual size
     this.linkProperty(this.model.massProperty, (mass) => {
-      this.updateBobSize(mass);
+      this.bobNode.setMass(mass);
+      this.updateVisualization();
     });
 
-    // Drag listener for bob with accessibility announcements
-    const announceBobReleased = (): void => {
-      this.isDraggingProperty.value = false;
-      const angleDegrees = StringUtils.toFixedNumberLTR((this.model.angleProperty.value * 180) / Math.PI, 1);
-      const template = this.a11yStrings.common.drag.bobReleasedAtStringProperty.value;
-      const announcement = StringUtils.fillIn(template, { angle: angleDegrees });
-      SimulationAnnouncer.announceDragInteraction(this.model.preferences, announcement);
-    };
     this.addDisposableInputListener(
       this.bobNode,
-      new RichDragListener({
-        dragListenerOptions: {
-          translateNode: false,
-          start: () => {
-            this.isDraggingProperty.value = true;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.common.drag.draggingBobStringProperty.value,
-            );
-          },
-          drag: (event) => {
-            const parentPoint = this.globalToLocalPoint(event.pointer.point);
-            const delta = parentPoint.minus(this.pivotPoint);
-            const angle = Math.atan2(delta.x, delta.y); // angle from vertical
-            this.model.angleProperty.value = angle;
-            this.model.angularVelocityProperty.value = 0;
-          },
-          end: announceBobReleased,
-        },
-        keyboardDragListenerOptions: {
-          keyboardDragDirection: "leftRight",
-          dragDelta: 0.05,
-          shiftDragDelta: 0.01,
-          start: () => {
-            this.isDraggingProperty.value = true;
-            SimulationAnnouncer.announceDragInteraction(
-              this.model.preferences,
-              this.a11yStrings.common.drag.draggingBobStringProperty.value,
-            );
-          },
-          drag: (_event, listener) => {
-            this.model.angleProperty.value += listener.modelDelta.x;
-            this.model.angularVelocityProperty.value = 0;
-          },
-          end: announceBobReleased,
-        },
+      createBobDragListener({
+        angleProperty: this.model.angleProperty,
+        angularVelocityProperty: this.model.angularVelocityProperty,
+        pivotViewPosition: () => this.pivotPoint,
+        globalToLocalPoint: (point) => this.globalToLocalPoint(point),
+        isDraggingProperty: isDraggingProperty,
+        preferences: this.model.preferences,
+        draggingStringProperty: a11yStrings.drag.draggingBobStringProperty,
+        releasedAtStringProperty: a11yStrings.drag.bobReleasedAtStringProperty,
       }),
     );
 
-    // Link model to view
-    this.linkProperty(this.model.angleProperty, this.updateVisualization.bind(this));
-    this.linkProperty(this.model.lengthProperty, this.updateVisualization.bind(this));
+    this.linkProperty(this.model.angleProperty, () => this.updateVisualization());
+    this.linkProperty(this.model.lengthProperty, () => this.updateVisualization());
 
-    // Initialize vector visibility properties (from base class)
+    // Vectors start hidden but Reset All shows velocity and force
     this.showVelocityProperty.setInitialValue(true);
     this.showForceProperty.setInitialValue(true);
     this.showAccelerationProperty.setInitialValue(false);
 
-    // Create vector nodes using factory
-    const vectors = VectorNodeFactory.createVectorNodes();
-    this.velocityVectorNode = vectors.velocity;
-    this.forceVectorNode = vectors.force;
-    this.accelerationVectorNode = vectors.acceleration;
+    this.vectors = this.addVectorNodes();
 
-    this.addChild(this.velocityVectorNode);
-    this.addChild(this.forceVectorNode);
-    this.addChild(this.accelerationVectorNode);
-
-    // Link visibility properties to vector nodes
-    VectorNodeFactory.linkVectorVisibility(
-      vectors,
-      this.showVelocityProperty,
-      this.showForceProperty,
-      this.showAccelerationProperty,
-    );
-
-    // Control panel
-    const controlPanel = this.createControlPanel();
-    this.addChild(controlPanel);
-
-    // Listen for preset changes to apply configuration
-    this.linkProperty(this.presetProperty, (preset) => {
-      if (preset !== "Custom" && !this.isApplyingPreset) {
-        this.applyPreset(preset);
-      }
+    const presetController = this.createPresetController({
+      presets: PendulumPresets.getPresets(),
+      parameterProperties: {
+        length: this.model.lengthProperty,
+        mass: this.model.massProperty,
+        gravity: this.model.gravityProperty,
+        damping: this.model.dampingProperty,
+        angle: this.model.angleProperty,
+      },
+      velocityProperties: [this.model.angularVelocityProperty],
+      customChangeProperties: [
+        this.model.lengthProperty,
+        this.model.massProperty,
+        this.model.gravityProperty,
+        this.model.dampingProperty,
+      ],
+      onPresetApplied: (preset) => {
+        const angleDegrees = StringUtils.toFixedNumberLTR(((preset.configuration["angle"] || 0) * 180) / Math.PI, 1);
+        const description = StringUtils.fillIn(a11yStrings.parameters.presetAppliedWithAngleStringProperty.value, {
+          preset: preset.nameProperty.value,
+          angle: angleDegrees,
+        });
+        SimulationAnnouncer.announceParameterChange(
+          this.model.preferences,
+          this.createPresetAppliedMessage(description),
+        );
+      },
     });
+    this.addParameterControlPanel(presetController, createPendulumParameters(this.model));
 
-    // Listen to model parameter changes to detect user modifications
-    const detectCustomChange = () => {
-      if (!this.isApplyingPreset && this.presetProperty.value !== "Custom") {
-        this.presetProperty.value = "Custom";
-      }
-    };
-    this.lazyLinkProperty(this.model.lengthProperty, detectCustomChange);
-    this.lazyLinkProperty(this.model.massProperty, detectCustomChange);
-    this.lazyLinkProperty(this.model.gravityProperty, detectCustomChange);
-    this.lazyLinkProperty(this.model.dampingProperty, detectCustomChange);
+    this.setupGraphAndToolPanels(createPendulumPlottableProperties(this.model));
 
-    // Add accessibility announcements for parameter changes
-    this.lazyLinkProperty(this.model.lengthProperty, (length) => {
-      const template = this.a11yStrings.common.parameters.lengthChangedStringProperty.value;
-      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(length, 1) });
-      SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
-    });
-    this.lazyLinkProperty(this.model.massProperty, (mass) => {
-      const template = this.a11yStrings.common.parameters.massChangedStringProperty.value;
-      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(mass, 1) });
-      SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
-    });
-    this.lazyLinkProperty(this.model.gravityProperty, (gravity) => {
-      const template = this.a11yStrings.common.parameters.gravityChangedStringProperty.value;
-      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(gravity, 1) });
-      SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
-    });
-    this.lazyLinkProperty(this.model.dampingProperty, (damping) => {
-      const template = this.a11yStrings.common.parameters.dampingChangedStringProperty.value;
-      const announcement = StringUtils.fillIn(template, { value: StringUtils.toFixedNumberLTR(damping, 2) });
-      SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
-    });
-
-    // Apply the first preset immediately
-    this.applyPreset(this.presets[0]);
-
-    // Create configurable graph with available properties
-    const propertyNames = this.stringManager.getGraphStrings().properties;
-    const availableProperties: PlottableProperty[] = [
-      {
-        name: propertyNames.angleStringProperty,
-        property: this.model.angleProperty,
-        unit: "rad",
-      },
-      {
-        name: propertyNames.angularVelocityStringProperty,
-        property: this.model.angularVelocityProperty,
-        unit: "rad/s",
-      },
-      {
-        name: propertyNames.angularAccelerationStringProperty,
-        property: this.model.angularAccelerationProperty,
-        unit: "rad/s²",
-      },
-      {
-        name: propertyNames.kineticEnergyStringProperty,
-        property: this.model.kineticEnergyProperty,
-        unit: "J",
-      },
-      {
-        name: propertyNames.potentialEnergyStringProperty,
-        property: this.model.potentialEnergyProperty,
-        unit: "J",
-      },
-      {
-        name: propertyNames.totalEnergyStringProperty,
-        property: this.model.totalEnergyProperty,
-        unit: "J",
-      },
-      {
-        name: propertyNames.timeStringProperty,
-        property: this.model.timer.timeProperty,
-        unit: "s",
-      },
-    ];
-
-    // Setup the configurable graph (angle vs time by default)
-    const graph = this.setupConfigurableGraph(availableProperties, 0);
-    this.addChild(graph);
-
-    // Position control panel at the top right
-    controlPanel.right = this.layoutBounds.maxX - 10;
-    controlPanel.top = this.layoutBounds.minY + 10;
-
-    // Setup vector and tools panels using base class method (includes protractor for pendulum)
-    const vectorPanel = this.setupVectorAndToolsPanels(graph, true);
-
-    // Position graph beneath vector panel
-    this.positionConfigurableGraph(vectorPanel);
-
-    // pdom - Setup screen summary for Interactive Description
-    this.setupScreenSummary();
-
-    // pdom - Add bob to play area for proper PDOM organization
+    // pdom - the bob is the play area's interactive object
     this.pdomPlayAreaNode.addChild(this.bobNode);
 
-    // Setup common controls (time controls, reset button, info button, keyboard shortcuts)
     this.setupCommonControls();
-
-    // Manage z-order using base class method
-    this.manageZOrder(
-      [this.pivotNode, this.rodNode, this.bobNode, this.bobReferenceDot],
-      [this.velocityVectorNode, this.forceVectorNode, this.accelerationVectorNode],
-    );
-
-    // Initial visualization
+    this.manageZOrder([pivotNode, this.rodNode, this.bobNode, this.bobReferenceDot]);
     this.updateVisualization();
   }
 
-  private createControlPanel(): Node {
-    const unitStrings = StringManager.getInstance().getUnitStrings();
-    const stringManager = StringManager.getInstance();
-    const controlLabels = stringManager.getControlStrings();
-    const presetLabels = stringManager.getPresetStrings();
-
-    return new ParameterControlPanel({
-      presetProperty: this.presetProperty,
-      presets: this.presets,
-      customLabelProperty: presetLabels.customStringProperty,
-      presetLabelProperty: presetLabels.labelStringProperty,
-      listParent: this,
-      parameters: [
-        {
-          labelProperty: controlLabels.massStringProperty,
-          property: this.model.massProperty,
-          range: new Range(0.1, 5.0),
-          delta: 0.1,
-          decimalPlaces: 1,
-          valuePattern: unitStrings.kilogramsStringProperty,
-        },
-        {
-          labelProperty: controlLabels.lengthStringProperty,
-          property: this.model.lengthProperty,
-          range: new Range(0.5, 3.0),
-          delta: 0.1,
-          decimalPlaces: 1,
-          valuePattern: unitStrings.metersStringProperty,
-        },
-        {
-          labelProperty: controlLabels.dampingStringProperty,
-          property: this.model.dampingProperty,
-          range: new Range(0.0, 2.0),
-          delta: 0.05,
-          decimalPlaces: 2,
-          valuePattern: unitStrings.newtonMeterSecondsStringProperty,
-        },
-        {
-          labelProperty: controlLabels.gravityStringProperty,
-          property: this.model.gravityProperty,
-          range: new Range(0.0, 20.0),
-          delta: 0.5,
-          decimalPlaces: 1,
-          valuePattern: unitStrings.metersPerSecondSquaredStringProperty,
-        },
-      ],
-    });
-  }
-
-  /**
-   * Create the content for the info dialog.
-   */
   protected createInfoDialogContent(): Node {
-    // Create formula nodes
-    const equation = new FormulaNode("I \\frac{d^2 \\theta}{d t^2} = -mgl \\sin(\\theta) - b \\frac{d\\theta}{dt}", {
-      maxWidth: 700,
-    });
     const infoPanelStrings = StringManager.getInstance().getInfoPanelStrings();
     const { variables } = infoPanelStrings;
-    const variablesList = this.createVariableLegend(
-      [
+    return new InfoDialogContent({
+      titleProperty: infoPanelStrings.pendulumTitleStringProperty,
+      descriptionProperty: infoPanelStrings.pendulumDescriptionStringProperty,
+      equations: ["I \\frac{d^2 \\theta}{d t^2} = -mgl \\sin(\\theta) - b \\frac{d\\theta}{dt}"],
+      variables: [
         ["I = ml^2", variables.momentOfInertiaStringProperty, "\\text{kg}\\cdot\\text{m}^2"],
         ["m", variables.massStringProperty, "\\text{kg}"],
         ["l", variables.lengthStringProperty, "\\text{m}"],
@@ -429,103 +185,32 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
         ["b", variables.dampingCoefficientStringProperty, "\\text{N}\\cdot\\text{m}\\cdot\\text{s}"],
         ["\\theta", variables.angleStringProperty, "\\text{rad}"],
       ],
-      700,
-    );
-
-    // Link text color property to formula nodes
-    // FormulaNode extends DOM, so we need to set the color via CSS
-    this.linkProperty(OscillationsAndChaosColors.textColorProperty, (color) => {
-      equation.element.style.color = color.toCSS();
-      variablesList.element.style.color = color.toCSS();
-    });
-
-    return new VBox({
-      spacing: SPACING_LARGE,
-      align: "left",
-      children: [
-        new Text(infoPanelStrings.pendulumTitleStringProperty, {
-          font: new PhetFont({ size: FONT_SIZE_SCREEN_TITLE, weight: "bold" }),
-          fill: OscillationsAndChaosColors.textColorProperty,
-        }),
-        new RichText(infoPanelStrings.pendulumDescriptionStringProperty, {
-          font: new PhetFont({ size: FONT_SIZE_SECONDARY_LABEL }),
-          fill: OscillationsAndChaosColors.textColorProperty,
-          maxWidth: 700,
-        }),
-        new Text(infoPanelStrings.equationOfMotionLabelStringProperty, {
-          font: new PhetFont({ size: FONT_SIZE_SECONDARY_LABEL, weight: "bold" }),
-          fill: OscillationsAndChaosColors.textColorProperty,
-        }),
-        equation,
-        new Text(infoPanelStrings.whereLabelStringProperty, {
-          font: new PhetFont({ size: FONT_SIZE_BODY_TEXT }),
-          fill: OscillationsAndChaosColors.textColorProperty,
-        }),
-        variablesList,
-      ],
     });
   }
 
   /**
-   * pdom - Create the screen summary content for accessibility
+   * The bob's center in view coordinates.
    */
-  protected createScreenSummaryContent(): ScreenSummaryContent {
-    return new PendulumScreenSummaryContent(this.model);
+  private getBobViewPosition(): Vector2 {
+    const angle = this.model.angleProperty.value;
+    const length = this.model.lengthProperty.value;
+    return this.modelViewTransform.modelToViewPosition(new Vector2(length * Math.sin(angle), length * Math.cos(angle)));
   }
 
   private updateVisualization(): void {
-    const angle = this.model.angleProperty.value;
-    const length = this.model.lengthProperty.value;
-
-    // Calculate bob position in model coordinates (angle is from vertical)
-    const modelBobX = length * Math.sin(angle);
-    const modelBobY = length * Math.cos(angle);
-    const modelBobPosition = new Vector2(modelBobX, modelBobY);
-
-    // Convert to view coordinates
-    const viewBobPosition = this.modelViewTransform.modelToViewPosition(modelBobPosition);
-
-    // Update bob position
+    const viewBobPosition = this.getBobViewPosition();
     this.bobNode.center = viewBobPosition;
-
-    // Update center of mass reference dot (position at center of bob)
     this.bobReferenceDot.center = viewBobPosition;
-
-    // Update rod
     this.rodNode.setLine(this.pivotPoint.x, this.pivotPoint.y, viewBobPosition.x, viewBobPosition.y);
   }
 
-  /**
-   * Update bob size based on mass value.
-   * Larger masses appear as larger bobs.
-   */
-  private updateBobSize(mass: number): void {
-    // Map mass [0.1, 5.0] kg to radius [12, 35] pixels
-    const minMass = 0.1,
-      maxMass = 5.0;
-    const minRadius = 12,
-      maxRadius = 35;
-    const radius = minRadius + ((mass - minMass) * (maxRadius - minRadius)) / (maxMass - minMass);
-
-    // Update circle radius
-    this.bobNode.radius = radius;
-    this.bobNode.focusHighlight = Shape.circle(0, 0, radius + 5);
-
-    // Update visualization to ensure bob is positioned correctly
-    this.updateVisualization();
-  }
-
   public override reset(): void {
-    super.reset(); // Reset base view properties (including vector visibility properties and graph)
-
-    // Update visualization to match reset model state
+    super.reset();
     this.updateVisualization();
   }
 
   public override step(dt: number): void {
-    super.step(dt); // Step the stopwatch, graph, and other base view components
-
-    // Update vector visualizations
+    super.step(dt);
     this.updateVectors();
   }
 
@@ -540,17 +225,13 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
     const g = this.model.gravityProperty.value;
     const b = this.model.dampingProperty.value;
 
-    // Calculate bob position
-    const modelBobX = L * Math.sin(angle);
-    const modelBobY = L * Math.cos(angle);
-    const modelBobPosition = new Vector2(modelBobX, modelBobY);
-    const viewBobPosition = this.modelViewTransform.modelToViewPosition(modelBobPosition);
+    const viewBobPosition = this.getBobViewPosition();
 
-    // Calculate tangential direction (perpendicular to rod)
-    const tangentX = Math.cos(angle); // perpendicular to rod direction
+    // Tangential direction, perpendicular to the rod
+    const tangentX = Math.cos(angle);
     const tangentY = Math.sin(angle);
 
-    // Tangential velocity: v = L * ω (in tangential direction)
+    // Tangential velocity: v = L * ω
     const vMagnitude = L * Math.abs(omega);
     const velocitySign = omega >= 0 ? 1 : -1;
     const velocityVector = new Vector2(tangentX * vMagnitude * velocitySign, tangentY * vMagnitude * velocitySign);
@@ -567,65 +248,13 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
     // Net tangential force: F = m * a
     const forceVector = accelerationVector.times(m);
 
-    // Update vectors
-    this.velocityVectorNode.setTailPosition(viewBobPosition);
-    this.velocityVectorNode.setVector(velocityVector);
-
-    this.forceVectorNode.setTailPosition(viewBobPosition);
-    this.forceVectorNode.setVector(forceVector);
-
-    this.accelerationVectorNode.setTailPosition(viewBobPosition);
-    this.accelerationVectorNode.setVector(accelerationVector);
-  }
-
-  /**
-   * Apply a preset configuration to the model
-   */
-  private applyPreset(preset: Preset): void {
-    this.isApplyingPreset = true;
-
-    const config = preset.configuration;
-
-    // Apply all configuration values to model properties
-    if (config["length"] !== undefined) {
-      this.model.lengthProperty.value = config["length"];
-    }
-    if (config["mass"] !== undefined) {
-      this.model.massProperty.value = config["mass"];
-    }
-    if (config["gravity"] !== undefined) {
-      this.model.gravityProperty.value = config["gravity"];
-    }
-    if (config["damping"] !== undefined) {
-      this.model.dampingProperty.value = config["damping"];
-    }
-    if (config["angle"] !== undefined) {
-      this.model.angleProperty.value = config["angle"];
-    }
-
-    // Reset angular velocity when applying preset
-    this.model.angularVelocityProperty.value = 0;
-
-    // Reset simulation time only (don't reset the parameters we just set!)
-    this.restartModelTime();
-
-    // Clear graph when switching presets (if it exists)
-    if (this.configurableGraph) {
-      this.configurableGraph.clearData();
-    }
-
-    // Announce preset change
-    const angleDegrees = StringUtils.toFixedNumberLTR(((config["angle"] || 0) * 180) / Math.PI, 1);
-    const parameterStrings = this.a11yStrings.common.parameters;
-    const announcement = StringUtils.fillIn(parameterStrings.presetAppliedStringProperty.value, {
-      preset: StringUtils.fillIn(parameterStrings.presetAppliedWithAngleStringProperty.value, {
-        preset: preset.nameProperty.value,
-        angle: angleDegrees,
-      }),
-    });
-    SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
-
-    this.isApplyingPreset = false;
+    const { velocity, force, acceleration } = this.vectors;
+    velocity.setTailPosition(viewBobPosition);
+    velocity.setVector(velocityVector);
+    force.setTailPosition(viewBobPosition);
+    force.setVector(forceVector);
+    acceleration.setTailPosition(viewBobPosition);
+    acceleration.setVector(accelerationVector);
   }
 }
 
