@@ -15,11 +15,10 @@ import type { DoubleSpringModel } from "../model/DoubleSpringModel.js";
 export class DoubleSpringScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: DoubleSpringModel) {
     const summary = StringManager.getInstance().getDoubleSpringA11yStrings().screenSummary;
-    const voicing = StringManager.getInstance().getDoubleSpringA11yStrings().voicing;
 
     const currentDetailsProperty = new DerivedProperty(
       [
-        voicing.detailsStringProperty,
+        summary.detailsStringProperty,
         model.position1Property,
         model.position2Property,
         model.velocity1Property,

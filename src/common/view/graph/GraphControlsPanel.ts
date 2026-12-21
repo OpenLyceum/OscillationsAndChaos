@@ -5,13 +5,15 @@
  */
 
 import { DerivedProperty, type Property, type TReadOnlyProperty } from "scenerystack/axon";
-import { HBox, type Node, Rectangle, Text } from "scenerystack/scenery";
+import { HBox, type Node, Rectangle, Text, Voicing } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { ComboBox } from "scenerystack/sun";
 import { StringManager } from "../../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../../OscillationsAndChaosNamespace.js";
 import type { PlottableProperty } from "./PlottableProperty.js";
+
+const VoicingRectangle = Voicing(Rectangle);
 
 export class GraphControlsPanel {
   private readonly availableProperties: PlottableProperty[];
@@ -144,7 +146,7 @@ export class GraphControlsPanel {
       [OscillationsAndChaosColors.controlPanelBackgroundColorProperty],
       (backgroundColor) => backgroundColor.colorUtilsDarker(0.1),
     );
-    const headerBar = new Rectangle(0, -headerHeight, this.graphWidth, headerHeight, 5, 5, {
+    const headerBar = new VoicingRectangle(0, -headerHeight, this.graphWidth, headerHeight, 5, 5, {
       fill: headerFillProperty,
       stroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
       lineWidth: 2,

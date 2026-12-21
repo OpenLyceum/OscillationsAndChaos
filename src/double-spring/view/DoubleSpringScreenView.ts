@@ -7,7 +7,6 @@ import { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import type { Node } from "scenerystack/scenery";
-import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import { CeilingNode } from "../../common/view/CeilingNode.js";
 import { CenterOfMassLine } from "../../common/view/CenterOfMassLine.js";
@@ -118,7 +117,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
         velocityProperty: this.model.velocity1Property,
         modelViewTransform: this.modelViewTransform,
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
-        preferences: this.model.preferences,
+        announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingMass1StringProperty,
         releasedAtStringProperty: a11yStrings.drag.mass1ReleasedAtStringProperty,
       }),
@@ -130,7 +129,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
         velocityProperty: this.model.velocity2Property,
         modelViewTransform: this.modelViewTransform,
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
-        preferences: this.model.preferences,
+        announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingMass2StringProperty,
         releasedAtStringProperty: a11yStrings.drag.mass2ReleasedAtStringProperty,
       }),
@@ -164,9 +163,6 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
         this.model.damping2Property,
         this.model.gravityProperty,
       ],
-      onPresetApplied: (preset) => {
-        SimulationAnnouncer.announceParameterChange(this.model.preferences, this.createPresetAppliedMessage(preset));
-      },
     });
     this.addParameterControlPanel(presetController, createDoubleSpringParameters(this.model));
 

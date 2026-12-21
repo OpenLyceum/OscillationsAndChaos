@@ -8,7 +8,6 @@ import { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
 import { Line, type Node } from "scenerystack/scenery";
-import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import { BobNode } from "../../common/view/BobNode.js";
 import { CenterOfMassDot } from "../../common/view/CenterOfMassDot.js";
@@ -114,7 +113,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
         pivotViewPosition: () => this.pivotPoint,
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         isDraggingProperty: isDraggingProperty,
-        preferences: this.model.preferences,
+        announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingBobStringProperty,
         releasedAtStringProperty: a11yStrings.drag.bobReleasedAtStringProperty,
       }),
@@ -141,16 +140,12 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
         this.model.gravityProperty,
         this.model.dampingProperty,
       ],
-      onPresetApplied: (preset) => {
+      describePreset: (preset) => {
         const angleDegrees = StringUtils.toFixedNumberLTR(((preset.configuration["angle"] || 0) * 180) / Math.PI, 1);
-        const description = StringUtils.fillIn(a11yStrings.parameters.presetAppliedWithAngleStringProperty.value, {
+        return StringUtils.fillIn(a11yStrings.parameters.presetAppliedWithAngleStringProperty.value, {
           preset: preset.nameProperty.value,
           angle: angleDegrees,
         });
-        SimulationAnnouncer.announceParameterChange(
-          this.model.preferences,
-          this.createPresetAppliedMessage(description),
-        );
       },
     });
     this.addParameterControlPanel(presetController, createPendulumParameters(this.model));

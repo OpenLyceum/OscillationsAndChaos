@@ -27,7 +27,7 @@ Shared code uses the `OscillationsAndChaos` prefix. Concept-named folders, no `-
 | Shared view pieces | `src/common/view/`: `PresetController.ts` (preset ↔ parameter sync), `ParameterControlPanel.ts`, `VectorControlPanel.ts`, `ToolsControlPanel.ts`, `InfoDialogContent.ts` + `createInfoButton.ts`, `createVisibilityCheckbox.ts`, `pauseWhenTabHidden.ts`, scene nodes (`SwitchableSpringNode`, `MassBlockNode`, `BobNode`, `PivotNode`, `CeilingNode`, `CenterOfMassLine`, `CenterOfMassDot`), drag listeners (`createMassDragListener.ts`, `createBobDragListener.ts`) |
 | Graph | `src/common/view/graph/ConfigurableGraph.ts` with `createGraphControlButtons.ts`, `createGraphGrid.ts`, `GraphControlsPanel.ts`, `GraphDataManager.ts`, `GraphInteractionHandler.ts`, `*GestureHandler.ts` |
 | Colors / namespace | `OscillationsAndChaosColors.ts`, `OscillationsAndChaosNamespace.ts` |
-| Preferences | `src/preferences/OscillationsAndChaosPreferencesModel.ts`, `OscillationsAndChaosAudioPreferencesNode.ts`, `oscillationsAndChaosQueryParameters.ts` |
+| Preferences | `src/preferences/OscillationsAndChaosPreferencesModel.ts`, `OscillationsAndChaosSimulationPreferencesNode.ts`, `oscillationsAndChaosQueryParameters.ts` |
 | Per-screen physics | `src/*/model/*Model.ts` |
 | Per-screen views | `src/*/view/*ScreenView.ts` (scene nodes + layout only); `create<Screen>Parameters.ts` (slider configs) and `create<Screen>PlottableProperties.ts` (graph axes) next to each view |
 | Architecture and shared patterns | `doc/implementation-notes.md`, [Baton skills](https://github.com/OpenLyceum/Baton/tree/main/skills) |
@@ -46,12 +46,16 @@ Shared code uses the `OscillationsAndChaos` prefix. Concept-named folders, no `-
 ## Accessibility
 
 Follows the shared [OpenLyceum accessibility convention](https://github.com/OpenLyceum/Baton/blob/main/ACCESSIBILITY.md).
-Each screen has a dedicated `*ScreenSummaryContent.ts` under its `view/` folder; the screen view passes it to
-`ScreenView` through the `screenSummaryContent` option. Current-details paragraphs are live `DerivedProperty`s over model
-state (from `a11y.<screenKey>.voicing.details` templates). PDOM order uses `pdomPlayAreaNode` for interactive
-masses/bobs. A11y strings live under `a11y` in each locale JSON: `a11y.<screenKey>.{screenSummary, voicing}` per screen
-and `a11y.common` for shared announcements, `controlNames` and `controlHelpText`, via `StringManager.getA11yStrings()`
-and the per-screen `get<Screen>A11yStrings()` accessors.
+Each view passes its `*ScreenSummaryContent` to `ScreenView` through the `screenSummaryContent` option.
+Live `DerivedProperty` values fill the `a11y.<screenKey>.screenSummary.details` templates.
+Interactive masses and bobs belong to `pdomPlayAreaNode`. Get shared announcements, `controlNames`
+and `controlHelpText` from `StringManager.getInstance().getA11yStrings().common` and each screen’s summary from
+its `get<Screen>A11yStrings()` accessor.
+
+The sim opts into Voicing in `init.ts` and `main.ts`. Each `BaseScreenView` owns a `SimulationAnnouncer`
+(`VoicingNode`) that sends simulation events to both the PDOM and Voicing. Use object responses for
+values and context responses for state changes. Let standard controls announce their own actions.
+Never use `voicingUtteranceQueue` directly, since that bypasses Joist’s Voicing preferences.
 
 ## Compliance carve-outs
 
@@ -71,7 +75,6 @@ when extending physics on other screens.
 ## Development notes
 
 - **KaTeX:** equation labels use the `katex` dependency — keep render paths in view code only.
-- **Audio preferences:** sonification toggles live in `OscillationsAndChaosAudioPreferencesNode.ts`.
 - **Adding a screen:** mirror existing `*Screen.ts` + `model/` + `view/` pattern; register in
   `main.ts`; add screen-summary strings and keyboard-help sections for new interactions.
 - **PWA:** after `npm run build`, installable offline via Workbox (`dist/manifest.webmanifest`).

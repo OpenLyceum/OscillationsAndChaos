@@ -7,7 +7,6 @@ import { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import type { Node } from "scenerystack/scenery";
-import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import { CeilingNode } from "../../common/view/CeilingNode.js";
 import { CenterOfMassLine } from "../../common/view/CenterOfMassLine.js";
@@ -99,7 +98,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
         velocityProperty: this.model.velocityProperty,
         modelViewTransform: this.modelViewTransform,
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
-        preferences: this.model.preferences,
+        announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingMassStringProperty,
         releasedAtStringProperty: a11yStrings.drag.massReleasedAtStringProperty,
       }),
@@ -125,9 +124,6 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
         this.model.dampingProperty,
         this.model.gravityProperty,
       ],
-      onPresetApplied: (preset) => {
-        SimulationAnnouncer.announceParameterChange(this.model.preferences, this.createPresetAppliedMessage(preset));
-      },
     });
     this.addParameterControlPanel(presetController, createSingleSpringParameters(this.model));
 

@@ -60,25 +60,9 @@ export class OscillationsAndChaosPreferencesModel {
    */
   public readonly highContrastModeProperty: BooleanProperty;
 
-  /**
-   * Whether to announce parameter changes (mass, spring constant, damping, etc.)
-   */
-  public readonly announceParameterChangesProperty: BooleanProperty;
-
-  /**
-   * Whether to announce state changes (play/pause, reset, step, speed changes)
-   */
-  public readonly announceStateChangesProperty: BooleanProperty;
-
-  /**
-   * Whether to announce drag interactions (drag start, drag end, positions)
-   */
-  public readonly announceDragInteractionsProperty: BooleanProperty;
-
   public constructor(tandem: Tandem = Tandem.OPT_OUT) {
     const simulationTandem = tandem.createTandem("simulationPreferences");
     const visualTandem = tandem.createTandem("visualPreferences");
-    const audioTandem = tandem.createTandem("audioPreferences");
 
     this.autoPauseWhenTabHiddenProperty = new BooleanProperty(
       oscillationsAndChaosQueryParameters.autoPauseWhenTabHidden,
@@ -134,31 +118,6 @@ export class OscillationsAndChaosPreferencesModel {
       phetioDocumentation: "Enables high contrast mode with enhanced color contrast and focus indicators",
       phetioFeatured: false,
     });
-
-    this.announceParameterChangesProperty = new BooleanProperty(
-      oscillationsAndChaosQueryParameters.announceParameterChanges,
-      {
-        tandem: audioTandem.createTandem("announceParameterChangesProperty"),
-        phetioDocumentation:
-          "Controls voicing announcements for parameter changes such as mass, spring constant, and damping",
-        phetioFeatured: true,
-      },
-    );
-
-    this.announceStateChangesProperty = new BooleanProperty(oscillationsAndChaosQueryParameters.announceStateChanges, {
-      tandem: audioTandem.createTandem("announceStateChangesProperty"),
-      phetioDocumentation: "Controls voicing announcements for simulation state changes like play, pause, and reset",
-      phetioFeatured: true,
-    });
-
-    this.announceDragInteractionsProperty = new BooleanProperty(
-      oscillationsAndChaosQueryParameters.announceDragInteractions,
-      {
-        tandem: audioTandem.createTandem("announceDragInteractionsProperty"),
-        phetioDocumentation: "Controls voicing announcements for drag interactions with simulation objects",
-        phetioFeatured: true,
-      },
-    );
   }
 
   public reset(): void {
@@ -168,9 +127,6 @@ export class OscillationsAndChaosPreferencesModel {
     this.springVisualizationTypeProperty.reset();
     this.reducedMotionProperty.reset();
     this.highContrastModeProperty.reset();
-    this.announceParameterChangesProperty.reset();
-    this.announceStateChangesProperty.reset();
-    this.announceDragInteractionsProperty.reset();
   }
 }
 

@@ -15,7 +15,6 @@ import { Panel, type PanelOptions } from "scenerystack/sun";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
-import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 import { createVisibilityCheckbox } from "./createVisibilityCheckbox.js";
 
 const LABEL_FONT = new PhetFont({ size: 12 });
@@ -31,11 +30,7 @@ export type VectorVisibilityProperties = {
 export type VectorControlPanelOptions = PanelOptions;
 
 export class VectorControlPanel extends Panel {
-  public constructor(
-    preferences: OscillationsAndChaosPreferencesModel,
-    visibility: VectorVisibilityProperties,
-    providedOptions?: VectorControlPanelOptions,
-  ) {
+  public constructor(visibility: VectorVisibilityProperties, providedOptions?: VectorControlPanelOptions) {
     const options = optionize<VectorControlPanelOptions, EmptySelfOptions, PanelOptions>()(
       {
         xMargin: 10,
@@ -73,7 +68,7 @@ export class VectorControlPanel extends Panel {
             }),
           ],
         }),
-        { boxWidth: BOX_WIDTH, preferences, shownStringProperty, hiddenStringProperty },
+        { boxWidth: BOX_WIDTH, labelProperty, shownStringProperty, hiddenStringProperty },
       );
 
     const content = new VBox({

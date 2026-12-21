@@ -8,18 +8,19 @@ import { ChartRectangle, ChartTransform, LinePlot } from "scenerystack/bamboo";
 import { Range } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { StringUtils } from "scenerystack/phetcommon";
-import { Node, Rectangle, Text } from "scenerystack/scenery";
+import { Node, Rectangle, Text, Voicing } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { StringManager } from "../../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../../OscillationsAndChaosNamespace.js";
-import { SimulationAnnouncer } from "../../util/SimulationAnnouncer.js";
 import { createGraphControlButtons } from "./createGraphControlButtons.js";
 import { createGraphGrid } from "./createGraphGrid.js";
 import { GraphControlsPanel } from "./GraphControlsPanel.js";
 import { GraphDataManager } from "./GraphDataManager.js";
 import { GraphInteractionHandler } from "./GraphInteractionHandler.js";
 import type { PlottableProperty } from "./PlottableProperty.js";
+
+const VoicingChartRectangle = Voicing(ChartRectangle);
 
 /** Width of the y-axis tick-label region left of the chart. */
 const Y_AXIS_REGION_WIDTH = 60;
@@ -80,8 +81,9 @@ export class ConfigurableGraph extends Node {
    * @param initialYProperty - Initial property for y-axis
    * @param width - Graph width in pixels
    * @param height - Graph height in pixels
-   * @param maxDataPoints - Maximum number of points to store
    * @param listParent - Parent node for combo box lists
+   * @param announceGraphChange - Sends axis selections to the screen's announcer
+   * @param maxDataPoints - Maximum number of points to store
    */
   public constructor(
     availableProperties: PlottableProperty[],
@@ -90,6 +92,7 @@ export class ConfigurableGraph extends Node {
     width: number,
     height: number,
     listParent: Node,
+    announceGraphChange: (message: string) => void,
     maxDataPoints: number = 2000,
   ) {
     super();
@@ -124,7 +127,7 @@ export class ConfigurableGraph extends Node {
     });
 
     // Create chart background
-    this.chartRectangle = new ChartRectangle(this.chartTransform, {
+    this.chartRectangle = new VoicingChartRectangle(this.chartTransform, {
       fill: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
       stroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
     });
@@ -226,24 +229,30 @@ export class ConfigurableGraph extends Node {
     });
     this.graphContentNode.addChild(this.controlButtonsPanel);
 
-    // Update labels when axes change and announce using voicing
+    // Initialize labels immediately, but only announce subsequent axis changes.
     const a11yStrings = StringManager.getInstance().getA11yStrings();
-    this.xPropertyProperty.link((property) => {
+    this.xPropertyProperty.link((property, previous) => {
       this.xAxisLabelNode.string = this.formatAxisLabel(property);
       this.xAxisLabelNode.centerX = this.graphWidth / 2;
       this.clearData();
+      if (!previous) {
+        return;
+      }
       const template = a11yStrings.common.graph.xAxisChangedStringProperty.value;
       const announcement = StringUtils.fillIn(template, { property: this.getNameValue(property.name) });
-      SimulationAnnouncer.announceGraphChange(announcement);
+      announceGraphChange(announcement);
     });
 
-    this.yPropertyProperty.link((property) => {
+    this.yPropertyProperty.link((property, previous) => {
       this.yAxisLabelNode.string = this.formatAxisLabel(property);
       this.yAxisLabelNode.centerY = this.graphHeight / 2;
       this.clearData();
+      if (!previous) {
+        return;
+      }
       const template = a11yStrings.common.graph.yAxisChangedStringProperty.value;
       const announcement = StringUtils.fillIn(template, { property: this.getNameValue(property.name) });
-      SimulationAnnouncer.announceGraphChange(announcement);
+      announceGraphChange(announcement);
     });
 
     // Header bar the graph is dragged by
@@ -419,6 +428,7 @@ export class ConfigurableGraph extends Node {
     this.interactionHandler.dispose();
     this.controlsPanel.dispose();
     this.headerBar.dispose();
+    this.chartRectangle.dispose();
     // The control buttons link to sim-lifetime accessible-name Properties.
     this.controlButtonsPanel.disposeSubtree();
     this.graphVisibleProperty.dispose();

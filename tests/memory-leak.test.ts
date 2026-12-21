@@ -157,12 +157,18 @@ describe("ConfigurableGraph", () => {
         graphLabels.titleCloseStringProperty,
         names.xAxisStringProperty,
         names.yAxisStringProperty,
+        names.panGraphStringProperty,
+        names.moveGraphStringProperty,
+        names.resizeGraphStringProperty,
+        strings.getA11yStrings().common.controlHelpText.panGraphStringProperty,
+        strings.getA11yStrings().common.controlHelpText.moveGraphStringProperty,
+        strings.getA11yStrings().common.controlHelpText.resizeGraphStringProperty,
         names.rescaleStringProperty,
         names.zoomInStringProperty,
         names.panDownStringProperty,
       ],
       () => {
-        const graph = new ConfigurableGraph(plottables, first, second, 300, 200, listParent);
+        const graph = new ConfigurableGraph(plottables, first, second, 300, 200, listParent, () => undefined);
         // The axis Properties are sampled on demand, never linked.
         expect(timeProperty.hasListeners()).toBe(false);
         expect(positionProperty.hasListeners()).toBe(false);

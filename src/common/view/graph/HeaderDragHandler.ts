@@ -7,6 +7,7 @@ import { Vector2 } from "scenerystack/dot";
 import { DragListener, KeyboardDragListener, type Node, type Rectangle } from "scenerystack/scenery";
 import { StringManager } from "../../../i18n/StringManager.js";
 import OscillationsAndChaosNamespace from "../../../OscillationsAndChaosNamespace.js";
+import { draggableAccessibility } from "../draggableAccessibility.js";
 import type { GraphListenerSet } from "./GraphTypes.js";
 
 export class HeaderDragHandler {
@@ -59,11 +60,10 @@ export class HeaderDragHandler {
     });
 
     this.listeners.attach(this.headerBar, dragListener);
+    const strings = StringManager.getInstance().getA11yStrings().common;
     this.headerBar.mutate({
-      tagName: "div",
-      ariaRole: "application",
-      focusable: true,
-      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.moveGraphStringProperty,
+      ...draggableAccessibility(strings.controlHelpText.moveGraphStringProperty),
+      accessibleName: strings.controlNames.moveGraphStringProperty,
     });
     this.listeners.attach(
       this.headerBar,

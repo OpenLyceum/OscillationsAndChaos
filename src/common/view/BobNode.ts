@@ -6,9 +6,10 @@
 import { linear, type Range } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { optionize } from "scenerystack/phet-core";
-import { Circle, type CircleOptions } from "scenerystack/scenery";
+import { Circle, type CircleOptions, Voicing } from "scenerystack/scenery";
 import { FOCUS_HIGHLIGHT_MARGIN, MASS_RANGE, OBJECT_LINE_WIDTH } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
+import { draggableAccessibility } from "./draggableAccessibility.js";
 
 type SelfOptions = {
   /** Radius (pixels) across MASS_RANGE. */
@@ -17,7 +18,7 @@ type SelfOptions = {
 
 export type BobNodeOptions = SelfOptions & CircleOptions;
 
-export class BobNode extends Circle {
+export class BobNode extends Voicing(Circle) {
   private readonly radiusRange: Range;
 
   public constructor(providedOptions: BobNodeOptions) {
@@ -25,9 +26,7 @@ export class BobNode extends Circle {
       {
         lineWidth: OBJECT_LINE_WIDTH,
         cursor: "pointer",
-        tagName: "div",
-        ariaRole: "application",
-        focusable: true,
+        ...draggableAccessibility(providedOptions.accessibleHelpText),
       },
       providedOptions,
     );

@@ -15,11 +15,10 @@ import type { DoublePendulumModel } from "../model/DoublePendulumModel.js";
 export class DoublePendulumScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: DoublePendulumModel) {
     const summary = StringManager.getInstance().getDoublePendulumA11yStrings().screenSummary;
-    const voicing = StringManager.getInstance().getDoublePendulumA11yStrings().voicing;
 
     const currentDetailsProperty = new DerivedProperty(
       [
-        voicing.detailsStringProperty,
+        summary.detailsStringProperty,
         model.angle1Property,
         model.angle2Property,
         model.angularVelocity1Property,

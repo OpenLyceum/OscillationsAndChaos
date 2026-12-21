@@ -15,11 +15,10 @@ import type { PendulumModel } from "../model/PendulumModel.js";
 export class PendulumScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: PendulumModel) {
     const summary = StringManager.getInstance().getPendulumA11yStrings().screenSummary;
-    const voicing = StringManager.getInstance().getPendulumA11yStrings().voicing;
 
     const currentDetailsProperty = new DerivedProperty(
       [
-        voicing.detailsStringProperty,
+        summary.detailsStringProperty,
         model.angleProperty,
         model.angularVelocityProperty,
         model.potentialEnergyProperty,

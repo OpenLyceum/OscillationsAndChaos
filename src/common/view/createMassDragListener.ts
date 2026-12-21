@@ -10,9 +10,8 @@ import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { RichDragListener } from "scenerystack/scenery";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
-import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 import { constrainSpringDragPosition } from "../util/constrainSpringDragPosition.js";
-import { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
+import type { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
 
 export type MassDragListenerOptions = {
   positionProperty: Property<number>;
@@ -20,7 +19,7 @@ export type MassDragListenerOptions = {
   modelViewTransform: ModelViewTransform2;
   /** Converts a pointer's global point to the view's local coordinates. */
   globalToLocalPoint: (globalPoint: Vector2) => Vector2;
-  preferences: OscillationsAndChaosPreferencesModel;
+  announcer: SimulationAnnouncer;
   /** Announced when a drag starts. */
   draggingStringProperty: TReadOnlyProperty<string>;
   /** Announced on release; `{{position}}` is replaced with the position in meters. */
@@ -28,7 +27,7 @@ export type MassDragListenerOptions = {
 };
 
 export function createMassDragListener(options: MassDragListenerOptions): RichDragListener {
-  const { positionProperty, velocityProperty, modelViewTransform, preferences } = options;
+  const { positionProperty, velocityProperty, modelViewTransform, announcer } = options;
 
   // Offset between the pointer and the mass in model coordinates, so the mass doesn't jump
   let dragOffsetModel = 0;
@@ -37,13 +36,13 @@ export function createMassDragListener(options: MassDragListenerOptions): RichDr
     modelViewTransform.viewToModelY(options.globalToLocalPoint(globalPoint).y);
 
   const announceStart = (): void => {
-    SimulationAnnouncer.announceDragInteraction(preferences, options.draggingStringProperty.value);
+    announcer.announceDragInteraction(options.draggingStringProperty.value);
   };
 
   const announceReleased = (): void => {
     const position = StringUtils.toFixedNumberLTR(positionProperty.value, 2);
     const template = options.releasedAtStringProperty.value;
-    SimulationAnnouncer.announceDragInteraction(preferences, StringUtils.fillIn(template, { position }));
+    announcer.announceDragInteraction(StringUtils.fillIn(template, { position }));
   };
 
   const moveTo = (position: number): void => {

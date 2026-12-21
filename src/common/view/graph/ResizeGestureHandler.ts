@@ -5,11 +5,14 @@
 
 import type { BooleanProperty } from "scenerystack/axon";
 import type { Vector2 } from "scenerystack/dot";
-import { DragListener, KeyboardDragListener, type Node, Rectangle } from "scenerystack/scenery";
+import { DragListener, KeyboardDragListener, type Node, Rectangle, Voicing } from "scenerystack/scenery";
 import { StringManager } from "../../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../../OscillationsAndChaosNamespace.js";
+import { draggableAccessibility } from "../draggableAccessibility.js";
 import type { GraphDimensions, GraphListenerSet } from "./GraphTypes.js";
+
+const VoicingRectangle = Voicing(Rectangle);
 
 const HANDLE_SIZE = 12;
 /** Centers each handle on its corner. */
@@ -47,7 +50,8 @@ export class ResizeGestureHandler {
     const cursors = ["nwse-resize", "nesw-resize", "nesw-resize", "nwse-resize"];
 
     this.corners().forEach((corner, index) => {
-      const handle = new Rectangle(corner.x + HANDLE_OFFSET, corner.y + HANDLE_OFFSET, HANDLE_SIZE, HANDLE_SIZE, 2, 2, {
+      const Handle = index === BOTTOM_RIGHT ? VoicingRectangle : Rectangle;
+      const handle = new Handle(corner.x + HANDLE_OFFSET, corner.y + HANDLE_OFFSET, HANDLE_SIZE, HANDLE_SIZE, 2, 2, {
         fill: OscillationsAndChaosColors.controlPanelBackgroundColorProperty,
         stroke: OscillationsAndChaosColors.controlPanelStrokeColorProperty,
         lineWidth: 2,
@@ -170,11 +174,10 @@ export class ResizeGestureHandler {
     if (cornerIndex !== BOTTOM_RIGHT) {
       return;
     }
+    const strings = StringManager.getInstance().getA11yStrings().common;
     handle.mutate({
-      tagName: "div",
-      ariaRole: "application",
-      focusable: true,
-      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.resizeGraphStringProperty,
+      ...draggableAccessibility(strings.controlHelpText.resizeGraphStringProperty),
+      accessibleName: strings.controlNames.resizeGraphStringProperty,
     });
     this.listeners.attach(
       handle,

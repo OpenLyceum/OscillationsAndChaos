@@ -33,24 +33,19 @@ declare global {
 
 window.katex = katex;
 
-import { StringUtils } from "scenerystack/phetcommon";
 import { onReadyToLaunch, PreferencesModel, Sim } from "scenerystack/sim";
 import { Tandem } from "scenerystack/tandem";
-import { SolverType } from "./common/model/SolverType.js";
 import {
   createDoublePendulumIcon,
   createDoubleSpringIcon,
   createPendulumIcon,
   createSingleSpringIcon,
 } from "./common/OscillationsAndChaosScreenIcons.js";
-import { SpringVisualizationType } from "./common/SpringVisualizationType.js";
-import { SimulationAnnouncer } from "./common/util/SimulationAnnouncer.js";
 import { DoublePendulumScreen } from "./double-pendulum/DoublePendulumScreen.js";
 import { DoubleSpringScreen } from "./double-spring/DoubleSpringScreen.js";
 import { StringManager } from "./i18n/StringManager.js";
 import OscillationsAndChaosColors from "./OscillationsAndChaosColors.js";
 import { PendulumScreen } from "./pendulum/PendulumScreen.js";
-import { OscillationsAndChaosAudioPreferencesNode } from "./preferences/OscillationsAndChaosAudioPreferencesNode.js";
 import { OscillationsAndChaosPreferencesModel } from "./preferences/OscillationsAndChaosPreferencesModel.js";
 import { OscillationsAndChaosSimulationPreferencesNode } from "./preferences/OscillationsAndChaosSimulationPreferencesNode.js";
 import { SingleSpringScreen } from "./single-spring/SingleSpringScreen.js";
@@ -59,49 +54,6 @@ onReadyToLaunch(() => {
   const stringManager = StringManager.getInstance();
   const preferences = new OscillationsAndChaosPreferencesModel(Tandem.PREFERENCES);
   const screenNames = stringManager.getScreenNames();
-
-  // Strings for the preference-change announcements below; the preference UI itself lives in
-  // OscillationsAndChaosSimulationPreferencesNode / OscillationsAndChaosAudioPreferencesNode.
-  const solverNames = stringManager.getPreferences().solvers;
-  const springTypeNames = stringManager.getPreferences().springTypes;
-
-  // Add accessibility announcements for preference changes
-  const a11yStrings = stringManager.getA11yStrings();
-
-  preferences.solverTypeProperty.lazyLink((solverType) => {
-    if (preferences.announceStateChangesProperty.value) {
-      let solverName = "";
-      switch (solverType) {
-        case SolverType.RK4:
-          solverName = solverNames.rk4StringProperty.value;
-          break;
-        case SolverType.ADAPTIVE_RK45:
-          solverName = solverNames.adaptiveRK45StringProperty.value;
-          break;
-        case SolverType.FOREST_RUTH_PEFRL:
-          solverName = solverNames.forestRuthPEFRLStringProperty.value;
-          break;
-        case SolverType.DORMAND_PRINCE_87:
-          solverName = solverNames.dormandPrince87StringProperty.value;
-          break;
-      }
-      const template = a11yStrings.common.preferences.solverChangedStringProperty.value;
-      const announcement = StringUtils.fillIn(template, { solver: solverName });
-      SimulationAnnouncer.announceSimulationState(preferences, announcement);
-    }
-  });
-
-  preferences.springVisualizationTypeProperty.lazyLink((springType) => {
-    if (preferences.announceStateChangesProperty.value) {
-      const springTypeName =
-        springType === SpringVisualizationType.CLASSIC
-          ? springTypeNames.classicStringProperty.value
-          : springTypeNames.parametricStringProperty.value;
-      const template = a11yStrings.common.preferences.springVisualizationChangedStringProperty.value;
-      const announcement = StringUtils.fillIn(template, { type: springTypeName });
-      SimulationAnnouncer.announceSimulationState(preferences, announcement);
-    }
-  });
 
   const screens = [
     new SingleSpringScreen({
@@ -166,14 +118,6 @@ onReadyToLaunch(() => {
         // Voicing only. This sim ships no sound generators, so the sound feature
         // stays at the framework default (off) and init does not claim otherwise.
         supportsVoicing: true,
-        customPreferences: [
-          {
-            createContent: (tandem: Tandem) => {
-              return new OscillationsAndChaosAudioPreferencesNode(preferences, tandem);
-            },
-            column: "right",
-          },
-        ],
       },
     }),
     webgl: true,

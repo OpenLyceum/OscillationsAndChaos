@@ -5,9 +5,10 @@
 
 import { linear, type Range } from "scenerystack/dot";
 import { optionize } from "scenerystack/phet-core";
-import { Rectangle, type RectangleOptions } from "scenerystack/scenery";
+import { Rectangle, type RectangleOptions, Voicing } from "scenerystack/scenery";
 import { MASS_RANGE, OBJECT_LINE_WIDTH } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
+import { draggableAccessibility } from "./draggableAccessibility.js";
 
 type SelfOptions = {
   /** Edge length (pixels) across MASS_RANGE. */
@@ -16,7 +17,7 @@ type SelfOptions = {
 
 export type MassBlockNodeOptions = SelfOptions & RectangleOptions;
 
-export class MassBlockNode extends Rectangle {
+export class MassBlockNode extends Voicing(Rectangle) {
   private readonly sizeRange: Range;
 
   public constructor(providedOptions: MassBlockNodeOptions) {
@@ -25,9 +26,7 @@ export class MassBlockNode extends Rectangle {
         lineWidth: OBJECT_LINE_WIDTH,
         cornerRadius: 3,
         cursor: "pointer",
-        tagName: "div",
-        ariaRole: "application",
-        focusable: true,
+        ...draggableAccessibility(providedOptions.accessibleHelpText),
       },
       providedOptions,
     );

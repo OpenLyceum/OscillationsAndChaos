@@ -9,6 +9,7 @@ import { Range, type Vector2 } from "scenerystack/dot";
 import { RichDragListener } from "scenerystack/scenery";
 import { StringManager } from "../../../i18n/StringManager.js";
 import OscillationsAndChaosNamespace from "../../../OscillationsAndChaosNamespace.js";
+import { draggableAccessibility } from "../draggableAccessibility.js";
 import type { ChartConfig, GraphDimensions, GraphListenerSet } from "./GraphTypes.js";
 
 export class PanGestureHandler {
@@ -83,11 +84,10 @@ export class PanGestureHandler {
     chartRectangle.cursor = "move";
 
     // Keyboard pan: arrow keys translate the chart model ranges.
+    const strings = StringManager.getInstance().getA11yStrings().common;
     chartRectangle.mutate({
-      tagName: "div",
-      ariaRole: "application",
-      focusable: true,
-      accessibleName: StringManager.getInstance().getA11yStrings().common.controlNames.panGraphStringProperty,
+      ...draggableAccessibility(strings.controlHelpText.panGraphStringProperty),
+      accessibleName: strings.controlNames.panGraphStringProperty,
     });
   }
 

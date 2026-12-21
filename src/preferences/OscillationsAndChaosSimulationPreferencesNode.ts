@@ -3,11 +3,11 @@
  *
  * Custom simulation preferences for Oscillations And Chaos (Preferences → Simulation tab):
  * auto-pause-when-tab-hidden, the numerical solver method, the integration time step, and the
- * spring visualization style. Extracted from main.ts so the entry point only wires preferences
- * rather than building their UI inline (the {Prefix}PreferencesNode convention); the companion
- * audio-tab content is OscillationsAndChaosAudioPreferencesNode.
+ * spring visualization style. Radio buttons announce changes on user input.
  */
 
+import type { TReadOnlyProperty } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, HStrut, Node, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, ComboBox, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
@@ -28,6 +28,19 @@ export class OscillationsAndChaosSimulationPreferencesNode extends VBox {
     const timeStepNames = stringManager.getPreferences().timeSteps;
     const springTypeNames = stringManager.getPreferences().springTypes;
     const springTypeDescriptions = stringManager.getPreferences().springTypeDescriptions;
+
+    const responses = stringManager.getA11yStrings().common.preferences;
+
+    const solverOptions = (accessibleName: TReadOnlyProperty<string>) => {
+      const response = (): string =>
+        StringUtils.fillIn(responses.solverChangedStringProperty.value, { solver: accessibleName.value });
+      return { accessibleName, accessibleContextResponse: response, voicingContextResponse: response };
+    };
+    const springOptions = (accessibleName: TReadOnlyProperty<string>) => {
+      const response = (): string =>
+        StringUtils.fillIn(responses.springVisualizationChangedStringProperty.value, { type: accessibleName.value });
+      return { accessibleName, accessibleContextResponse: response, voicingContextResponse: response };
+    };
 
     // Auto-pause preference
     const autoPauseSection = new VBox({
@@ -149,6 +162,7 @@ export class OscillationsAndChaosSimulationPreferencesNode extends VBox {
           [
             {
               value: SolverType.RK4,
+              options: solverOptions(solverNames.rk4StringProperty),
               createNode: () =>
                 new VBox({
                   align: "left",
@@ -168,6 +182,7 @@ export class OscillationsAndChaosSimulationPreferencesNode extends VBox {
             },
             {
               value: SolverType.ADAPTIVE_RK45,
+              options: solverOptions(solverNames.adaptiveRK45StringProperty),
               createNode: () =>
                 new VBox({
                   align: "left",
@@ -187,6 +202,7 @@ export class OscillationsAndChaosSimulationPreferencesNode extends VBox {
             },
             {
               value: SolverType.FOREST_RUTH_PEFRL,
+              options: solverOptions(solverNames.forestRuthPEFRLStringProperty),
               createNode: () =>
                 new VBox({
                   align: "left",
@@ -206,6 +222,7 @@ export class OscillationsAndChaosSimulationPreferencesNode extends VBox {
             },
             {
               value: SolverType.DORMAND_PRINCE_87,
+              options: solverOptions(solverNames.dormandPrince87StringProperty),
               createNode: () =>
                 new VBox({
                   align: "left",
@@ -258,6 +275,7 @@ export class OscillationsAndChaosSimulationPreferencesNode extends VBox {
       [
         {
           value: SpringVisualizationType.CLASSIC,
+          options: springOptions(springTypeNames.classicStringProperty),
           createNode: () =>
             new VBox({
               align: "left",
@@ -277,6 +295,7 @@ export class OscillationsAndChaosSimulationPreferencesNode extends VBox {
         },
         {
           value: SpringVisualizationType.PARAMETRIC,
+          options: springOptions(springTypeNames.parametricStringProperty),
           createNode: () =>
             new VBox({
               align: "left",

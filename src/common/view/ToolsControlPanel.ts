@@ -15,7 +15,6 @@ import { Panel, type PanelOptions } from "scenerystack/sun";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
-import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 import { createVisibilityCheckbox } from "./createVisibilityCheckbox.js";
 
 const LABEL_FONT = new PhetFont({ size: 14 });
@@ -33,11 +32,7 @@ export type ToolVisibilityProperties = {
 export type ToolsControlPanelOptions = PanelOptions;
 
 export class ToolsControlPanel extends Panel {
-  public constructor(
-    preferences: OscillationsAndChaosPreferencesModel,
-    visibility: ToolVisibilityProperties,
-    providedOptions?: ToolsControlPanelOptions,
-  ) {
+  public constructor(visibility: ToolVisibilityProperties, providedOptions?: ToolsControlPanelOptions) {
     const options = optionize<ToolsControlPanelOptions, EmptySelfOptions, PanelOptions>()(
       {
         xMargin: 10,
@@ -58,30 +53,33 @@ export class ToolsControlPanel extends Panel {
 
     const createToolCheckbox = (
       showProperty: Property<boolean>,
-      labelNode: Node,
+      labelProperty: TReadOnlyProperty<string>,
       shownStringProperty: TReadOnlyProperty<string>,
       hiddenStringProperty: TReadOnlyProperty<string>,
+      icon?: Node,
     ) =>
-      createVisibilityCheckbox(showProperty, labelNode, {
-        boxWidth: BOX_WIDTH,
-        preferences,
-        shownStringProperty,
-        hiddenStringProperty,
-      });
+      createVisibilityCheckbox(
+        showProperty,
+        icon ? new HBox({ spacing: 5, children: [icon, createLabel(labelProperty)] }) : createLabel(labelProperty),
+        {
+          boxWidth: BOX_WIDTH,
+          labelProperty,
+          shownStringProperty,
+          hiddenStringProperty,
+        },
+      );
 
     const children = [
       createToolCheckbox(
         visibility.showGridProperty,
-        new HBox({
-          spacing: 5,
-          children: [new GridIcon({ size: 16 }), createLabel(labels.showGridStringProperty)],
-        }),
+        labels.showGridStringProperty,
         a11yStrings.tools.gridShownStringProperty,
         a11yStrings.tools.gridHiddenStringProperty,
+        new GridIcon({ size: 16 }),
       ),
       createToolCheckbox(
         visibility.showDistanceToolProperty,
-        createLabel(labels.tools.showDistanceToolStringProperty),
+        labels.tools.showDistanceToolStringProperty,
         a11yStrings.tools.distanceToolShownStringProperty,
         a11yStrings.tools.distanceToolHiddenStringProperty,
       ),
@@ -90,7 +88,7 @@ export class ToolsControlPanel extends Panel {
       children.push(
         createToolCheckbox(
           visibility.showProtractorProperty,
-          createLabel(labels.tools.showProtractorStringProperty),
+          labels.tools.showProtractorStringProperty,
           a11yStrings.tools.protractorShownStringProperty,
           a11yStrings.tools.protractorHiddenStringProperty,
         ),
@@ -99,13 +97,13 @@ export class ToolsControlPanel extends Panel {
     children.push(
       createToolCheckbox(
         visibility.showStopwatchProperty,
-        createLabel(labels.tools.showStopwatchStringProperty),
+        labels.tools.showStopwatchStringProperty,
         a11yStrings.tools.stopwatchShownStringProperty,
         a11yStrings.tools.stopwatchHiddenStringProperty,
       ),
       createToolCheckbox(
         visibility.showGraphProperty,
-        createLabel(stringManager.getGraphStrings().showGraphStringProperty),
+        stringManager.getGraphStrings().showGraphStringProperty,
         a11yStrings.graph.shownStringProperty,
         a11yStrings.graph.hiddenStringProperty,
       ),

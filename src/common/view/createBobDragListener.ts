@@ -10,8 +10,7 @@ import type { BooleanProperty, Property, TReadOnlyProperty } from "scenerystack/
 import type { Vector2 } from "scenerystack/dot";
 import { RichDragListener } from "scenerystack/scenery";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
-import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
-import { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
+import type { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
 
 export type BobDragListenerOptions = {
   angleProperty: Property<number>;
@@ -21,7 +20,7 @@ export type BobDragListenerOptions = {
   /** Converts a pointer's global point to the view's local coordinates. */
   globalToLocalPoint: (globalPoint: Vector2) => Vector2;
   isDraggingProperty: BooleanProperty;
-  preferences: OscillationsAndChaosPreferencesModel;
+  announcer: SimulationAnnouncer;
   /** Announced when a drag starts. */
   draggingStringProperty: TReadOnlyProperty<string>;
   /** Announced on release; `{{angle}}` is replaced with the angle in degrees. */
@@ -31,18 +30,18 @@ export type BobDragListenerOptions = {
 };
 
 export function createBobDragListener(options: BobDragListenerOptions): RichDragListener {
-  const { angleProperty, angularVelocityProperty, isDraggingProperty, preferences } = options;
+  const { angleProperty, angularVelocityProperty, isDraggingProperty, announcer } = options;
 
   const start = (): void => {
     isDraggingProperty.value = true;
-    SimulationAnnouncer.announceDragInteraction(preferences, options.draggingStringProperty.value);
+    announcer.announceDragInteraction(options.draggingStringProperty.value);
   };
 
   const end = (): void => {
     isDraggingProperty.value = false;
     const angleDegrees = StringUtils.toFixedNumberLTR((angleProperty.value * 180) / Math.PI, 1);
     const template = options.releasedAtStringProperty.value;
-    SimulationAnnouncer.announceDragInteraction(preferences, StringUtils.fillIn(template, { angle: angleDegrees }));
+    announcer.announceDragInteraction(StringUtils.fillIn(template, { angle: angleDegrees }));
   };
 
   const setAngle = (angle: number): void => {

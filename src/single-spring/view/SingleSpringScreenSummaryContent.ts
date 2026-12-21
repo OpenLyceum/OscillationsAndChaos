@@ -15,11 +15,10 @@ import type { SingleSpringModel } from "../model/SingleSpringModel.js";
 export class SingleSpringScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: SingleSpringModel) {
     const summary = StringManager.getInstance().getSingleSpringA11yStrings().screenSummary;
-    const voicing = StringManager.getInstance().getSingleSpringA11yStrings().voicing;
 
     const currentDetailsProperty = new DerivedProperty(
       [
-        voicing.detailsStringProperty,
+        summary.detailsStringProperty,
         model.positionProperty,
         model.velocityProperty,
         model.springConstantProperty,

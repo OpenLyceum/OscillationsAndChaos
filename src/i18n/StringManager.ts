@@ -133,7 +133,7 @@ export class StringManager {
    * Accessibility (Interactive Description) StringProperties for every screen.
    *
    * Returns the whole reactive `a11y` tree: one group per screen key
-   * (`screenSummary`, `voicing`) plus `common`, which holds the announcements,
+   * with a `screenSummary`, plus `common`, which holds the announcements,
    * accessible names (`controlNames`) and help text (`controlHelpText`) shared by
    * all screens. See the shared OpenLyceum ACCESSIBILITY.md convention.
    */

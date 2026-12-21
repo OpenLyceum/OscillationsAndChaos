@@ -21,7 +21,6 @@ import { StringUtils } from "scenerystack/phetcommon";
 import { Node } from "scenerystack/scenery";
 import { type MeasuringTapeNode, ResetAllButton, type Stopwatch, type StopwatchNode } from "scenerystack/scenery-phet";
 import { type Dialog, ScreenView, type ScreenViewOptions } from "scenerystack/sim";
-import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import {
   GRAPH_HEIGHT,
@@ -72,6 +71,8 @@ export type ScreenParameter = ParameterControlConfig & {
 
 export abstract class BaseScreenView<T extends TimeControllableModel> extends ScreenView {
   protected readonly model: T;
+  protected readonly announcer = new SimulationAnnouncer();
+  private isResetting = false;
   private lastModelTime: number;
   private isDisposingView = false;
 
@@ -108,6 +109,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     );
     super(options);
     this.model = model;
+    this.addChild(this.announcer);
     this.lastModelTime = model.timer.timeProperty.value;
 
     this.showVelocityProperty = new BooleanProperty(options.showVelocity);
@@ -244,23 +246,31 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    * Creates the screen's preset selection and applies the first preset. Applying a preset
    * also restarts simulation time and clears the graph before onPresetApplied runs.
    */
-  protected createPresetController(options: PresetControllerOptions): PresetController {
+  protected createPresetController(
+    options: Omit<PresetControllerOptions, "onPresetApplied"> & {
+      onPresetApplied?: (preset: Preset) => void;
+      describePreset?: (preset: Preset) => string;
+    },
+  ): PresetController {
     const presetController = new PresetController({
       ...options,
       onPresetApplied: (preset) => {
         this.restartModelTime();
         this.configurableGraph?.clearData();
-        options.onPresetApplied(preset);
+        options.onPresetApplied?.(preset);
       },
+    });
+    // The initial configuration is part of the screen summary. Announce only later selections.
+    presetController.presetProperty.lazyLink((preset) => {
+      if (preset !== "Custom") {
+        const template =
+          StringManager.getInstance().getA11yStrings().common.parameters.presetAppliedStringProperty.value;
+        const description = options.describePreset?.(preset) ?? preset.nameProperty.value;
+        this.announcer.announceSimulationState(StringUtils.fillIn(template, { preset: description }));
+      }
     });
     this.disposeEmitter.addListener(() => presetController.dispose());
     return presetController;
-  }
-
-  /** The localized "preset applied" announcement for a preset name or description. */
-  protected createPresetAppliedMessage(preset: Preset | string): string {
-    const template = StringManager.getInstance().getA11yStrings().common.parameters.presetAppliedStringProperty.value;
-    return StringUtils.fillIn(template, { preset: typeof preset === "string" ? preset : preset.nameProperty.value });
   }
 
   /**
@@ -282,7 +292,9 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
       this.lazyLinkProperty(property, (value) => {
         const formattedValue = StringUtils.toFixedNumberLTR(value, decimalPlaces);
         const announcement = StringUtils.fillIn(changedStringProperty.value, { value: formattedValue });
-        SimulationAnnouncer.announceParameterChange(this.model.preferences, announcement);
+        if (!this.isResetting) {
+          this.announcer.announceParameterChange(announcement);
+        }
       });
     }
   }
@@ -313,12 +325,13 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
       graphWidth,
       GRAPH_HEIGHT,
       this, // list parent for combo boxes
+      (message) => this.announcer.announceGraphChange(message),
       GRAPH_MAX_DATA_POINTS,
     );
     this.configurableGraph = graph;
     this.addChild(graph);
 
-    const vectorPanel = new VectorControlPanel(this.model.preferences, {
+    const vectorPanel = new VectorControlPanel({
       showVelocityProperty: this.showVelocityProperty,
       showForceProperty: this.showForceProperty,
       showAccelerationProperty: this.showAccelerationProperty,
@@ -327,7 +340,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     vectorPanel.top = this.layoutBounds.minY + SCREEN_VIEW_MARGIN;
     this.addChild(vectorPanel);
 
-    const toolsPanel = new ToolsControlPanel(this.model.preferences, {
+    const toolsPanel = new ToolsControlPanel({
       showGridProperty: showGridProperty,
       showDistanceToolProperty: this.showDistanceToolProperty,
       ...(this.protractorNode ? { showProtractorProperty: this.showProtractorProperty } : {}),
@@ -352,10 +365,13 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    * Call near the end of the subclass constructor, after the screen's own components.
    */
   protected setupCommonControls(): void {
+    const strings = StringManager.getInstance().getA11yStrings().common.simulation;
     // Step the model and the view together, forced even while paused
     const manualStep = (dt: number): void => {
       this.model.step(dt, true);
       this.step(dt);
+      const response = dt > 0 ? strings.steppedForwardStringProperty : strings.steppedBackwardStringProperty;
+      this.announcer.announceSimulationState(response.value);
     };
 
     const { node: timeControlNode, dispose: disposeTimeControls } = createTimeControlNode(this.model, manualStep);
@@ -364,15 +380,19 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     timeControlNode.bottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN;
     this.addChild(timeControlNode);
 
-    const a11yStrings = StringManager.getInstance().getA11yStrings();
-    const resetUtterance = new Utterance({ alert: a11yStrings.common.simulation.resetStringProperty });
-    const resetButton = new ResetAllButton({
-      ...FLAT_RESET_ALL_BUTTON_OPTIONS,
-      listener: () => {
+    const resetAll = (): void => {
+      this.isResetting = true;
+      try {
         this.model.reset();
         this.reset();
-        this.addAccessibleContextResponse(resetUtterance);
-      },
+      } finally {
+        this.isResetting = false;
+      }
+    };
+    // ResetAllButton clears both queues during its listener and supplies its own confirmation.
+    const resetButton = new ResetAllButton({
+      ...FLAT_RESET_ALL_BUTTON_OPTIONS,
+      listener: resetAll,
       right: this.layoutBounds.maxX - SCREEN_VIEW_MARGIN,
       bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
     });
@@ -384,17 +404,11 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     this.addChild(infoButton);
 
     // Global keyboard listener, so shortcuts work regardless of focus
-    const keyboardListener = createTransportKeyboardListener(
-      this,
-      this.model,
-      manualStep,
-      () => {
-        this.model.reset();
-        this.reset();
-      },
-      () => this.addAccessibleContextResponse(resetUtterance),
-      a11yStrings.common.simulation,
-    );
+    const keyboardListener = createTransportKeyboardListener(this, this.model, manualStep, () => {
+      this.interruptSubtreeInput();
+      resetAll();
+      this.announcer.announceSimulationReset(strings.resetStringProperty.value);
+    });
     this.disposeEmitter.addListener(() => keyboardListener.dispose());
   }
 
@@ -457,24 +471,23 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    */
   private setupAccessibilityListeners(): void {
     const simulationStrings = StringManager.getInstance().getA11yStrings().common.simulation;
-    const stateResponseUtterance = new Utterance();
 
     this.lazyLinkProperty(this.model.timer.isPlayingProperty, (isPlaying) => {
       const announcementProperty = isPlaying
         ? simulationStrings.startedStringProperty
         : simulationStrings.pausedStringProperty;
-      SimulationAnnouncer.announceSimulationState(this.model.preferences, announcementProperty.value);
-      stateResponseUtterance.alert = announcementProperty;
-      this.addAccessibleContextResponse(stateResponseUtterance);
+      if (!this.isResetting) {
+        this.announcer.announceSimulationState(announcementProperty.value);
+      }
     });
 
     this.lazyLinkProperty(this.model.timer.timeSpeedProperty, (speed) => {
       const announcement = StringUtils.fillIn(simulationStrings.speedChangedStringProperty.value, {
         speed: speed.name,
       });
-      SimulationAnnouncer.announceSimulationState(this.model.preferences, announcement);
-      stateResponseUtterance.alert = announcement;
-      this.addAccessibleContextResponse(stateResponseUtterance);
+      if (!this.isResetting) {
+        this.announcer.announceSimulationState(announcement);
+      }
     });
   }
 

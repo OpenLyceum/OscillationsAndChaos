@@ -4,7 +4,7 @@
  * stepping. BaseScreenView builds them from setupCommonControls().
  */
 
-import { type BooleanProperty, DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { type BooleanProperty, DerivedProperty } from "scenerystack/axon";
 import { KeyboardListener, type Node } from "scenerystack/scenery";
 import { TimeControlNode } from "scenerystack/scenery-phet";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
@@ -12,7 +12,6 @@ import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.j
 import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 import { OscillationsAndChaosHotkeyData } from "../OscillationsAndChaosHotkeyData.js";
 import type { TimeModel } from "../TimeModel.js";
-import { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
 import { FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS } from "./OscillationsAndChaosButtonOptions.js";
 
 /** Default time step for manual stepping (in seconds): about one frame at 60 FPS. */
@@ -56,7 +55,11 @@ export function createTimeControlNode(
     playPauseStepButtonOptions: {
       includeStepForwardButton: true,
       includeStepBackwardButton: true,
-      playPauseButtonOptions: FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS.playPauseButtonOptions,
+      playPauseButtonOptions: {
+        ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS.playPauseButtonOptions,
+        // BaseScreenView announces the playing Property once, including changes from shortcuts.
+        accessibleContextResponse: null,
+      },
       stepForwardButtonOptions: {
         ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS.stepForwardButtonOptions,
         // Step forward by one frame (forced even when paused)
@@ -89,15 +92,6 @@ export function createTimeControlNode(
   };
 }
 
-/** Announcements the keyboard shortcuts read out. */
-type TransportStrings = {
-  resetStringProperty: TReadOnlyProperty<string>;
-  playingStringProperty: TReadOnlyProperty<string>;
-  pausedStringProperty: TReadOnlyProperty<string>;
-  steppedBackwardStringProperty: TReadOnlyProperty<string>;
-  steppedForwardStringProperty: TReadOnlyProperty<string>;
-};
-
 /**
  * Global keyboard shortcuts, so they work regardless of focus: R resets, Space toggles
  * play/pause, and Left/Right step back/forward while paused.
@@ -107,8 +101,6 @@ export function createTransportKeyboardListener(
   model: TimeControllableModel,
   manualStep: ManualStep,
   resetAll: () => void,
-  respondToReset: () => void,
-  strings: TransportStrings,
 ): { dispose(): void } {
   return KeyboardListener.createGlobal(targetNode, {
     keys: [
@@ -122,23 +114,15 @@ export function createTransportKeyboardListener(
       if (keysPressed === "r") {
         // Reset simulation with R key
         resetAll();
-        SimulationAnnouncer.announceSimulationReset(strings.resetStringProperty.value);
-        respondToReset();
       } else if (keysPressed === "space") {
         // Toggle play/pause with Space key
         isPlayingProperty.value = !isPlayingProperty.value;
-        const announcement = isPlayingProperty.value
-          ? strings.playingStringProperty.value
-          : strings.pausedStringProperty.value;
-        SimulationAnnouncer.announceSimulationState(model.preferences, announcement);
       } else if (keysPressed === "arrowLeft" && !isPlayingProperty.value && model.canStepBackwardProperty.value) {
         // Step backward with Left Arrow (only when paused)
         manualStep(-MANUAL_STEP_SIZE);
-        SimulationAnnouncer.announceSimulationState(model.preferences, strings.steppedBackwardStringProperty.value);
       } else if (keysPressed === "arrowRight" && !isPlayingProperty.value) {
         // Step forward with Right Arrow (only when paused)
         manualStep(MANUAL_STEP_SIZE);
-        SimulationAnnouncer.announceSimulationState(model.preferences, strings.steppedForwardStringProperty.value);
       }
     },
   });

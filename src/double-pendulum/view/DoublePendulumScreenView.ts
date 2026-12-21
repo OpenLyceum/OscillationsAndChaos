@@ -9,7 +9,6 @@ import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { KeyboardListener, Line, type Node } from "scenerystack/scenery";
 import { OscillationsAndChaosHotkeyData } from "../../common/OscillationsAndChaosHotkeyData.js";
-import { SimulationAnnouncer } from "../../common/util/SimulationAnnouncer.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import { BobNode } from "../../common/view/BobNode.js";
 import { CenterOfMassDot } from "../../common/view/CenterOfMassDot.js";
@@ -152,7 +151,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
         pivotViewPosition: () => this.pivotPoint,
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         isDraggingProperty: isDraggingProperty,
-        preferences: this.model.preferences,
+        announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingUpperBobStringProperty,
         releasedAtStringProperty: a11yStrings.drag.upperBobReleasedAtStringProperty,
         onDrag: () => this.trailNode.clear(),
@@ -168,7 +167,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
         pivotViewPosition: () => this.getBob1ViewPosition(),
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         isDraggingProperty: isDraggingProperty,
-        preferences: this.model.preferences,
+        announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingLowerBobStringProperty,
         releasedAtStringProperty: a11yStrings.drag.lowerBobReleasedAtStringProperty,
         onDrag: () => this.trailNode.clear(),
@@ -210,9 +209,8 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
         this.model.gravityProperty,
         this.model.dampingProperty,
       ],
-      onPresetApplied: (preset) => {
+      onPresetApplied: () => {
         this.trailNode.clear();
-        SimulationAnnouncer.announceParameterChange(this.model.preferences, this.createPresetAppliedMessage(preset));
       },
     });
     this.addParameterControlPanel(presetController, createDoublePendulumParameters(this.model));
@@ -242,6 +240,10 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       keyStringProperties: OscillationsAndChaosHotkeyData.TOGGLE_TRAIL.keyStringProperties,
       fire: () => {
         this.trailVisibleProperty.value = !this.trailVisibleProperty.value;
+        const response = this.trailVisibleProperty.value
+          ? a11yStrings.visualization.trailShownStringProperty
+          : a11yStrings.visualization.trailHiddenStringProperty;
+        this.announcer.announceSimulationState(response.value);
       },
     });
     this.addDisposableInputListener(this, trailKeyboardListener);

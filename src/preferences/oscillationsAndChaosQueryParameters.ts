@@ -62,27 +62,6 @@ const oscillationsAndChaosQueryParameters = QueryStringMachine.getAll({
     defaultValue: false,
     public: true,
   },
-
-  /** Announce parameter changes via Voicing. */
-  announceParameterChanges: {
-    type: "boolean",
-    defaultValue: true,
-    public: true,
-  },
-
-  /** Announce simulation state changes via Voicing. */
-  announceStateChanges: {
-    type: "boolean",
-    defaultValue: true,
-    public: true,
-  },
-
-  /** Announce drag interactions via Voicing. */
-  announceDragInteractions: {
-    type: "boolean",
-    defaultValue: true,
-    public: true,
-  },
 });
 
 OscillationsAndChaosNamespace.register("oscillationsAndChaosQueryParameters", oscillationsAndChaosQueryParameters);

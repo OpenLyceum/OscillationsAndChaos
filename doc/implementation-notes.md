@@ -45,8 +45,8 @@ to Scenery coordinates (+y down) via `ModelViewTransform2`.
   `OscillationsAndChaosPreferencesModel` and hot-swaps on preference change.
 - **Explicit preferences plumbing.** `src/main.ts` constructs one
   `OscillationsAndChaosPreferencesModel` and passes it explicitly into every screen, model
-  (`BaseModel`), view (`BaseScreenView`, `ToolsControlPanel`, `VectorControlPanel`), preferences
-  node, and `SimulationAnnouncer` rather than relying on a hidden global singleton.
+  (`BaseModel`), and simulation preferences node. Each `BaseScreenView` owns a
+  `SimulationAnnouncer` that respects Joist’s Voicing preferences.
 - **Root constants.** `src/OscillationsAndChaosConstants.ts` holds the sim-wide constants, grouped
   by topic: announcement delays, layout, font sizes, spring drawing and vector scales.
 - **Per-screen summary classes.** Each screen owns a dedicated `view/*ScreenSummaryContent.ts`
@@ -92,8 +92,8 @@ parameters. Presets implement the shared `Preset` interface for the combo box in
 ## Accessibility
 
 Follows [Baton/ACCESSIBILITY.md](https://github.com/OpenLyceum/Baton/blob/main/ACCESSIBILITY.md).
-A11y strings live under `a11y` in each locale JSON: `a11y.<screenKey>.screenSummary` and
-`a11y.<screenKey>.voicing` per screen, and `a11y.common` for shared announcements (including
+Each locale stores the summary and live details under `a11y.<screenKey>.screenSummary`
+and uses `a11y.common` for shared announcements (including
 `a11y.common.controlNames` for graph pan/move/resize and control names), exposed via
 `StringManager.getA11yStrings()` and per-screen `get<Screen>A11yStrings()`.
 Interactive masses/bobs go on `pdomPlayAreaNode`, and controls in

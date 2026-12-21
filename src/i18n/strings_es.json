@@ -175,11 +175,7 @@
         "title": "Oscilador de resorte simple",
         "playArea": "El área de juego contiene un resorte vertical fijado a una pared en la parte superior, con un bloque de masa unido en la parte inferior. Puedes arrastrar la masa hacia arriba o hacia abajo para establecer la posición inicial.",
         "controlArea": "El área de control contiene controles deslizantes para ajustar la masa, la constante del resorte, el coeficiente de amortiguamiento y la gravedad. También hay configuraciones predefinidas, controles de visualización de vectores, herramientas de medición y una gráfica configurable.",
-        "interactionHint": "Arrastra el bloque de masa para desplazarlo del equilibrio, luego presiona reproducir para ver la oscilación. Prueba diferentes parámetros para explorar oscilaciones amortiguadas y no amortiguadas."
-      },
-      "voicing": {
-        "playArea": "Una masa unida a un resorte fijado a una pared. La masa oscila verticalmente cuando se desplaza del equilibrio.",
-        "controlArea": "Ajusta la masa, la constante del resorte, el amortiguamiento y la gravedad. Elige entre preajustes o crea configuraciones personalizadas. Visualiza gráficas de posición, velocidad y energía a lo largo del tiempo.",
+        "interactionHint": "Arrastra el bloque de masa para desplazarlo del equilibrio, luego presiona reproducir para ver la oscilación. Prueba diferentes parámetros para explorar oscilaciones amortiguadas y no amortiguadas.",
         "details": "Masa a {{position}} metros, velocidad {{velocity}} metros por segundo. Fuerza del resorte {{force}} newtons. Energía total {{energy}} julios."
       }
     },
@@ -188,11 +184,7 @@
         "title": "Oscilador de resorte doble",
         "playArea": "El área de juego muestra dos sistemas de resorte-masa conectados verticalmente. El resorte superior está fijado a una pared, con la masa 1 unida. La masa 2 está conectada debajo de la masa 1 por un segundo resorte. Puedes arrastrar cualquiera de las masas para establecer las condiciones iniciales.",
         "controlArea": "El área de control proporciona controles separados para cada masa y resorte, incluidos los valores de masa, las constantes de los resortes y los coeficientes de amortiguamiento. También hay preajustes que demuestran modos de oscilación simétricos y asimétricos, controles de visualización y opciones de gráficas.",
-        "interactionHint": "Arrastra las masas a diferentes posiciones para explorar el movimiento acoplado. Prueba a arrastrarlas en la misma dirección para el modo simétrico, o en direcciones opuestas para el modo antisimétrico."
-      },
-      "voicing": {
-        "playArea": "Dos masas conectadas por resortes en serie. El sistema crea patrones de oscilación complejos, incluidos modos normales y figuras de Lissajous.",
-        "controlArea": "Ajusta las masas, las constantes de los resortes, el amortiguamiento y la gravedad para cada masa y resorte. Elige entre preajustes que demuestran diferentes modos de oscilación. Visualiza gráficas de posiciones, velocidades y energías.",
+        "interactionHint": "Arrastra las masas a diferentes posiciones para explorar el movimiento acoplado. Prueba a arrastrarlas en la misma dirección para el modo simétrico, o en direcciones opuestas para el modo antisimétrico.",
         "details": "Masa 1 a {{position1}} metros, Masa 2 a {{position2}} metros. Las velocidades son {{velocity1}} y {{velocity2}} metros por segundo. Energía total {{energy}} julios."
       }
     },
@@ -201,11 +193,7 @@
         "title": "Péndulo simple",
         "playArea": "El área de juego muestra un péndulo con una varilla que conecta un punto de pivote en la parte superior con una lenteja que se balancea de un lado a otro. Puedes arrastrar la lenteja para cambiar el ángulo desde la vertical.",
         "controlArea": "El área de control incluye controles deslizantes para la longitud del péndulo, la masa de la lenteja, el coeficiente de amortiguamiento y la aceleración gravitatoria. Hay preajustes que muestran diferentes comportamientos, herramientas que incluyen un transportador para medir el ángulo, y una gráfica para seguir el movimiento a lo largo del tiempo.",
-        "interactionHint": "Arrastra la lenteja del péndulo para establecer el ángulo inicial, luego presiona reproducir para verlo balancearse. Prueba ángulos pequeños para el movimiento armónico simple, o ángulos grandes para ver efectos no lineales."
-      },
-      "voicing": {
-        "playArea": "Un péndulo simple con una lenteja suspendida de un punto de pivote. El péndulo muestra un comportamiento no lineal en ángulos grandes, demostrando los límites de la aproximación de ángulo pequeño.",
-        "controlArea": "Ajusta la longitud del péndulo, la masa de la lenteja, el amortiguamiento y la gravedad. Elige entre preajustes que muestran diferentes regímenes de amortiguamiento. Visualiza gráficas de ángulo, velocidad angular y energía a lo largo del tiempo.",
+        "interactionHint": "Arrastra la lenteja del péndulo para establecer el ángulo inicial, luego presiona reproducir para verlo balancearse. Prueba ángulos pequeños para el movimiento armónico simple, o ángulos grandes para ver efectos no lineales.",
         "details": "Ángulo del péndulo {{angle}} grados desde la vertical, velocidad angular {{angularVelocity}} radianes por segundo. Energía potencial {{potentialEnergy}} julios, energía cinética {{kineticEnergy}} julios."
       }
     },
@@ -214,18 +202,13 @@
         "title": "Péndulo doble",
         "playArea": "El área de juego muestra dos segmentos de péndulo conectados. El segmento superior pivota desde un punto fijo en la parte superior. El segmento inferior pivota desde el extremo inferior del segmento superior. Puedes arrastrar cualquiera de las lentejas para establecer los ángulos iniciales.",
         "controlArea": "El área de control tiene controles separados para cada segmento del péndulo, incluidos la longitud, la masa, el amortiguamiento y la gravedad. Los preajustes demuestran la transferencia de energía y el comportamiento caótico. Una opción de estela de movimiento visualiza la trayectoria compleja de la lenteja inferior.",
-        "interactionHint": "Arrastra cualquiera de las lentejas del péndulo para establecer las condiciones iniciales, luego presiona reproducir. Prueba a soltar desde casi la misma posición varias veces: verás movimientos radicalmente diferentes cada vez debido al caos."
-      },
-      "voicing": {
-        "playArea": "Un péndulo doble con dos lentejas. Este sistema caótico demuestra una dependencia sensible de las condiciones iniciales: pequeños cambios en la posición inicial conducen a movimientos drásticamente diferentes.",
-        "controlArea": "Ajusta las longitudes y las masas de ambos segmentos del péndulo, además del amortiguamiento y la gravedad. Elige entre preajustes que muestran la transferencia de energía y el movimiento caótico. La estela de movimiento visualiza la trayectoria caótica.",
+        "interactionHint": "Arrastra cualquiera de las lentejas del péndulo para establecer las condiciones iniciales, luego presiona reproducir. Prueba a soltar desde casi la misma posición varias veces: verás movimientos radicalmente diferentes cada vez debido al caos.",
         "details": "Lenteja superior a {{angle1}} grados, lenteja inferior a {{angle2}} grados. Velocidades angulares {{angularVelocity1}} y {{angularVelocity2}} radianes por segundo. Energía total {{energy}} julios."
       }
     },
     "common": {
       "simulation": {
         "reset": "Simulación reiniciada",
-        "playing": "Simulación en reproducción",
         "paused": "Simulación en pausa",
         "started": "Simulación iniciada",
         "steppedForward": "Avanzó un paso",
@@ -277,7 +260,9 @@
         "forceVectorsShown": "Vectores de fuerza mostrados",
         "forceVectorsHidden": "Vectores de fuerza ocultos",
         "accelerationVectorsShown": "Vectores de aceleración mostrados",
-        "accelerationVectorsHidden": "Vectores de aceleración ocultos"
+        "accelerationVectorsHidden": "Vectores de aceleración ocultos",
+        "trailShown": "Trayectoria visible",
+        "trailHidden": "Trayectoria oculta"
       },
       "tools": {
         "gridShown": "Cuadrícula mostrada",
@@ -320,7 +305,10 @@
         "yAxis": "Elegir la magnitud física representada en el eje vertical de la gráfica.",
         "springMass": "Arrastrar verticalmente o usar las flechas arriba y abajo para fijar el desplazamiento inicial y soltar para oscilar.",
         "pendulumBob": "Arrastrar o usar las flechas para fijar el ángulo inicial del péndulo y soltar para oscilar.",
-        "doublePendulumBob": "Arrastrar o usar las flechas para fijar la posición inicial de esta masa y explorar el movimiento caótico."
+        "doublePendulumBob": "Arrastrar o usar las flechas para fijar la posición inicial de esta masa y explorar el movimiento caótico.",
+        "panGraph": "Arrastra el área de trazado o usa las teclas de flecha para desplazar la vista de la gráfica.",
+        "moveGraph": "Arrastra la cabecera o usa las teclas de flecha para mover la gráfica.",
+        "resizeGraph": "Arrastra una esquina o usa las teclas de flecha para cambiar el tamaño de la gráfica."
       }
     }
   },
@@ -359,15 +347,6 @@
     "springTypeDescriptions": {
       "classic": "Patrón de espiral simple con apariencia 3D básica",
       "parametric": "Resorte 3D realista con curvas suaves y sombreado degradado"
-    },
-    "audio": {
-      "simVoicingOptions": "Opciones de voz de la simulación",
-      "announceParameterChanges": "Anunciar los cambios de parámetros",
-      "parameterAnnouncementsDescription": "Escuchar anuncios al cambiar la masa, la constante del resorte, el amortiguamiento y otros parámetros",
-      "announceStateChanges": "Anunciar los cambios de estado",
-      "stateAnnouncementsDescription": "Escuchar anuncios al reproducir, pausar, reiniciar o avanzar paso a paso por la simulación",
-      "announceDragInteractions": "Anunciar las interacciones de arrastre",
-      "dragAnnouncementsDescription": "Escuchar anuncios al arrastrar masas o péndulos, incluida la información de posición"
     }
   }
 }

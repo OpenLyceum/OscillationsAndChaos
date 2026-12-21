@@ -1,91 +1,70 @@
-/**
- * SimulationAnnouncer provides a centralized voicing system for accessibility announcements
- * in the classical mechanics simulations. It uses the PhET voicing pattern with utteranceQueue
- * and Utterance objects for speech synthesis announcements.
- *
- * This follows the pattern used in PhET's membrane-transport simulation, where voicing
- * is preferred over manual ARIA live regions for better user control and richer output options.
- * Each category reuses one Utterance, so rapid repeats replace each other instead of queueing.
- */
+/** Screen-local announcements for simulation events that standard controls do not describe. */
 
-import { voicingUtteranceQueue } from "scenerystack/scenery";
-import { Utterance } from "scenerystack/utterance-queue";
+import { Voicing, VoicingNode } from "scenerystack/scenery";
+import { Utterance, type UtteranceOptions } from "scenerystack/utterance-queue";
 import {
   GRAPH_CHANGE_ANNOUNCEMENT_DELAY,
   PARAMETER_CHANGE_ANNOUNCEMENT_DELAY,
 } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
-import type { OscillationsAndChaosPreferencesModel } from "../../preferences/OscillationsAndChaosPreferencesModel.js";
 
-// Priority values: 0 (low) to 10 (top), higher values interrupt lower priority.
+type Announcement = { pdom: Utterance; speech: Utterance };
 
-// High priority - resets are important
-const simulationResetUtterance = new Utterance({ priority: 5 });
+export class SimulationAnnouncer extends VoicingNode {
+  private readonly resetResponse = this.createResponse({ priority: 5 });
+  private readonly stateResponse = this.createResponse({ priority: 2 });
+  private readonly parameterResponse = this.createResponse({
+    priority: 1,
+    alertStableDelay: PARAMETER_CHANGE_ANNOUNCEMENT_DELAY,
+  });
+  private readonly graphResponse = this.createResponse({
+    priority: 1,
+    alertStableDelay: GRAPH_CHANGE_ANNOUNCEMENT_DELAY,
+  });
+  private readonly dragResponse = this.createResponse({ priority: 2 });
 
-const simulationStateUtterance = new Utterance({ priority: 2 });
+  // Voicing overwrites its utterance's alert after filtering. Keep the PDOM message independent
+  // and reuse both utterances so rapid changes replace earlier values in each queue.
+  private createResponse(options: UtteranceOptions): Announcement {
+    const speech = new Utterance(options);
+    Voicing.registerUtteranceToVoicingNode(speech, this);
+    const pdom = new Utterance(options);
+    this.disposeEmitter.addListener(() => {
+      speech.dispose();
+      pdom.dispose();
+    });
+    return { pdom, speech };
+  }
 
-// Waits for rapid changes (slider drags) to stabilize before speaking
-const parameterChangeUtterance = new Utterance({
-  priority: 1,
-  alertStableDelay: PARAMETER_CHANGE_ANNOUNCEMENT_DELAY,
-});
-
-const graphChangeUtterance = new Utterance({
-  priority: 1,
-  alertStableDelay: GRAPH_CHANGE_ANNOUNCEMENT_DELAY,
-});
-
-const dragInteractionUtterance = new Utterance({ priority: 2 });
-
-export const SimulationAnnouncer = {
-  /**
-   * Announce a simulation reset
-   */
-  announceSimulationReset(message: string): void {
-    simulationResetUtterance.alert = message;
-    voicingUtteranceQueue.addToBack(simulationResetUtterance);
-  },
-
-  /**
-   * Announce simulation state changes (play/pause/step, tool visibility, preferences)
-   */
-  announceSimulationState(preferences: OscillationsAndChaosPreferencesModel, message: string): void {
-    if (!preferences.announceStateChangesProperty.value) {
-      return;
+  private announce({ pdom, speech }: Announcement, message: string, kind: "object" | "context"): void {
+    pdom.alert = message;
+    this.addAccessibleContextResponse(pdom);
+    if (kind === "object") {
+      this.voicingSpeakObjectResponse({ objectResponse: message, utterance: speech });
+    } else {
+      this.voicingSpeakContextResponse({ contextResponse: message, utterance: speech });
     }
-    simulationStateUtterance.alert = message;
-    voicingUtteranceQueue.addToBack(simulationStateUtterance);
-  },
+  }
 
-  /**
-   * Announce parameter changes (mass, spring constant, damping, etc.)
-   */
-  announceParameterChange(preferences: OscillationsAndChaosPreferencesModel, message: string): void {
-    if (!preferences.announceParameterChangesProperty.value) {
-      return;
-    }
-    parameterChangeUtterance.alert = message;
-    voicingUtteranceQueue.addToBack(parameterChangeUtterance);
-  },
+  public announceSimulationReset(message: string): void {
+    this.announce(this.resetResponse, message, "context");
+  }
 
-  /**
-   * Announce graph changes (axis selection)
-   */
-  announceGraphChange(message: string): void {
-    graphChangeUtterance.alert = message;
-    voicingUtteranceQueue.addToBack(graphChangeUtterance);
-  },
+  public announceSimulationState(message: string): void {
+    this.announce(this.stateResponse, message, "context");
+  }
 
-  /**
-   * Announce drag interactions (start, end) and preset changes
-   */
-  announceDragInteraction(preferences: OscillationsAndChaosPreferencesModel, message: string): void {
-    if (!preferences.announceDragInteractionsProperty.value) {
-      return;
-    }
-    dragInteractionUtterance.alert = message;
-    voicingUtteranceQueue.addToBack(dragInteractionUtterance);
-  },
-};
+  public announceParameterChange(message: string): void {
+    this.announce(this.parameterResponse, message, "object");
+  }
+
+  public announceGraphChange(message: string): void {
+    this.announce(this.graphResponse, message, "context");
+  }
+
+  public announceDragInteraction(message: string): void {
+    this.announce(this.dragResponse, message, "object");
+  }
+}
 
 OscillationsAndChaosNamespace.register("SimulationAnnouncer", SimulationAnnouncer);
