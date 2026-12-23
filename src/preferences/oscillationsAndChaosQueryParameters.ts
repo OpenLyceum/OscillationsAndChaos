@@ -55,13 +55,6 @@ const oscillationsAndChaosQueryParameters = QueryStringMachine.getAll({
     validValues: SpringVisualizationType.enumeration.keys,
     public: true,
   },
-
-  /** Enable high-contrast mode. */
-  highContrastMode: {
-    type: "boolean",
-    defaultValue: false,
-    public: true,
-  },
 });
 
 OscillationsAndChaosNamespace.register("oscillationsAndChaosQueryParameters", oscillationsAndChaosQueryParameters);

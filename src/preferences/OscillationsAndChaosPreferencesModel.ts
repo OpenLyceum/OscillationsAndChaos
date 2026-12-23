@@ -46,23 +46,8 @@ export class OscillationsAndChaosPreferencesModel {
    */
   public readonly springVisualizationTypeProperty: EnumerationProperty<SpringVisualizationType>;
 
-  /**
-   * Whether to respect the user's prefers-reduced-motion setting.
-   * When enabled, animations will be reduced or eliminated for users who have
-   * indicated they prefer reduced motion in their operating system settings.
-   * This is checked automatically from the browser's media query.
-   */
-  public readonly reducedMotionProperty: BooleanProperty;
-
-  /**
-   * Whether to enable high contrast mode for better visibility.
-   * When enabled, uses higher contrast colors and thicker focus indicators.
-   */
-  public readonly highContrastModeProperty: BooleanProperty;
-
   public constructor(tandem: Tandem = Tandem.OPT_OUT) {
     const simulationTandem = tandem.createTandem("simulationPreferences");
-    const visualTandem = tandem.createTandem("visualPreferences");
 
     this.autoPauseWhenTabHiddenProperty = new BooleanProperty(
       oscillationsAndChaosQueryParameters.autoPauseWhenTabHidden,
@@ -101,23 +86,6 @@ export class OscillationsAndChaosPreferencesModel {
         phetioFeatured: true,
       },
     );
-
-    this.reducedMotionProperty = new BooleanProperty(
-      typeof window !== "undefined" &&
-        window.matchMedia &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-      {
-        tandem: visualTandem.createTandem("reducedMotionProperty"),
-        phetioDocumentation: "Respects the user's operating system preference for reduced motion",
-        phetioFeatured: false,
-      },
-    );
-
-    this.highContrastModeProperty = new BooleanProperty(oscillationsAndChaosQueryParameters.highContrastMode, {
-      tandem: visualTandem.createTandem("highContrastModeProperty"),
-      phetioDocumentation: "Enables high contrast mode with enhanced color contrast and focus indicators",
-      phetioFeatured: false,
-    });
   }
 
   public reset(): void {
@@ -125,8 +93,6 @@ export class OscillationsAndChaosPreferencesModel {
     this.solverTypeProperty.reset();
     this.nominalTimeStepProperty.reset();
     this.springVisualizationTypeProperty.reset();
-    this.reducedMotionProperty.reset();
-    this.highContrastModeProperty.reset();
   }
 }
 
