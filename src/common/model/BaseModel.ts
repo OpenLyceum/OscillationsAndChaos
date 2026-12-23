@@ -50,6 +50,9 @@ export abstract class BaseModel {
   }[] = [];
   private readonly maxHistoryLength = 10000;
 
+  // Indices of the state variables held by each drag in progress
+  private readonly holds = new Set<readonly number[]>();
+
   // Physics solver (can be swapped based on preference)
   protected solver: ODESolver;
 
@@ -102,6 +105,38 @@ export abstract class BaseModel {
     solver.setFixedTimeStep(this.preferences.nominalTimeStepProperty.value.value);
 
     return solver;
+  }
+
+  /**
+   * Hold part of the system still, e.g. while the user drags it. The held bodies are put at
+   * rest at once and stay where the drag puts them, while the rest of the system keeps moving.
+   * @param stateIndices - held entries of the state vector, both position and velocity of each body
+   * @returns a function that ends this hold
+   */
+  protected holdState(stateIndices: readonly number[]): () => void {
+    // A copy, so that two holds on the same indices end separately
+    const hold = [...stateIndices];
+    this.holds.add(hold);
+    const state = this.getState();
+    BaseModel.stopHeldBodies(state, hold);
+    this.setState(state);
+    return () => {
+      this.holds.delete(hold);
+    };
+  }
+
+  /** Whether any part of the system is held. */
+  public get isHeld(): boolean {
+    return this.holds.size > 0;
+  }
+
+  /** Zero the held velocities, which are the odd entries of the state [q1, v1, q2, v2, ...]. */
+  private static stopHeldBodies(state: number[], heldIndices: Iterable<number>): void {
+    for (const index of heldIndices) {
+      if (index % 2 === 1) {
+        state[index] = 0;
+      }
+    }
   }
 
   /** PEFRL requires acceleration to be independent of velocity. */
@@ -168,11 +203,21 @@ export abstract class BaseModel {
       this.history.shift();
     }
 
+    // Held bodies keep their position and stay at rest
+    const heldIndices = new Set([...this.holds].flat());
+    BaseModel.stopHeldBodies(state, heldIndices);
+    const derivativeFunction = (current: number[], derivatives: number[], time: number): void => {
+      this.getDerivatives(current, derivatives, time);
+      for (const index of heldIndices) {
+        derivatives[index] = 0;
+      }
+    };
+
     // Use solver with automatic sub-stepping
     // Check each step so changing damping immediately switches integration methods.
     const solver =
       this.solver instanceof ForestRuthPEFRLSolver && !this.isPEFRLCompatible() ? this.dampedSolver : this.solver;
-    const newTime = solver.step(state, this.getDerivatives.bind(this), this.timer.timeProperty.value, adjustedDt);
+    const newTime = solver.step(state, derivativeFunction, this.timer.timeProperty.value, adjustedDt);
 
     // Validate computed time
     assert?.(Number.isFinite(newTime), "newTime must be finite");
@@ -252,6 +297,7 @@ export abstract class BaseModel {
     this.preferences.solverTypeProperty.unlink(this.solverTypeListener);
     this.preferences.nominalTimeStepProperty.unlink(this.nominalTimeStepListener);
     this.history.length = 0;
+    this.holds.clear();
     this.canStepBackwardProperty.dispose();
     this.timer.dispose();
   }

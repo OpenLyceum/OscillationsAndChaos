@@ -23,6 +23,7 @@ export const DoubleSpringPresets = {
           springConstant2: 15,
           damping1: 0.1, // Light damping (N·s/m)
           damping2: 0.1,
+          gravity: 9.8, // Earth gravity (m/s²)
           position1: 1.0, // Symmetrical initial positions (m)
           position2: 1.5,
         },
@@ -37,6 +38,7 @@ export const DoubleSpringPresets = {
           springConstant2: 15,
           damping1: 0.1, // Light damping (N·s/m)
           damping2: 0.1,
+          gravity: 9.8, // Earth gravity (m/s²)
           position1: 1.0, // Initial positions (m)
           position2: 2.0,
         },
@@ -51,6 +53,7 @@ export const DoubleSpringPresets = {
           springConstant2: 5, // Soft spring (N/m)
           damping1: 0.1, // Light damping (N·s/m)
           damping2: 0.1,
+          gravity: 9.8, // Earth gravity (m/s²)
           position1: 1.0, // Initial positions (m)
           position2: 2.0,
         },
@@ -65,6 +68,7 @@ export const DoubleSpringPresets = {
           springConstant2: 10,
           damping1: 0.05, // Very light damping (N·s/m)
           damping2: 0.05,
+          gravity: 9.8, // Earth gravity (m/s²)
           position1: 1.5, // First mass displaced (m)
           position2: 1.0, // Second mass at equilibrium (m)
         },

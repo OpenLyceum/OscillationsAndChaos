@@ -81,8 +81,15 @@ parameters. Presets implement the shared `Preset` interface for the combo box in
   solvers (`AdaptiveRK45Solver`, `DormandPrince87Solver`) cap accept/reject loops at
   `maxSubsteps = 10_000` so extreme fuzz states cannot stall a frame.
 - **Unbounded solver state vs view drag clamp.** Spring integration state is unclamped; pointer and
-  keyboard dragging constrain positions to `[-5, 5] m` without snapping a mass that arrived outside
-  that interval inward (`constrainSpringDragPosition`).
+  keyboard dragging keep a mass between the ceiling and the time controls at the current scale,
+  without snapping a mass that arrived outside that interval inward (`constrainSpringDragPosition`).
+- **Held bodies.** A drag listener calls the model's `holdMass()`, `holdBob()` or `holdBobs()` and
+  calls the returned function on release. `BaseModel` keeps the held state entries constant in every
+  solver while the rest of the system integrates.
+- **Scene scale.** `BaseScreenView.setupScene()` owns the model-view transform as a Property that the
+  grid, measuring tape, protractor and drag listeners follow. The spring views pick the scale from the
+  model's `getTravel()` (turning points from the current energy, see `sceneScale.ts`) when a parameter
+  or preset changes, after a drag and after a step back, never while a mass is held.
 - **History-backed rewind (`BaseModel` + `TimeModel`).** `BaseModel` composes `TimeModel` (`1×` and
   `0.5×`) and records up to `10,000` forward frames of state and parameters. Stepping backward
   restores the recorded snapshot rather than integrating dissipative or chaotic equations in
@@ -105,11 +112,17 @@ Interactive masses/bobs go on `pdomPlayAreaNode`, and controls in
 
 ## Testing
 
-- `tests/single-spring/model/SingleSpringModel.test.ts`,
+- `tests/single-spring/model/SingleSpringModel.test.ts`, `tests/pendulum/model/PendulumModel.test.ts`,
   `tests/double-spring/model/DoubleSpringModel.test.ts`,
   `tests/double-pendulum/model/DoublePendulumModel.test.ts` — per-screen physics and stepping tests.
 - `tests/common/model/{ODESolvers,PEFRLDamping,ParameterRanges,Rewind}.test.ts` — solver accuracy,
   PEFRL damping fallback, preset/model parameter range validation and rewind history invariants.
+- `tests/common/model/{BobKinematics,HeldBodies}.test.ts` — bob vectors against finite differences, and
+  bodies held during a drag.
+- `tests/common/view/{ScreenBehavior,sceneScale}.test.ts` — startup state after Reset All, preset values,
+  motion staying in view and arrow directions, on the complete screens.
+- `tests/browser/interaction.spec.ts` — shortcuts, dragging and graph gestures with real input
+  (`npx playwright test tests/browser/interaction.spec.ts`).
 - `tests/common/util/constrainSpringDragPosition.test.ts` — spring drag bounds.
 - `tests/common/view/{DoublePendulumTrail,GraphDataManager,ScreenDisposal,ScreenTiming}.test.ts` —
   trail retention/trimming, graph data, disposal and timing.

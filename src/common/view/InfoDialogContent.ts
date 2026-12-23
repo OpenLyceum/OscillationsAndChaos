@@ -77,7 +77,7 @@ export class InfoDialogContent extends VBox {
         new RichText(options.descriptionProperty, {
           font: new PhetFont({ size: FONT_SIZE_SECONDARY_LABEL }),
           fill: OscillationsAndChaosColors.textColorProperty,
-          maxWidth: INFO_DIALOG_MAX_WIDTH,
+          lineWrap: INFO_DIALOG_MAX_WIDTH,
         }),
         new Text(
           equationNodes.length === 1

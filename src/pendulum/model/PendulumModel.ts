@@ -19,7 +19,9 @@
  */
 
 import { DerivedProperty, NumberProperty, type ReadOnlyProperty } from "scenerystack/axon";
+import type { Vector2 } from "scenerystack/dot";
 import { BaseModel } from "../../common/model/BaseModel.js";
+import { rodEndAcceleration, rodEndVelocity } from "../../common/model/rodKinematics.js";
 import { StatePropertyMapper } from "../../common/model/StatePropertyMapper.js";
 import {
   DAMPING_RANGE,
@@ -114,6 +116,26 @@ export class PendulumModel extends BaseModel {
 
     // Initialize state mapper with properties in state order
     this.stateMapper = new StatePropertyMapper([this.angleProperty, this.angularVelocityProperty]);
+  }
+
+  /** Hold the bob still until the returned function is called. */
+  public holdBob(): () => void {
+    return this.holdState([0, 1]);
+  }
+
+  /** Velocity of the bob (m/s), x to the right and y down. */
+  public getBobVelocity(): Vector2 {
+    return rodEndVelocity(this.lengthProperty.value, this.angleProperty.value, this.angularVelocityProperty.value);
+  }
+
+  /** Acceleration of the bob (m/s²), tangential plus centripetal, x to the right and y down. */
+  public getBobAcceleration(): Vector2 {
+    return rodEndAcceleration(
+      this.lengthProperty.value,
+      this.angleProperty.value,
+      this.angularVelocityProperty.value,
+      this.angularAccelerationProperty.value,
+    );
   }
 
   protected override isPEFRLCompatible(): boolean {

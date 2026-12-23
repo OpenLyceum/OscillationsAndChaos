@@ -17,6 +17,7 @@
  */
 
 import { DerivedProperty, NumberProperty, type ReadOnlyProperty } from "scenerystack/axon";
+import { Range } from "scenerystack/dot";
 import { BaseModel } from "../../common/model/BaseModel.js";
 import { StatePropertyMapper } from "../../common/model/StatePropertyMapper.js";
 import {
@@ -123,6 +124,27 @@ export class SingleSpringModel extends BaseModel {
 
     // Initialize state mapper with properties in state order
     this.stateMapper = new StatePropertyMapper([this.positionProperty, this.velocityProperty]);
+  }
+
+  /** Hold the mass still until the returned function is called. */
+  public holdMass(): () => void {
+    return this.holdState([0, 1]);
+  }
+
+  /**
+   * Distances below the ceiling (m) that the mass can reach from its current state, if no
+   * parameter changes. Damping only makes the motion smaller.
+   */
+  public getTravel(): Range {
+    const k = this.springConstantProperty.value;
+    const m = this.massProperty.value;
+    const equilibrium = (m * this.gravityProperty.value) / k;
+    const amplitude = Math.hypot(
+      this.positionProperty.value - equilibrium,
+      this.velocityProperty.value * Math.sqrt(m / k),
+    );
+    const center = this.naturalLengthProperty.value + equilibrium;
+    return new Range(center - amplitude, center + amplitude);
   }
 
   protected override isPEFRLCompatible(): boolean {

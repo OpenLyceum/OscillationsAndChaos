@@ -15,7 +15,9 @@
  */
 
 import { DerivedProperty, NumberProperty, type ReadOnlyProperty } from "scenerystack/axon";
+import type { Vector2 } from "scenerystack/dot";
 import { BaseModel } from "../../common/model/BaseModel.js";
+import { rodEndAcceleration, rodEndVelocity } from "../../common/model/rodKinematics.js";
 import { StatePropertyMapper } from "../../common/model/StatePropertyMapper.js";
 import {
   DAMPING_RANGE,
@@ -217,6 +219,47 @@ export class DoublePendulumModel extends BaseModel {
       this.angle2Property,
       this.angularVelocity2Property,
     ]);
+  }
+
+  /**
+   * Hold both bobs still until the returned function is called. The rods are rigid, so a bob
+   * that kept swinging would move the one being dragged, or pull it off the pointer.
+   */
+  public holdBobs(): () => void {
+    return this.holdState([0, 1, 2, 3]);
+  }
+
+  /** Velocities of the upper and lower bob (m/s), x to the right and y down. */
+  public getBobVelocities(): [Vector2, Vector2] {
+    const upper = rodEndVelocity(
+      this.length1Property.value,
+      this.angle1Property.value,
+      this.angularVelocity1Property.value,
+    );
+    // The lower bob moves with the upper bob plus its own swing about it
+    const relative = rodEndVelocity(
+      this.length2Property.value,
+      this.angle2Property.value,
+      this.angularVelocity2Property.value,
+    );
+    return [upper, upper.plus(relative)];
+  }
+
+  /** Accelerations of the upper and lower bob (m/s²), x to the right and y down. */
+  public getBobAccelerations(): [Vector2, Vector2] {
+    const upper = rodEndAcceleration(
+      this.length1Property.value,
+      this.angle1Property.value,
+      this.angularVelocity1Property.value,
+      this.angularAcceleration1Property.value,
+    );
+    const relative = rodEndAcceleration(
+      this.length2Property.value,
+      this.angle2Property.value,
+      this.angularVelocity2Property.value,
+      this.angularAcceleration2Property.value,
+    );
+    return [upper, upper.plus(relative)];
   }
 
   protected getHistoryParameters(): NumberProperty[] {

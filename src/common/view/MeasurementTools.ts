@@ -4,8 +4,8 @@
  * protractor. BaseScreenView.setupMeasurementTools() adds them to the view.
  */
 
-import { type BooleanProperty, Property } from "scenerystack/axon";
-import { Bounds2, Vector2 } from "scenerystack/dot";
+import { type BooleanProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
+import { type Bounds2, Vector2 } from "scenerystack/dot";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { MeasuringTapeNode, Stopwatch, StopwatchNode } from "scenerystack/scenery-phet";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
@@ -20,20 +20,24 @@ export type MeasurementTools = {
   measuringTapeNode: MeasuringTapeNode;
   stopwatch: Stopwatch;
   stopwatchNode: StopwatchNode;
+  /** Puts the measuring tape back where it started. */
+  resetMeasuringTape: () => void;
   /** Disposes the Properties the tools were built on. */
   dispose: () => void;
 };
 
 /**
  * @param layoutBounds - the screen view's layout bounds
- * @param modelViewTransform - transform between model and view coordinates
+ * @param modelViewTransformProperty - transform between model and view coordinates
  * @param visibility - the view's tool-visibility Properties
  */
 export function createMeasurementTools(
   layoutBounds: Bounds2,
-  modelViewTransform: ModelViewTransform2,
+  modelViewTransformProperty: TReadOnlyProperty<ModelViewTransform2>,
   visibility: MeasurementToolsVisibility,
 ): MeasurementTools {
+  const modelViewTransform = modelViewTransformProperty.value;
+
   // Measuring tape tool (SceneryStack component)
   const unitsProperty = new Property({
     name: "m",
@@ -45,24 +49,23 @@ export function createMeasurementTools(
   const basePositionProperty = new Property(modelViewTransform.viewToModelPosition(baseLocation));
   const tipPositionProperty = new Property(basePositionProperty.value.plus(new Vector2(1, 0)));
 
-  // Convert drag bounds from view to model coordinates
-  const modelDragBounds = new Bounds2(
-    modelViewTransform.viewToModelX(layoutBounds.minX),
-    modelViewTransform.viewToModelY(layoutBounds.minY),
-    modelViewTransform.viewToModelX(layoutBounds.maxX),
-    modelViewTransform.viewToModelY(layoutBounds.maxY),
-  );
-
   const measuringTapeNode = new MeasuringTapeNode(unitsProperty, {
     basePositionProperty: basePositionProperty,
     tipPositionProperty: tipPositionProperty,
     modelViewTransform: modelViewTransform,
-    dragBounds: modelDragBounds,
+    dragBounds: modelViewTransform.viewToModelBounds(layoutBounds),
     textColor: OscillationsAndChaosColors.measuringTapeTextColorProperty,
     textBackgroundColor: OscillationsAndChaosColors.measuringTapeTextBackgroundColorProperty,
     significantFigures: 2,
     visibleProperty: visibility.showDistanceToolProperty,
   });
+
+  // The tape measures the scene, so it follows the scene's scale
+  const updateTapeTransform = (transform: ModelViewTransform2): void => {
+    measuringTapeNode.modelViewTransformProperty.value = transform;
+    measuringTapeNode.setDragBounds(transform.viewToModelBounds(layoutBounds));
+  };
+  modelViewTransformProperty.lazyLink(updateTapeTransform);
 
   // Stopwatch tool (SceneryStack component), near the toolbox at bottom left
   const stopwatch = new Stopwatch({
@@ -80,7 +83,12 @@ export function createMeasurementTools(
     measuringTapeNode: measuringTapeNode,
     stopwatch: stopwatch,
     stopwatchNode: stopwatchNode,
+    resetMeasuringTape: () => {
+      basePositionProperty.reset();
+      tipPositionProperty.reset();
+    },
     dispose: () => {
+      modelViewTransformProperty.unlink(updateTapeTransform);
       unitsProperty.dispose();
       basePositionProperty.dispose();
       tipPositionProperty.dispose();

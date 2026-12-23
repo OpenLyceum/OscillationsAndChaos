@@ -11,6 +11,7 @@
  */
 
 import { DerivedProperty, NumberProperty, type ReadOnlyProperty } from "scenerystack/axon";
+import { Range } from "scenerystack/dot";
 import { BaseModel } from "../../common/model/BaseModel.js";
 import { StatePropertyMapper } from "../../common/model/StatePropertyMapper.js";
 import {
@@ -153,6 +154,47 @@ export class DoubleSpringModel extends BaseModel {
       this.position2Property,
       this.velocity2Property,
     ]);
+  }
+
+  /** Hold one mass still until the returned function is called. The other mass keeps moving. */
+  public holdMass(mass: 1 | 2): () => void {
+    return this.holdState(mass === 1 ? [0, 1] : [2, 3]);
+  }
+
+  /**
+   * Distances below the ceiling (m) that each mass can reach with its current energy, if no
+   * parameter changes. Damping only makes the motion smaller.
+   */
+  public getTravel(): [Range, Range] {
+    const m1 = this.mass1Property.value;
+    const m2 = this.mass2Property.value;
+    const k1 = this.springConstant1Property.value;
+    const k2 = this.springConstant2Property.value;
+    const g = this.gravityProperty.value;
+
+    const equilibrium1 = ((m1 + m2) * g) / k1;
+    const equilibrium2 = equilibrium1 + (m2 * g) / k2;
+
+    // Energy above the equilibrium energy, in displacements u from equilibrium
+    const u1 = this.position1Property.value - equilibrium1;
+    const u2 = this.position2Property.value - equilibrium2;
+    const energy =
+      0.5 * m1 * this.velocity1Property.value ** 2 +
+      0.5 * m2 * this.velocity2Property.value ** 2 +
+      0.5 * k1 * u1 ** 2 +
+      0.5 * k2 * (u2 - u1) ** 2;
+
+    // Displacing mass 1 costs at least ½k₁u₁². Displacing mass 2 stretches both springs in
+    // series, so it costs at least ½k₁k₂/(k₁+k₂)·u₂².
+    const amplitude1 = Math.sqrt((2 * energy) / k1);
+    const amplitude2 = Math.sqrt((2 * energy * (k1 + k2)) / (k1 * k2));
+
+    const center1 = this.naturalLength1Property.value + equilibrium1;
+    const center2 = this.naturalLength1Property.value + this.naturalLength2Property.value + equilibrium2;
+    return [
+      new Range(center1 - amplitude1, center1 + amplitude1),
+      new Range(center2 - amplitude2, center2 + amplitude2),
+    ];
   }
 
   protected override isPEFRLCompatible(): boolean {

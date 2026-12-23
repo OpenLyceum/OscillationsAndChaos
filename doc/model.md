@@ -55,10 +55,12 @@ m₂·a₂ = −k₂·(x₂ − x₁) − b₂·v₂ + m₂·g
 
 **State:** x₁, v₁, x₂, v₂.
 
+While one mass is dragged it is held still, and the other mass keeps moving on its spring.
+
 **Normal modes:** symmetric (in-phase) and antisymmetric (out-of-phase) patterns; general motion is
 their superposition.
 
-**Parameter ranges:** each mass 0.1–5.0 kg; each spring constant 1–50 N/m; each damping 0–20 N·s/m.
+**Parameter ranges:** each mass 0.1–5.0 kg; each spring constant 1–50 N/m; each damping 0–2 N·s/m.
 
 ## Pendulum
 
@@ -70,7 +72,7 @@ Point mass on a massless rigid rod; **exact** sin(θ) equation (not the small-an
 
 **Energy:** KE = ½·m·L²·ω²; PE = m·g·L·(1 − cos θ) (zero at θ = 0).
 
-**Parameter ranges:** mass 0.1–5.0 kg; length 0.5–5.0 m; damping 0–2 N·m·s.
+**Parameter ranges:** mass 0.1–5.0 kg; length 0.5–3.0 m; damping 0–2 N·m·s.
 
 **Pedagogy:** period increases with amplitude; mass does not affect small-angle period T ≈ 2π√(L/g).
 
@@ -85,12 +87,26 @@ m₂L₂²α₂ + m₂L₁L₂α₁ cos(θ₁−θ₂) − m₂L₁L₂ω₁² s
 
 **State:** θ₁, ω₁, θ₂, ω₂.
 
+While either bob is dragged both are held at rest, because a rigid rod would otherwise swing the
+dragged bob away from the pointer.
+
 **Chaos:** deterministic but sensitive to initial conditions; the second bob's trail shows
 non-repeating paths for generic starts.
 
-**Parameter ranges:** each mass 0.1–5.0 kg; each length 0.5–5.0 m. One shared damping coefficient b = b₁ = b₂, from 0–2 N·m·s, is applied to both rods. The integrator solves the system above for α₁ and α₂.
+**Parameter ranges:** each mass 0.1–5.0 kg; each length 0.5–3.0 m. One shared damping coefficient b = b₁ = b₂, from 0–2 N·m·s, is applied to both rods. The integrator solves the system above for α₁ and α₂.
 
 **Energy:** coupled KE includes m₂L₁L₂ω₁ω₂ cos(θ₁−θ₂); PE = −(m₁+m₂)gL₁ cos θ₁ − m₂gL₂ cos θ₂.
+
+## Vectors and scale
+
+The velocity, net force and acceleration arrows show the full vectors of the simulated motion. For
+the pendulums the acceleration is the tangential part Lα plus the centripetal part Lω² toward the
+pivot (for the lower bob, added to the acceleration of the upper bob), and the net force is m·a of
+that bob.
+
+The spring screens zoom out when the energy of the motion would carry a mass off the screen, and the
+double pendulum zooms out when its rods are longer than 3 m together. The grid's scale label shows the
+current spacing.
 
 ## Numerical integration
 
@@ -114,7 +130,7 @@ a frame.
 - Ideal Hooke's-law springs (massless, linear).
 - Massless rigid rods; point masses.
 - Linear damping F = −b·v (or rotational equivalent); no pivot friction unless damping is set.
-- Constant g = 9.8 m/s².
+- Uniform gravity, 9.8 m/s² unless the slider changes it.
 - No air drag beyond the explicit damping parameter.
 
 ## References

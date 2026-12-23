@@ -6,7 +6,7 @@
 import { BooleanProperty } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Line, type Node } from "scenerystack/scenery";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import { BobNode } from "../../common/view/BobNode.js";
@@ -38,7 +38,6 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
   private readonly bobReferenceDot: CenterOfMassDot;
   private readonly rodNode: Line;
   private readonly pivotPoint: Vector2;
-  private readonly modelViewTransform: ModelViewTransform2;
   private readonly vectors: VectorNodes;
 
   public constructor(model: PendulumModel, providedOptions?: PendulumScreenViewOptions) {
@@ -54,19 +53,12 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
 
     // Model origin is the pivot; model y points down, angles are measured from the vertical
     this.pivotPoint = new Vector2(this.layoutBounds.centerX, this.layoutBounds.minY + PENDULUM_PIVOT_Y_OFFSET);
-    this.modelViewTransform = ModelViewTransform2.createSinglePointScaleMapping(
-      Vector2.ZERO,
-      this.pivotPoint,
-      PENDULUM_PIXELS_PER_METER,
-    );
-
-    this.setupGrid(this.modelViewTransform);
+    const modelViewTransformProperty = this.setupScene(this.pivotPoint, PENDULUM_PIXELS_PER_METER);
 
     // The protractor highlights the angle while the bob is dragged
     const isDraggingProperty = new BooleanProperty(false);
     this.disposeEmitter.addListener(() => isDraggingProperty.dispose());
     this.setupMeasurementTools(
-      this.modelViewTransform,
       new PendulumLabProtractorNode(
         {
           angleProperty: this.model.angleProperty,
@@ -74,7 +66,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
           color: OscillationsAndChaosColors.mass1FillColorProperty.value.toCSS(),
           lengthProperty: this.model.lengthProperty,
         },
-        this.modelViewTransform,
+        modelViewTransformProperty,
       ),
     );
 
@@ -113,6 +105,7 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
         pivotViewPosition: () => this.pivotPoint,
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         isDraggingProperty: isDraggingProperty,
+        hold: () => this.model.holdBob(),
         announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingBobStringProperty,
         releasedAtStringProperty: a11yStrings.drag.bobReleasedAtStringProperty,
@@ -208,35 +201,11 @@ export class PendulumScreenView extends BaseScreenView<PendulumModel> {
    * Update vector positions and magnitudes based on current model state
    */
   private updateVectors(): void {
-    const angle = this.model.angleProperty.value;
-    const omega = this.model.angularVelocityProperty.value;
-    const L = this.model.lengthProperty.value;
-    const m = this.model.massProperty.value;
-    const g = this.model.gravityProperty.value;
-    const b = this.model.dampingProperty.value;
-
+    const velocityVector = this.model.getBobVelocity();
+    const accelerationVector = this.model.getBobAcceleration();
+    // Net force of gravity, rod and damping: F = m * a
+    const forceVector = accelerationVector.timesScalar(this.model.massProperty.value);
     const viewBobPosition = this.getBobViewPosition();
-
-    // Tangential direction, perpendicular to the rod
-    const tangentX = Math.cos(angle);
-    const tangentY = Math.sin(angle);
-
-    // Tangential velocity: v = L * ω
-    const vMagnitude = L * Math.abs(omega);
-    const velocitySign = omega >= 0 ? 1 : -1;
-    const velocityVector = new Vector2(tangentX * vMagnitude * velocitySign, tangentY * vMagnitude * velocitySign);
-
-    // Angular acceleration: α = -(g/L)*sin(θ) - (b/mL²)*ω
-    const I = m * L * L;
-    const alpha = -(g / L) * Math.sin(angle) - (b / I) * omega;
-
-    // Tangential acceleration: a = L * α
-    const aMagnitude = L * Math.abs(alpha);
-    const accelSign = alpha >= 0 ? 1 : -1;
-    const accelerationVector = new Vector2(tangentX * aMagnitude * accelSign, tangentY * aMagnitude * accelSign);
-
-    // Net tangential force: F = m * a
-    const forceVector = accelerationVector.times(m);
 
     const { velocity, force, acceleration } = this.vectors;
     velocity.setTailPosition(viewBobPosition);

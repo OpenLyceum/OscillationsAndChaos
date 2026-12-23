@@ -14,8 +14,8 @@
       "springConstants": "constantes de raideur des ressorts",
       "dampingCoefficient": "coefficient d’amortissement",
       "dampingCoefficients": "coefficients d’amortissement",
-      "displacement": "déplacement par rapport à l’équilibre",
-      "displacements": "déplacements par rapport à l’équilibre",
+      "displacement": "allongement par rapport à la longueur naturelle",
+      "displacements": "déplacements par rapport aux positions à longueur naturelle",
       "gravity": "accélération de la pesanteur",
       "momentOfInertia": "moment d’inertie",
       "length": "longueur",
@@ -213,7 +213,11 @@
         "started": "Simulation démarrée",
         "steppedForward": "Avancé d'un pas",
         "steppedBackward": "Reculé d'un pas",
-        "speedChanged": "Vitesse changée à {{speed}}"
+        "speedChanged": "Vitesse : {{speed}}",
+        "speeds": {
+          "normal": "normale",
+          "slow": "lente"
+        }
       },
       "drag": {
         "draggingMass": "Déplacement du bloc de masse",
@@ -285,6 +289,7 @@
         "mass": "Bloc de masse",
         "mass1": "Masse 1",
         "mass2": "Masse 2",
+        "stepBackward": "Reculer d'un pas",
         "rescale": "Réajuster le graphique",
         "panGraph": "Déplacer la vue du graphique",
         "moveGraph": "Déplacer le graphique",

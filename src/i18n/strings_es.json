@@ -14,8 +14,8 @@
       "springConstants": "constantes de los resortes",
       "dampingCoefficient": "coeficiente de amortiguamiento",
       "dampingCoefficients": "coeficientes de amortiguamiento",
-      "displacement": "desplazamiento respecto al equilibrio",
-      "displacements": "desplazamientos respecto al equilibrio",
+      "displacement": "elongación respecto a la longitud natural",
+      "displacements": "desplazamientos respecto a las posiciones de longitud natural",
       "gravity": "aceleración de la gravedad",
       "momentOfInertia": "momento de inercia",
       "length": "longitud",
@@ -213,7 +213,11 @@
         "started": "Simulación iniciada",
         "steppedForward": "Avanzó un paso",
         "steppedBackward": "Retrocedió un paso",
-        "speedChanged": "Velocidad cambiada a {{speed}}"
+        "speedChanged": "Velocidad cambiada a {{speed}}",
+        "speeds": {
+          "normal": "normal",
+          "slow": "lenta"
+        }
       },
       "drag": {
         "draggingMass": "Arrastrando el bloque de masa",
@@ -285,6 +289,7 @@
         "mass": "Bloque de masa",
         "mass1": "Masa 1",
         "mass2": "Masa 2",
+        "stepBackward": "Retroceder un paso",
         "rescale": "Reajustar el gráfico",
         "panGraph": "Desplazar la vista de la gráfica",
         "moveGraph": "Mover la gráfica",

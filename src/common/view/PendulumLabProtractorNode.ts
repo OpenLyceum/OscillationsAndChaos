@@ -7,7 +7,7 @@
  */
 
 import { PhetFont, StringUtils } from "scenerystack";
-import { DerivedProperty, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty, Multilink, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
@@ -40,20 +40,19 @@ export type PendulumLabProtractorNodeOptions = {
 export class PendulumLabProtractorNode extends Node {
   /**
    * @param pendulumData - Data for the pendulum (angle, color, etc.)
-   * @param modelViewTransform - Transform between model and view coordinates
+   * @param modelViewTransformProperty - Transform between model and view coordinates
    * @param options - Optional configuration
    */
   public constructor(
     pendulumData: PendulumData,
-    modelViewTransform: ModelViewTransform2,
+    modelViewTransformProperty: TReadOnlyProperty<ModelViewTransform2>,
     options?: PendulumLabProtractorNodeOptions,
   ) {
     // Use color property for pendulum-specific elements
     const pendulumColorProperty = OscillationsAndChaosColors.mass1FillColorProperty;
 
     // Central dashed reference line (vertical line from pivot)
-    const maxLength = modelViewTransform.modelToViewDeltaX(pendulumData.lengthProperty.value * 1.2);
-    const centralDashLine = new Line(0, 0, 0, maxLength, {
+    const centralDashLine = new Line(0, 0, 0, 0, {
       stroke: pendulumColorProperty,
       lineDash: [4, 7],
     });
@@ -98,7 +97,7 @@ export class PendulumLabProtractorNode extends Node {
     // Initialize the node with all children
     super({
       pickable: options?.pickable ?? false,
-      translation: modelViewTransform.modelToViewPosition(Vector2.ZERO),
+      translation: modelViewTransformProperty.value.modelToViewPosition(Vector2.ZERO),
       children: [centralDashLine, pivotDot, pivotCircle, degreesLayer, protractorPath, pendulumTickLayer],
     });
 
@@ -179,11 +178,14 @@ export class PendulumLabProtractorNode extends Node {
       degreesText.visible = true;
     }
 
-    // Update central line length if pendulum length changes
-    pendulumData.lengthProperty.link((length: number) => {
-      const newMaxLength = modelViewTransform.modelToViewDeltaX(length * 1.2);
-      centralDashLine.setLine(0, 0, 0, newMaxLength);
-    });
+    // Update central line length if the pendulum length or the scale changes
+    const centralLineMultilink = Multilink.multilink(
+      [pendulumData.lengthProperty, modelViewTransformProperty],
+      (length, modelViewTransform) => {
+        centralDashLine.setLine(0, 0, 0, modelViewTransform.modelToViewDeltaX(length * 1.2));
+      },
+    );
+    this.disposeEmitter.addListener(() => centralLineMultilink.dispose());
   }
 }
 

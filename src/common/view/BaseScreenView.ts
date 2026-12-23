@@ -2,7 +2,7 @@
  * Base class for all screen views in the classical mechanics simulations.
  *
  * It owns what every screen shares and gives subclasses helpers to build it:
- * - grid (setupGrid) and measurement tools (setupMeasurementTools)
+ * - the model-view transform, which can zoom, with its grid (setupScene), and measurement tools (setupMeasurementTools)
  * - vector arrows and their visibility (addVectorNodes)
  * - preset selection (createPresetController) and the parameter panel with its
  *   change announcements (addParameterControlPanel)
@@ -14,12 +14,18 @@
  * screenSummaryContent option.
  */
 
-import { BooleanProperty, DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { BooleanProperty, DerivedProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
+import { Vector2 } from "scenerystack/dot";
 import { optionize } from "scenerystack/phet-core";
-import type { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { StringUtils } from "scenerystack/phetcommon";
+import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
 import { Node } from "scenerystack/scenery";
-import { type MeasuringTapeNode, ResetAllButton, type Stopwatch, type StopwatchNode } from "scenerystack/scenery-phet";
+import {
+  type MeasuringTapeNode,
+  ResetAllButton,
+  type Stopwatch,
+  type StopwatchNode,
+  TimeSpeed,
+} from "scenerystack/scenery-phet";
 import { type Dialog, ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { StringManager } from "../../i18n/StringManager.js";
 import {
@@ -28,7 +34,6 @@ import {
   GRAPH_MAX_DATA_POINTS,
   GRAPH_RIGHT_MARGIN,
   GRAPH_TO_VECTOR_PANEL_SPACING,
-  GRID_SPACING,
   SCREEN_VIEW_MARGIN,
 } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
@@ -43,6 +48,7 @@ import { type ParameterControlConfig, ParameterControlPanel } from "./ParameterC
 import { PresetController, type PresetControllerOptions } from "./PresetController.js";
 import { pauseWhenTabHidden } from "./pauseWhenTabHidden.js";
 import { SceneGridNode } from "./SceneGridNode.js";
+import { gridSpacingForScale } from "./sceneScale.js";
 import { ToolsControlPanel } from "./ToolsControlPanel.js";
 import {
   createTimeControlNode,
@@ -76,6 +82,10 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
   private lastModelTime: number;
   private isDisposingView = false;
 
+  // Placement and scale of the scene. The identity until setupScene() is called.
+  private readonly sceneTransformProperty = new Property(ModelViewTransform2.createIdentity());
+  private sceneOrigin = Vector2.ZERO;
+
   // Grid visualization
   private showGridProperty: BooleanProperty | null = null;
   private sceneGridNode: SceneGridNode | null = null;
@@ -85,6 +95,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
   protected readonly showProtractorProperty = new BooleanProperty(false);
   private readonly showStopwatchProperty = new BooleanProperty(false);
   private measuringTapeNode: MeasuringTapeNode | null = null;
+  private resetMeasuringTape: (() => void) | null = null;
   private protractorNode: Node | null = null;
   private stopwatch: Stopwatch | null = null;
   private stopwatchNode: StopwatchNode | null = null;
@@ -97,6 +108,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
 
   private configurableGraph: ConfigurableGraph | null = null;
   private infoDialog: Dialog | null = null;
+  private presetController: PresetController | null = null;
 
   protected constructor(model: T, providedOptions?: BaseScreenViewOptions) {
     const options = optionize<BaseScreenViewOptions, BaseScreenViewSelfOptions, ScreenViewOptions>()(
@@ -161,6 +173,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     this.isDisposingView = true;
     super.dispose();
     this.stopwatch?.dispose();
+    this.sceneTransformProperty.dispose();
     this.showDistanceToolProperty.dispose();
     this.showProtractorProperty.dispose();
     this.showStopwatchProperty.dispose();
@@ -170,23 +183,52 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     this.showAccelerationProperty.dispose();
   }
 
+  /** Transform from model coordinates in meters to view coordinates, at the current scale. */
+  protected get modelViewTransform(): ModelViewTransform2 {
+    return this.sceneTransformProperty.value;
+  }
+
   /**
-   * Adds the scene grid. Call this first, so the grid is behind everything else.
+   * Places the scene and adds its grid. Call this first, so the grid is behind everything else.
+   * @param origin - view position of the model origin, which stays put when the scene zooms
+   * @param pixelsPerMeter - initial scale
+   * @returns the model-view transform, which changes when setSceneScale() is called
    */
-  protected setupGrid(modelViewTransform: ModelViewTransform2): void {
-    const scaleLabelProperty = new DerivedProperty(
-      [StringManager.getInstance().getVisualizationStrings().grid.scaleLabelStringProperty],
-      (template) => StringUtils.fillIn(template, { value: GRID_SPACING.toString() }),
+  protected setupScene(origin: Vector2, pixelsPerMeter: number): TReadOnlyProperty<ModelViewTransform2> {
+    this.sceneOrigin = origin;
+    this.setSceneScale(pixelsPerMeter);
+
+    const gridSpacingProperty = new DerivedProperty([this.sceneTransformProperty], (transform) =>
+      gridSpacingForScale(transform.modelToViewDeltaX(1)),
     );
-    this.disposeEmitter.addListener(() => scaleLabelProperty.dispose());
+    const scaleLabelProperty = new DerivedProperty(
+      [StringManager.getInstance().getVisualizationStrings().grid.scaleLabelStringProperty, gridSpacingProperty],
+      (template, gridSpacing) => StringUtils.fillIn(template, { value: gridSpacing.toString() }),
+    );
+    this.disposeEmitter.addListener(() => {
+      scaleLabelProperty.dispose();
+      gridSpacingProperty.dispose();
+    });
 
     this.showGridProperty = new BooleanProperty(false);
-    this.sceneGridNode = new SceneGridNode(modelViewTransform, this.layoutBounds, {
-      gridSpacing: GRID_SPACING,
+    this.sceneGridNode = new SceneGridNode(this.sceneTransformProperty, this.layoutBounds, {
+      gridSpacingProperty: gridSpacingProperty,
       scaleLabelProperty: scaleLabelProperty,
       visibleProperty: this.showGridProperty,
     });
     this.addChild(this.sceneGridNode);
+    return this.sceneTransformProperty;
+  }
+
+  /** Zooms the scene about its origin. The subclass redraws its own nodes. */
+  protected setSceneScale(pixelsPerMeter: number): void {
+    if (this.modelViewTransform.modelToViewDeltaX(1) !== pixelsPerMeter || !this.sceneGridNode) {
+      this.sceneTransformProperty.value = ModelViewTransform2.createSinglePointScaleMapping(
+        Vector2.ZERO,
+        this.sceneOrigin,
+        pixelsPerMeter,
+      );
+    }
   }
 
   /**
@@ -194,14 +236,15 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
    * The protractor's visibility follows showProtractorProperty, and the tools panel offers
    * it only when one is given here.
    */
-  protected setupMeasurementTools(modelViewTransform: ModelViewTransform2, protractorNode?: Node): void {
-    const tools = createMeasurementTools(this.layoutBounds, modelViewTransform, {
+  protected setupMeasurementTools(protractorNode?: Node): void {
+    const tools = createMeasurementTools(this.layoutBounds, this.sceneTransformProperty, {
       showDistanceToolProperty: this.showDistanceToolProperty,
       showStopwatchProperty: this.showStopwatchProperty,
     });
     this.disposeEmitter.addListener(tools.dispose);
 
     this.measuringTapeNode = tools.measuringTapeNode;
+    this.resetMeasuringTape = tools.resetMeasuringTape;
     this.addChild(tools.measuringTapeNode);
     const { stopwatch, stopwatchNode } = tools;
     this.stopwatch = stopwatch;
@@ -262,13 +305,14 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     });
     // The initial configuration is part of the screen summary. Announce only later selections.
     presetController.presetProperty.lazyLink((preset) => {
-      if (preset !== "Custom") {
+      if (preset !== "Custom" && !this.isResetting) {
         const template =
           StringManager.getInstance().getA11yStrings().common.parameters.presetAppliedStringProperty.value;
         const description = options.describePreset?.(preset) ?? preset.nameProperty.value;
         this.announcer.announceSimulationState(StringUtils.fillIn(template, { preset: description }));
       }
     });
+    this.presetController = presetController;
     this.disposeEmitter.addListener(() => presetController.dispose());
     return presetController;
   }
@@ -302,7 +346,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
   /**
    * Adds the configurable graph (first plottable against time, hidden until the tools panel
    * shows it), the vector panel at the top left with the graph beneath it, and the tools
-   * panel at the bottom left. Call after setupGrid() and setupMeasurementTools().
+   * panel at the bottom left. Call after setupScene() and setupMeasurementTools().
    * @param plottableProperties - quantities the graph can plot; time must be last
    */
   protected setupGraphAndToolPanels(plottableProperties: PlottableProperty[]): void {
@@ -325,7 +369,11 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
       graphWidth,
       GRAPH_HEIGHT,
       this, // list parent for combo boxes
-      (message) => this.announcer.announceGraphChange(message),
+      (message) => {
+        if (!this.isResetting) {
+          this.announcer.announceGraphChange(message);
+        }
+      },
       GRAPH_MAX_DATA_POINTS,
     );
     this.configurableGraph = graph;
@@ -351,8 +399,9 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     toolsPanel.bottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN;
     this.addChild(toolsPanel);
 
-    graph.left = this.layoutBounds.minX + GRAPH_LEFT_MARGIN;
-    graph.top = vectorPanel.bottom + GRAPH_TO_VECTOR_PANEL_SPACING;
+    graph.setInitialLeftTop(
+      new Vector2(this.layoutBounds.minX + GRAPH_LEFT_MARGIN, vectorPanel.bottom + GRAPH_TO_VECTOR_PANEL_SPACING),
+    );
   }
 
   /**
@@ -403,7 +452,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     this.infoDialog = infoDialog;
     this.addChild(infoButton);
 
-    // Global keyboard listener, so shortcuts work regardless of focus
+    // Global keyboard listener, so shortcuts don't need focus in the play area
     const keyboardListener = createTransportKeyboardListener(this, this.model, manualStep, () => {
       this.interruptSubtreeInput();
       resetAll();
@@ -422,11 +471,16 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
   }
 
   /**
-   * Resets the view's tools, vector visibility and graph. Subclasses extend it to redraw.
+   * Resets the view to its startup state: the first preset, the tools, vector visibility and
+   * the graph. Subclasses extend it to redraw.
    */
   public reset(): void {
     this.lastModelTime = this.model.timer.timeProperty.value;
+    // Each screen starts with its first preset, which differs from the model's own defaults
+    this.presetController?.reset();
     this.stopwatch?.reset();
+    // After the preset, which sets the scale that the tape's drag bounds depend on
+    this.resetMeasuringTape?.();
 
     this.showDistanceToolProperty.reset();
     this.showProtractorProperty.reset();
@@ -437,7 +491,7 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     this.showForceProperty.reset();
     this.showAccelerationProperty.reset();
 
-    // Visibility, size and data
+    // Visibility, position, size, axes and data
     this.configurableGraph?.reset();
   }
 
@@ -482,8 +536,12 @@ export abstract class BaseScreenView<T extends TimeControllableModel> extends Sc
     });
 
     this.lazyLinkProperty(this.model.timer.timeSpeedProperty, (speed) => {
+      const speedStringProperty =
+        speed === TimeSpeed.SLOW
+          ? simulationStrings.speeds.slowStringProperty
+          : simulationStrings.speeds.normalStringProperty;
       const announcement = StringUtils.fillIn(simulationStrings.speedChangedStringProperty.value, {
-        speed: speed.name,
+        speed: speedStringProperty.value,
       });
       if (!this.isResetting) {
         this.announcer.announceSimulationState(announcement);

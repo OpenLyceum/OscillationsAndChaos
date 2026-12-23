@@ -6,7 +6,6 @@
 import { BooleanProperty } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { KeyboardListener, Line, type Node } from "scenerystack/scenery";
 import { OscillationsAndChaosHotkeyData } from "../../common/OscillationsAndChaosHotkeyData.js";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
@@ -23,6 +22,7 @@ import {
   DOUBLE_PENDULUM_BOB_RADIUS_RANGE,
   PENDULUM_PIVOT_Y_OFFSET,
   PENDULUM_PIXELS_PER_METER,
+  PENDULUM_REACH,
   ROD_LINE_WIDTH,
 } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
@@ -48,7 +48,6 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
   private readonly trailNode: DoublePendulumTrailNode;
   private readonly trailVisibleProperty: BooleanProperty;
   private readonly pivotPoint: Vector2;
-  private readonly modelViewTransform: ModelViewTransform2;
   private readonly vectors1: VectorNodes;
   private readonly vectors2: VectorNodes;
 
@@ -65,19 +64,12 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
 
     // Model origin is the pivot; model y points down, angles are measured from the vertical
     this.pivotPoint = new Vector2(this.layoutBounds.centerX, this.layoutBounds.minY + PENDULUM_PIVOT_Y_OFFSET);
-    this.modelViewTransform = ModelViewTransform2.createSinglePointScaleMapping(
-      Vector2.ZERO,
-      this.pivotPoint,
-      PENDULUM_PIXELS_PER_METER,
-    );
-
-    this.setupGrid(this.modelViewTransform);
+    const modelViewTransformProperty = this.setupScene(this.pivotPoint, PENDULUM_PIXELS_PER_METER);
 
     // The protractor measures the upper arm and highlights the angle while a bob is dragged
     const isDraggingProperty = new BooleanProperty(false);
     this.disposeEmitter.addListener(() => isDraggingProperty.dispose());
     this.setupMeasurementTools(
-      this.modelViewTransform,
       new PendulumLabProtractorNode(
         {
           angleProperty: this.model.angle1Property,
@@ -85,7 +77,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
           color: OscillationsAndChaosColors.mass1FillColorProperty.value.toCSS(),
           lengthProperty: this.model.length1Property,
         },
-        this.modelViewTransform,
+        modelViewTransformProperty,
       ),
     );
 
@@ -151,6 +143,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
         pivotViewPosition: () => this.pivotPoint,
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         isDraggingProperty: isDraggingProperty,
+        hold: () => this.model.holdBobs(),
         announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingUpperBobStringProperty,
         releasedAtStringProperty: a11yStrings.drag.upperBobReleasedAtStringProperty,
@@ -167,6 +160,7 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
         pivotViewPosition: () => this.getBob1ViewPosition(),
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         isDraggingProperty: isDraggingProperty,
+        hold: () => this.model.holdBobs(),
         announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingLowerBobStringProperty,
         releasedAtStringProperty: a11yStrings.drag.lowerBobReleasedAtStringProperty,
@@ -177,10 +171,12 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
     // Angles are drawn in step(), after the physics step, so no intermediate state is shown.
     // A length change redraws at once and starts a new trail.
     this.linkProperty(this.model.length1Property, () => {
+      this.updateSceneScale();
       this.updateVisualization();
       this.trailNode.clear();
     });
     this.linkProperty(this.model.length2Property, () => {
+      this.updateSceneScale();
       this.updateVisualization();
       this.trailNode.clear();
     });
@@ -258,8 +254,8 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
       titleProperty: infoPanelStrings.doublePendulumTitleStringProperty,
       descriptionProperty: infoPanelStrings.doublePendulumDescriptionStringProperty,
       equations: [
-        "(m_1 + m_2)l_1^2 \\ddot{\\theta}_1 + m_2 l_1 l_2 \\ddot{\\theta}_2 \\cos(\\theta_1-\\theta_2) + m_2 l_1 l_2 \\dot{\\theta}_2^2 \\sin(\\theta_1-\\theta_2) + (m_1 + m_2)gl_1 \\sin(\\theta_1) - b\\dot{\\theta}_1 = 0",
-        "m_2 l_2^2 \\ddot{\\theta}_2 + m_2 l_1 l_2 \\ddot{\\theta}_1 \\cos(\\theta_1-\\theta_2) - m_2 l_1 l_2 \\dot{\\theta}_1^2 \\sin(\\theta_1-\\theta_2) + m_2 g l_2 \\sin(\\theta_2) - b\\dot{\\theta}_2 = 0",
+        "(m_1 + m_2)l_1^2 \\ddot{\\theta}_1 + m_2 l_1 l_2 \\ddot{\\theta}_2 \\cos(\\theta_1-\\theta_2) + m_2 l_1 l_2 \\dot{\\theta}_2^2 \\sin(\\theta_1-\\theta_2) + (m_1 + m_2)gl_1 \\sin(\\theta_1) + b\\dot{\\theta}_1 = 0",
+        "m_2 l_2^2 \\ddot{\\theta}_2 + m_2 l_1 l_2 \\ddot{\\theta}_1 \\cos(\\theta_1-\\theta_2) - m_2 l_1 l_2 \\dot{\\theta}_1^2 \\sin(\\theta_1-\\theta_2) + m_2 g l_2 \\sin(\\theta_2) + b\\dot{\\theta}_2 = 0",
       ],
       variables: [
         ["m_1, m_2", variables.massesStringProperty, "\\text{kg}"],
@@ -281,6 +277,14 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
     return this.modelViewTransform.modelToViewPosition(
       new Vector2(length1 * Math.sin(angle1), length1 * Math.cos(angle1)),
     );
+  }
+
+  /**
+   * Zooms out when the two rods together are longer than the room around the pivot.
+   */
+  private updateSceneScale(): void {
+    const totalLength = this.model.length1Property.value + this.model.length2Property.value;
+    this.setSceneScale(Math.min(PENDULUM_PIXELS_PER_METER, PENDULUM_REACH / totalLength));
   }
 
   private updateVisualization(): void {
@@ -328,67 +332,18 @@ export class DoublePendulumScreenView extends BaseScreenView<DoublePendulumModel
   }
 
   /**
-   * Update vector positions and magnitudes for both bobs
-   * For double pendulum, we compute tangential velocities, forces, and accelerations
+   * Update the velocity, net force and acceleration arrows of both bobs
    */
   private updateVectors(): void {
-    const angle1 = this.model.angle1Property.value;
-    const angle2 = this.model.angle2Property.value;
-    const omega1 = this.model.angularVelocity1Property.value;
-    const omega2 = this.model.angularVelocity2Property.value;
-    const L1 = this.model.length1Property.value;
-    const L2 = this.model.length2Property.value;
-    const m1 = this.model.mass1Property.value;
-    const m2 = this.model.mass2Property.value;
-    const g = this.model.gravityProperty.value;
+    const [velocity1, velocity2] = this.model.getBobVelocities();
+    const [acceleration1, acceleration2] = this.model.getBobAccelerations();
 
-    const bob1ViewPos = this.bob1Node.center;
-    const bob2ViewPos = this.bob2Node.center;
+    // Net force on each bob: F = m * a
+    const force1 = acceleration1.timesScalar(this.model.mass1Property.value);
+    const force2 = acceleration2.timesScalar(this.model.mass2Property.value);
 
-    // Tangential direction for bob 1 (perpendicular to rod 1)
-    const tangent1X = Math.cos(angle1);
-    const tangent1Y = Math.sin(angle1);
-
-    // Tangential velocity for bob 1: v1 = L1 * ω1
-    const v1Magnitude = L1 * Math.abs(omega1);
-    const v1Sign = omega1 >= 0 ? 1 : -1;
-    const velocity1Vector = new Vector2(tangent1X * v1Magnitude * v1Sign, tangent1Y * v1Magnitude * v1Sign);
-
-    // Tangential direction for bob 2 (perpendicular to rod 2)
-    const tangent2X = Math.cos(angle2);
-    const tangent2Y = Math.sin(angle2);
-
-    // Bob 2 moves with bob 1 plus its own swing about bob 1
-    const velocity2Vector = new Vector2(
-      tangent1X * L1 * omega1 + tangent2X * L2 * omega2,
-      tangent1Y * L1 * omega1 + tangent2Y * L2 * omega2,
-    );
-
-    // Accelerations approximate each arm by its dominant gravitational term:
-    // α1 ≈ -(g/L1)*sin(θ1), α2 ≈ -(g/L2)*sin(θ2)
-    const alpha1Approx = -(g / L1) * Math.sin(angle1);
-    const alpha2Approx = -(g / L2) * Math.sin(angle2);
-
-    const accel1Magnitude = L1 * Math.abs(alpha1Approx);
-    const accel1Sign = alpha1Approx >= 0 ? 1 : -1;
-    const acceleration1Vector = new Vector2(
-      tangent1X * accel1Magnitude * accel1Sign,
-      tangent1Y * accel1Magnitude * accel1Sign,
-    );
-
-    const accel2Magnitude = L2 * Math.abs(alpha2Approx);
-    const accel2Sign = alpha2Approx >= 0 ? 1 : -1;
-    const acceleration2Vector = new Vector2(
-      tangent2X * accel2Magnitude * accel2Sign,
-      tangent2Y * accel2Magnitude * accel2Sign,
-    );
-
-    // Forces: F = m * a; bob 1 carries both masses
-    const force1Vector = acceleration1Vector.times(m1 + m2);
-    const force2Vector = acceleration2Vector.times(m2);
-
-    this.updateBobVectors(this.vectors1, bob1ViewPos, velocity1Vector, force1Vector, acceleration1Vector);
-    this.updateBobVectors(this.vectors2, bob2ViewPos, velocity2Vector, force2Vector, acceleration2Vector);
+    this.updateBobVectors(this.vectors1, this.bob1Node.center, velocity1, force1, acceleration1);
+    this.updateBobVectors(this.vectors2, this.bob2Node.center, velocity2, force2, acceleration2);
   }
 
   private updateBobVectors(

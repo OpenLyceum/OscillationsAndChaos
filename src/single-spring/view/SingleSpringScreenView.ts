@@ -3,9 +3,8 @@
  * Displays a mass attached to a spring that can be dragged and oscillates.
  */
 
-import { Vector2 } from "scenerystack/dot";
+import { Range, Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import type { Node } from "scenerystack/scenery";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import { CeilingNode } from "../../common/view/CeilingNode.js";
@@ -14,17 +13,21 @@ import { createMassDragListener } from "../../common/view/createMassDragListener
 import { InfoDialogContent } from "../../common/view/InfoDialogContent.js";
 import { MassBlockNode } from "../../common/view/MassBlockNode.js";
 import { SwitchableSpringNode } from "../../common/view/SwitchableSpringNode.js";
+import { fitHangingBodies } from "../../common/view/sceneScale.js";
 import type { VectorNodes } from "../../common/view/VectorNodeFactory.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
 import {
   ACCELERATION_VECTOR_X_OFFSET,
   FORCE_VECTOR_X_OFFSET,
+  MIN_DRAGGED_SPRING_LENGTH,
   SINGLE_SPRING_LOOPS,
   SINGLE_SPRING_MASS_SIZE_RANGE,
   SPRING_ANCHOR_Y,
   SPRING_PIXELS_PER_METER,
   SPRING_RADIUS,
+  SPRING_SCENE_BOTTOM_MARGIN,
+  SPRING_SCENE_TOP_MARGIN,
   VELOCITY_VECTOR_X_OFFSET,
 } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
@@ -41,7 +44,6 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
   private readonly massReferenceLine: CenterOfMassLine;
   private readonly springNode: SwitchableSpringNode;
   private readonly fixedPoint: Vector2;
-  private readonly modelViewTransform: ModelViewTransform2;
   private readonly vectors: VectorNodes;
 
   public constructor(model: SingleSpringModel, providedOptions?: SingleSpringScreenViewOptions) {
@@ -57,14 +59,8 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
 
     // The spring hangs from the ceiling; model y is the downward distance from it in meters
     this.fixedPoint = new Vector2(this.layoutBounds.centerX, SPRING_ANCHOR_Y);
-    this.modelViewTransform = ModelViewTransform2.createSinglePointScaleMapping(
-      Vector2.ZERO,
-      this.fixedPoint,
-      SPRING_PIXELS_PER_METER,
-    );
-
-    this.setupGrid(this.modelViewTransform);
-    this.setupMeasurementTools(this.modelViewTransform);
+    const modelViewTransformProperty = this.setupScene(this.fixedPoint, SPRING_PIXELS_PER_METER);
+    this.setupMeasurementTools();
     this.addChild(new CeilingNode(this.fixedPoint));
 
     this.springNode = new SwitchableSpringNode(this.model.preferences.springVisualizationTypeProperty, {
@@ -96,7 +92,10 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
       createMassDragListener({
         positionProperty: this.model.positionProperty,
         velocityProperty: this.model.velocityProperty,
-        modelViewTransform: this.modelViewTransform,
+        modelViewTransformProperty: modelViewTransformProperty,
+        getDragRange: () => this.getDragRange(),
+        hold: () => this.model.holdMass(),
+        onRelease: () => this.updateSceneScale(),
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingMassStringProperty,
@@ -109,12 +108,23 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
 
     this.vectors = this.addVectorNodes();
 
+    // These change how far the mass can travel
+    for (const property of [
+      this.model.massProperty,
+      this.model.springConstantProperty,
+      this.model.gravityProperty,
+      this.model.naturalLengthProperty,
+    ]) {
+      this.lazyLinkProperty(property, () => this.updateSceneScale());
+    }
+
     const presetController = this.createPresetController({
       presets: SingleSpringPresets.getPresets(),
       parameterProperties: {
         mass: this.model.massProperty,
         springConstant: this.model.springConstantProperty,
         damping: this.model.dampingProperty,
+        gravity: this.model.gravityProperty,
         position: this.model.positionProperty,
       },
       velocityProperties: [this.model.velocityProperty],
@@ -124,6 +134,7 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
         this.model.dampingProperty,
         this.model.gravityProperty,
       ],
+      onPresetApplied: () => this.updateSceneScale(),
     });
     this.addParameterControlPanel(presetController, createSingleSpringParameters(this.model));
 
@@ -172,6 +183,38 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
     );
   }
 
+  /**
+   * Zooms so that the mass stays in view through its whole motion. While the mass is dragged
+   * the scale stays put under the pointer; it is updated on release.
+   */
+  private updateSceneScale(): void {
+    if (this.model.isHeld) {
+      return;
+    }
+    const scale = fitHangingBodies(
+      [{ travel: this.model.getTravel(), halfHeight: this.massNode.height / 2 }],
+      this.fixedPoint.y - this.layoutBounds.minY - SPRING_SCENE_TOP_MARGIN,
+      this.layoutBounds.maxY - SPRING_SCENE_BOTTOM_MARGIN - this.fixedPoint.y,
+      SPRING_PIXELS_PER_METER,
+    );
+    this.setSceneScale(scale);
+    this.updateVisualization();
+  }
+
+  /**
+   * Positions the mass may be dragged to: below the ceiling, and above the time controls.
+   */
+  private getDragRange(): Range {
+    const naturalLength = this.model.naturalLengthProperty.value;
+    const halfHeight = this.massNode.height / 2;
+    const top = this.fixedPoint.y + MIN_DRAGGED_SPRING_LENGTH + halfHeight;
+    const bottom = this.layoutBounds.maxY - SPRING_SCENE_BOTTOM_MARGIN - halfHeight;
+    return new Range(
+      this.modelViewTransform.viewToModelY(top) - naturalLength,
+      this.modelViewTransform.viewToModelY(bottom) - naturalLength,
+    );
+  }
+
   public override reset(): void {
     super.reset();
     this.updateVisualization();
@@ -179,6 +222,10 @@ export class SingleSpringScreenView extends BaseScreenView<SingleSpringModel> {
 
   public override step(dt: number): void {
     super.step(dt);
+    if (dt < 0) {
+      // The restored frame may have more energy than the one it replaces
+      this.updateSceneScale();
+    }
     this.updateVectors();
   }
 

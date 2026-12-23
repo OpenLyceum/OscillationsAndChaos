@@ -20,6 +20,7 @@ export const SingleSpringPresets = {
           mass: 5.0, // Heavy mass (kg)
           springConstant: 15, // Soft spring (N/m)
           damping: 0.5, // Moderate damping (N·s/m)
+          gravity: 9.8, // Earth gravity (m/s²)
           position: 1.0, // Initial displacement (m)
         },
       },
@@ -30,6 +31,7 @@ export const SingleSpringPresets = {
           mass: 2.0, // Light mass (kg)
           springConstant: 30, // Stiff spring (N/m)
           damping: 0.1, // Light damping (N·s/m)
+          gravity: 9.8, // Earth gravity (m/s²)
           position: 1.0, // Initial displacement (m)
         },
       },
@@ -40,6 +42,7 @@ export const SingleSpringPresets = {
           mass: 1.0, // Mass (kg)
           springConstant: 25, // Spring constant (N/m)
           damping: 10.0, // Critical damping: 2*sqrt(m*k) = 2*sqrt(1*25) = 10 (N·s/m)
+          gravity: 9.8, // Earth gravity (m/s²)
           position: 1.0, // Initial displacement (m)
         },
       },
@@ -50,6 +53,7 @@ export const SingleSpringPresets = {
           mass: 1.0, // Mass (kg)
           springConstant: 25, // Spring constant (N/m)
           damping: 2.0, // Light damping (N·s/m)
+          gravity: 9.8, // Earth gravity (m/s²)
           position: 1.0, // Initial displacement (m)
         },
       },
@@ -60,6 +64,7 @@ export const SingleSpringPresets = {
           mass: 1.0, // Mass (kg)
           springConstant: 25, // Spring constant (N/m)
           damping: 20.0, // Heavy damping (N·s/m)
+          gravity: 9.8, // Earth gravity (m/s²)
           position: 1.0, // Initial displacement (m)
         },
       },

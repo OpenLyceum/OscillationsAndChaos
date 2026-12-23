@@ -120,19 +120,27 @@ export const INFO_DIALOG_EQUATION_SPACING = 12;
 // ── Play area (view pixels unless noted) ──
 
 /**
- * Spacing of the scene grid (meters)
- */
-export const GRID_SPACING = 0.5;
-
-/**
  * Height of the spring screens' ceiling, where the top spring is attached
  */
 export const SPRING_ANCHOR_Y = 80;
 
 /**
- * Model-view scale of the spring screens (pixels per meter)
+ * Largest model-view scale of the spring screens (pixels per meter). The scene zooms out
+ * from it when the motion needs more room.
  */
 export const SPRING_PIXELS_PER_METER = 50;
+
+/**
+ * Space kept clear for the spring scene's edges: above the masses at the top of the layout,
+ * and for the time controls at the bottom
+ */
+export const SPRING_SCENE_TOP_MARGIN = 5;
+export const SPRING_SCENE_BOTTOM_MARGIN = 80;
+
+/**
+ * Shortest that a drag may leave the spring between the ceiling and a mass
+ */
+export const MIN_DRAGGED_SPRING_LENGTH = 10;
 
 /**
  * Half the width of the ceiling bar the springs hang from
@@ -140,14 +148,21 @@ export const SPRING_PIXELS_PER_METER = 50;
 export const CEILING_HALF_WIDTH = 20;
 
 /**
- * Distance of the pendulum pivot below the top of the layout
+ * Distance of the pendulum pivot below the top of the layout. With PENDULUM_REACH it leaves
+ * room for the largest bob to pass over the pivot and above the time controls.
  */
-export const PENDULUM_PIVOT_Y_OFFSET = 100;
+export const PENDULUM_PIVOT_Y_OFFSET = 275;
 
 /**
- * Model-view scale of the pendulum screens (pixels per meter)
+ * Farthest that a bob's center may be drawn from the pivot
  */
-export const PENDULUM_PIXELS_PER_METER = 100;
+export const PENDULUM_REACH = 240;
+
+/**
+ * Largest model-view scale of the pendulum screens (pixels per meter): the longest single
+ * pendulum spans PENDULUM_REACH. The double pendulum zooms out when it is longer than that.
+ */
+export const PENDULUM_PIXELS_PER_METER = 80;
 
 /**
  * Radius of the pendulum pivot
@@ -321,11 +336,14 @@ OscillationsAndChaosNamespace.register("OscillationsAndChaosConstants", {
   INFO_BUTTON_RIGHT_INSET,
   INFO_DIALOG_MAX_WIDTH,
   INFO_DIALOG_EQUATION_SPACING,
-  GRID_SPACING,
   SPRING_ANCHOR_Y,
   SPRING_PIXELS_PER_METER,
+  SPRING_SCENE_TOP_MARGIN,
+  SPRING_SCENE_BOTTOM_MARGIN,
+  MIN_DRAGGED_SPRING_LENGTH,
   CEILING_HALF_WIDTH,
   PENDULUM_PIVOT_Y_OFFSET,
+  PENDULUM_REACH,
   PENDULUM_PIXELS_PER_METER,
   PIVOT_RADIUS,
   ROD_LINE_WIDTH,

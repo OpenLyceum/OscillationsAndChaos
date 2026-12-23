@@ -14,8 +14,8 @@
       "springConstants": "spring constants",
       "dampingCoefficient": "damping coefficient",
       "dampingCoefficients": "damping coefficients",
-      "displacement": "displacement from equilibrium",
-      "displacements": "displacements from equilibrium",
+      "displacement": "extension from the natural length",
+      "displacements": "displacements from the natural-length positions",
       "gravity": "gravitational acceleration",
       "momentOfInertia": "moment of inertia",
       "length": "length",
@@ -213,7 +213,11 @@
         "started": "Simulation started",
         "steppedForward": "Stepped forward",
         "steppedBackward": "Stepped backward",
-        "speedChanged": "Speed changed to {{speed}}"
+        "speedChanged": "Speed changed to {{speed}}",
+        "speeds": {
+          "normal": "normal",
+          "slow": "slow"
+        }
       },
       "drag": {
         "draggingMass": "Dragging mass block",
@@ -285,6 +289,7 @@
         "mass": "Mass block",
         "mass1": "Mass 1",
         "mass2": "Mass 2",
+        "stepBackward": "Step Backward",
         "rescale": "Rescale graph to fit",
         "panGraph": "Pan graph",
         "moveGraph": "Move graph",

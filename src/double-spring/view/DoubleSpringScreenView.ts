@@ -3,9 +3,8 @@
  * Displays two masses hanging in series from two springs.
  */
 
-import { Vector2 } from "scenerystack/dot";
+import { Range, Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import type { Node } from "scenerystack/scenery";
 import { BaseScreenView, type BaseScreenViewOptions } from "../../common/view/BaseScreenView.js";
 import { CeilingNode } from "../../common/view/CeilingNode.js";
@@ -14,6 +13,7 @@ import { createMassDragListener } from "../../common/view/createMassDragListener
 import { InfoDialogContent } from "../../common/view/InfoDialogContent.js";
 import { MassBlockNode } from "../../common/view/MassBlockNode.js";
 import { SwitchableSpringNode } from "../../common/view/SwitchableSpringNode.js";
+import { fitHangingBodies } from "../../common/view/sceneScale.js";
 import type { VectorNodes } from "../../common/view/VectorNodeFactory.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import OscillationsAndChaosColors from "../../OscillationsAndChaosColors.js";
@@ -23,8 +23,11 @@ import {
   DOUBLE_SPRING_MASS_SIZE_RANGE,
   DOUBLE_SPRING_RADIUS,
   FORCE_VECTOR_X_OFFSET,
+  MIN_DRAGGED_SPRING_LENGTH,
   SPRING_ANCHOR_Y,
   SPRING_PIXELS_PER_METER,
+  SPRING_SCENE_BOTTOM_MARGIN,
+  SPRING_SCENE_TOP_MARGIN,
   VELOCITY_VECTOR_X_OFFSET,
 } from "../../OscillationsAndChaosConstants.js";
 import OscillationsAndChaosNamespace from "../../OscillationsAndChaosNamespace.js";
@@ -44,7 +47,6 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
   private readonly spring1Node: SwitchableSpringNode;
   private readonly spring2Node: SwitchableSpringNode;
   private readonly fixedPoint: Vector2;
-  private readonly modelViewTransform: ModelViewTransform2;
   private readonly vectors1: VectorNodes;
   private readonly vectors2: VectorNodes;
 
@@ -61,14 +63,8 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
 
     // The upper spring hangs from the ceiling; model y is the downward distance from it in meters
     this.fixedPoint = new Vector2(this.layoutBounds.centerX, SPRING_ANCHOR_Y);
-    this.modelViewTransform = ModelViewTransform2.createSinglePointScaleMapping(
-      Vector2.ZERO,
-      this.fixedPoint,
-      SPRING_PIXELS_PER_METER,
-    );
-
-    this.setupGrid(this.modelViewTransform);
-    this.setupMeasurementTools(this.modelViewTransform);
+    const modelViewTransformProperty = this.setupScene(this.fixedPoint, SPRING_PIXELS_PER_METER);
+    this.setupMeasurementTools();
     this.addChild(new CeilingNode(this.fixedPoint));
 
     const springVisualizationTypeProperty = this.model.preferences.springVisualizationTypeProperty;
@@ -115,7 +111,10 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       createMassDragListener({
         positionProperty: this.model.position1Property,
         velocityProperty: this.model.velocity1Property,
-        modelViewTransform: this.modelViewTransform,
+        modelViewTransformProperty: modelViewTransformProperty,
+        getDragRange: () => this.getDragRange(this.mass1Node, this.model.naturalLength1Property.value),
+        hold: () => this.model.holdMass(1),
+        onRelease: () => this.updateSceneScale(),
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingMass1StringProperty,
@@ -127,7 +126,14 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
       createMassDragListener({
         positionProperty: this.model.position2Property,
         velocityProperty: this.model.velocity2Property,
-        modelViewTransform: this.modelViewTransform,
+        modelViewTransformProperty: modelViewTransformProperty,
+        getDragRange: () =>
+          this.getDragRange(
+            this.mass2Node,
+            this.model.naturalLength1Property.value + this.model.naturalLength2Property.value,
+          ),
+        hold: () => this.model.holdMass(2),
+        onRelease: () => this.updateSceneScale(),
         globalToLocalPoint: (point) => this.globalToLocalPoint(point),
         announcer: this.announcer,
         draggingStringProperty: a11yStrings.drag.draggingMass2StringProperty,
@@ -143,6 +149,19 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
     this.vectors1 = this.addVectorNodes("₁");
     this.vectors2 = this.addVectorNodes("₂");
 
+    // These change how far the masses can travel
+    for (const property of [
+      this.model.mass1Property,
+      this.model.mass2Property,
+      this.model.springConstant1Property,
+      this.model.springConstant2Property,
+      this.model.gravityProperty,
+      this.model.naturalLength1Property,
+      this.model.naturalLength2Property,
+    ]) {
+      this.lazyLinkProperty(property, () => this.updateSceneScale());
+    }
+
     const presetController = this.createPresetController({
       presets: DoubleSpringPresets.getPresets(),
       parameterProperties: {
@@ -150,6 +169,9 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
         mass2: this.model.mass2Property,
         springConstant1: this.model.springConstant1Property,
         springConstant2: this.model.springConstant2Property,
+        damping1: this.model.damping1Property,
+        damping2: this.model.damping2Property,
+        gravity: this.model.gravityProperty,
         position1: this.model.position1Property,
         position2: this.model.position2Property,
       },
@@ -163,6 +185,7 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
         this.model.damping2Property,
         this.model.gravityProperty,
       ],
+      onPresetApplied: () => this.updateSceneScale(),
     });
     this.addParameterControlPanel(presetController, createDoubleSpringParameters(this.model));
 
@@ -236,6 +259,42 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
     );
   }
 
+  /**
+   * Zooms so that both masses stay in view through their whole motion. While a mass is dragged
+   * the scale stays put under the pointer; it is updated on release.
+   */
+  private updateSceneScale(): void {
+    if (this.model.isHeld) {
+      return;
+    }
+    const [travel1, travel2] = this.model.getTravel();
+    const scale = fitHangingBodies(
+      [
+        { travel: travel1, halfHeight: this.mass1Node.height / 2 },
+        { travel: travel2, halfHeight: this.mass2Node.height / 2 },
+      ],
+      this.fixedPoint.y - this.layoutBounds.minY - SPRING_SCENE_TOP_MARGIN,
+      this.layoutBounds.maxY - SPRING_SCENE_BOTTOM_MARGIN - this.fixedPoint.y,
+      SPRING_PIXELS_PER_METER,
+    );
+    this.setSceneScale(scale);
+    this.updateVisualization();
+  }
+
+  /**
+   * Positions a mass may be dragged to: below the ceiling, and above the time controls.
+   * @param restDistance - distance of the mass below the ceiling at position 0 (meters)
+   */
+  private getDragRange(massNode: MassBlockNode, restDistance: number): Range {
+    const halfHeight = massNode.height / 2;
+    const top = this.fixedPoint.y + MIN_DRAGGED_SPRING_LENGTH + halfHeight;
+    const bottom = this.layoutBounds.maxY - SPRING_SCENE_BOTTOM_MARGIN - halfHeight;
+    return new Range(
+      this.modelViewTransform.viewToModelY(top) - restDistance,
+      this.modelViewTransform.viewToModelY(bottom) - restDistance,
+    );
+  }
+
   public override reset(): void {
     super.reset();
     this.updateVisualization();
@@ -243,6 +302,10 @@ export class DoubleSpringScreenView extends BaseScreenView<DoubleSpringModel> {
 
   public override step(dt: number): void {
     super.step(dt);
+    if (dt < 0) {
+      // The restored frame may have more energy than the one it replaces
+      this.updateSceneScale();
+    }
     this.updateVectors();
   }
 

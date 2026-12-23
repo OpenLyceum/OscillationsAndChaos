@@ -66,6 +66,8 @@ Never use `voicingUtteranceQueue` directly, since that bypasses Joist’s Voicin
 | Path | Purpose |
 |---|---|
 | `tests/single-spring/model/SingleSpringModel.test.ts` | Single-spring ODE stepping, reset, forced step while paused |
+| `tests/common/view/ScreenBehavior.test.ts` | Complete screens: Reset All, preset values, motion staying in view, arrow directions |
+| `tests/browser/interaction.spec.ts` | Shortcuts, dragging and graph gestures with real input (Playwright; not run by `npm test`) |
 | `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression; every class with a `dispose()` override must be listed (checked by `Baton/scripts/check-memory-leak-inventory.mjs`) |
 
 Put unit tests only under root `tests/` (never co-locate or use `__tests__/`). Run `npm test`; CI

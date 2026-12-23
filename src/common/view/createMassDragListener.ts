@@ -1,11 +1,12 @@
 /**
  * Vertical drag listener for a spring mass, by pointer or by keyboard.
- * Dragging moves the mass (clamped by constrainSpringDragPosition) and stops it;
+ * Dragging moves the mass (clamped by constrainSpringDragPosition) and stops it, and the
+ * model holds it still until the release.
  * Up/Down arrows move it. Start and release are announced.
  */
 
 import type { Property, TReadOnlyProperty } from "scenerystack/axon";
-import type { Vector2 } from "scenerystack/dot";
+import type { Range, Vector2 } from "scenerystack/dot";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { RichDragListener } from "scenerystack/scenery";
@@ -16,7 +17,13 @@ import type { SimulationAnnouncer } from "../util/SimulationAnnouncer.js";
 export type MassDragListenerOptions = {
   positionProperty: Property<number>;
   velocityProperty: Property<number>;
-  modelViewTransform: ModelViewTransform2;
+  modelViewTransformProperty: TReadOnlyProperty<ModelViewTransform2>;
+  /** Positions the mass may be dragged to at the current scale. */
+  getDragRange: () => Range;
+  /** Holds the mass still in the model and returns the function that lets it go. */
+  hold: () => () => void;
+  /** Called after the mass is let go. */
+  onRelease: () => void;
   /** Converts a pointer's global point to the view's local coordinates. */
   globalToLocalPoint: (globalPoint: Vector2) => Vector2;
   announcer: SimulationAnnouncer;
@@ -27,51 +34,57 @@ export type MassDragListenerOptions = {
 };
 
 export function createMassDragListener(options: MassDragListenerOptions): RichDragListener {
-  const { positionProperty, velocityProperty, modelViewTransform, announcer } = options;
+  const { positionProperty, velocityProperty, modelViewTransformProperty, announcer } = options;
 
   // Offset between the pointer and the mass in model coordinates, so the mass doesn't jump
   let dragOffsetModel = 0;
 
   const pointerModelY = (globalPoint: Vector2): number =>
-    modelViewTransform.viewToModelY(options.globalToLocalPoint(globalPoint).y);
+    modelViewTransformProperty.value.viewToModelY(options.globalToLocalPoint(globalPoint).y);
 
-  const announceStart = (): void => {
+  let release: (() => void) | null = null;
+
+  const start = (): void => {
+    release = options.hold();
     announcer.announceDragInteraction(options.draggingStringProperty.value);
   };
 
-  const announceReleased = (): void => {
+  const end = (): void => {
+    release?.();
+    release = null;
+    options.onRelease();
     const position = StringUtils.toFixedNumberLTR(positionProperty.value, 2);
     const template = options.releasedAtStringProperty.value;
     announcer.announceDragInteraction(StringUtils.fillIn(template, { position }));
   };
 
   const moveTo = (position: number): void => {
-    positionProperty.value = constrainSpringDragPosition(positionProperty.value, position);
+    positionProperty.value = constrainSpringDragPosition(positionProperty.value, position, options.getDragRange());
     velocityProperty.value = 0;
   };
 
   return new RichDragListener({
-    transform: modelViewTransform,
+    transform: modelViewTransformProperty,
     dragListenerOptions: {
       translateNode: false,
       start: (event) => {
         dragOffsetModel = positionProperty.value - pointerModelY(event.pointer.point);
-        announceStart();
+        start();
       },
       drag: (event) => {
         moveTo(pointerModelY(event.pointer.point) + dragOffsetModel);
       },
-      end: announceReleased,
+      end: end,
     },
     keyboardDragListenerOptions: {
       keyboardDragDirection: "upDown",
       dragSpeed: 80,
       shiftDragSpeed: 30,
-      start: announceStart,
+      start: start,
       drag: (_event, listener) => {
         moveTo(positionProperty.value + listener.modelDelta.y);
       },
-      end: announceReleased,
+      end: end,
     },
   });
 }

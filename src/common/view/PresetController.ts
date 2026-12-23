@@ -17,7 +17,8 @@ export type PresetControllerOptions = {
 
   /**
    * Model Properties set from a preset's configuration, keyed by configuration name and
-   * written in this order. Keys a preset leaves out keep their current value.
+   * written in this order. Keys a preset leaves out keep their current value, but every key a
+   * preset has must be listed here.
    */
   parameterProperties: Readonly<Record<string, Property<number>>>;
 
@@ -69,10 +70,26 @@ export class PresetController {
     };
   }
 
+  /** Go back to the first preset and apply it, even if it is already selected. */
+  public reset(): void {
+    const firstPreset = this.presets[0];
+    if (this.presetProperty.value === firstPreset) {
+      this.applyPreset(firstPreset);
+    } else {
+      this.presetProperty.value = firstPreset;
+    }
+  }
+
   private applyPreset(preset: Preset): void {
+    const configuration = preset.configuration;
+    for (const key of Object.keys(configuration)) {
+      if (!(key in this.options.parameterProperties)) {
+        throw new Error(`Preset key "${key}" has no matching model Property.`);
+      }
+    }
+
     this.isApplyingPreset = true;
 
-    const configuration = preset.configuration;
     for (const [key, property] of Object.entries(this.options.parameterProperties)) {
       const value = configuration[key];
       if (value !== undefined) {
