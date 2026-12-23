@@ -5,7 +5,7 @@
 
 import { BooleanProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { ChartRectangle, ChartTransform, LinePlot } from "scenerystack/bamboo";
-import { Range } from "scenerystack/dot";
+import { Range, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { StringUtils } from "scenerystack/phetcommon";
 import { Node, Rectangle, Text, Voicing } from "scenerystack/scenery";
@@ -42,6 +42,7 @@ export class ConfigurableGraph extends Node {
   private graphHeight: number;
   private readonly initialWidth: number;
   private readonly initialHeight: number;
+  private initialTranslation = Vector2.ZERO;
 
   // Drag and resize UI components
   private readonly headerBar;
@@ -409,6 +410,14 @@ export class ConfigurableGraph extends Node {
   }
 
   /**
+   * Place the graph, and make this the position that reset() returns to
+   */
+  public setInitialLeftTop(leftTop: Vector2): void {
+    this.leftTop = leftTop;
+    this.initialTranslation = this.translation.copy();
+  }
+
+  /**
    * Reset the graph to its initial state
    */
   public reset(): void {
@@ -419,6 +428,10 @@ export class ConfigurableGraph extends Node {
     if (this.graphWidth !== this.initialWidth || this.graphHeight !== this.initialHeight) {
       this.resizeGraph(this.initialWidth, this.initialHeight);
     }
+
+    this.translation = this.initialTranslation;
+    this.xPropertyProperty.reset();
+    this.yPropertyProperty.reset();
 
     // Clear all data
     this.clearData();

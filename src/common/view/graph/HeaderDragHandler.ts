@@ -37,16 +37,17 @@ export class HeaderDragHandler {
 
     const dragListener = new DragListener({
       start: (event) => {
-        // Record the starting position of the graph and pointer
+        // Record the starting position of the graph and pointer, both in the graph's parent
+        // coordinates, so the graph follows the pointer at any window size
         dragStartPosition = new Vector2(this.graphNode.x, this.graphNode.y);
-        dragStartPointerPoint = event.pointer.point.copy();
+        dragStartPointerPoint = this.graphNode.globalToParentPoint(event.pointer.point);
         this.isDraggingProperty.value = true;
       },
 
       drag: (event) => {
         if (dragStartPosition && dragStartPointerPoint) {
           // Move the entire graph node
-          const delta = event.pointer.point.minus(dragStartPointerPoint);
+          const delta = this.graphNode.globalToParentPoint(event.pointer.point).minus(dragStartPointerPoint);
           this.graphNode.x = dragStartPosition.x + delta.x;
           this.graphNode.y = dragStartPosition.y + delta.y;
         }

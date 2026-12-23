@@ -113,7 +113,8 @@ export class ResizeGestureHandler {
           x: this.graphNode.x,
           y: this.graphNode.y,
         };
-        dragStartPointerPoint = event.pointer.point.copy();
+        // In the graph's parent coordinates, so the corner follows the pointer at any window size
+        dragStartPointerPoint = this.graphNode.globalToParentPoint(event.pointer.point);
         this.isResizingProperty.value = true;
       },
 
@@ -122,7 +123,7 @@ export class ResizeGestureHandler {
           return;
         }
 
-        const delta = event.pointer.point.minus(dragStartPointerPoint);
+        const delta = this.graphNode.globalToParentPoint(event.pointer.point).minus(dragStartPointerPoint);
         let newWidth = dragStartGraphBounds.width;
         let newHeight = dragStartGraphBounds.height;
         let deltaX = 0;

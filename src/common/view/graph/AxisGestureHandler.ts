@@ -7,7 +7,7 @@
  * The x and y strips behave the same way; {@link attach} wires one of them.
  */
 
-import { Range, Vector2 } from "scenerystack/dot";
+import { Range, type Vector2 } from "scenerystack/dot";
 import { DragListener, type Pointer, type Rectangle } from "scenerystack/scenery";
 import OscillationsAndChaosNamespace from "../../../OscillationsAndChaosNamespace.js";
 import {
@@ -32,7 +32,8 @@ export class AxisGestureHandler {
   }
 
   /**
-   * Attach touch, mouse-drag and wheel controls for one axis to its interaction region.
+   * Attach touch, mouse-drag and wheel controls for one axis to its interaction region, whose
+   * local coordinates are the chart's view coordinates.
    */
   public attach(axis: Axis, region: Rectangle): void {
     const { dataManager } = this.chartConfig;
@@ -59,12 +60,12 @@ export class AxisGestureHandler {
     this.listeners.attach(region, {
       down: (event) => {
         if (event.pointer.type === "touch") {
-          const globalPoint = event.pointer.point;
-          activePointers.set(event.pointer, globalPoint);
+          const localPoint = region.globalToLocalPoint(event.pointer.point);
+          activePointers.set(event.pointer, localPoint);
 
           if (activePointers.size === 1) {
             // Single touch - prepare to pan along this axis
-            singleTouchStart = globalPoint[axis];
+            singleTouchStart = localPoint[axis];
             initialRange = this.getRange(axis).copy();
             dataManager.setManuallyZoomed(true);
           } else if (activePointers.size === 2) {
@@ -74,7 +75,8 @@ export class AxisGestureHandler {
               return;
             }
             initialDistance = Math.abs(firstPoint[axis] - secondPoint[axis]);
-            initialMidpoint = (firstPoint[axis] + secondPoint[axis]) / 2;
+            // In model coordinates at the start, since zooming changes the transform
+            initialMidpoint = this.modelCoordinate(axis, (firstPoint[axis] + secondPoint[axis]) / 2);
             initialRange = this.getRange(axis).copy();
             singleTouchStart = null; // Cancel single touch
             dataManager.setManuallyZoomed(true);
@@ -84,12 +86,12 @@ export class AxisGestureHandler {
 
       move: (event) => {
         if (event.pointer.type === "touch" && activePointers.has(event.pointer)) {
-          const globalPoint = event.pointer.point;
-          activePointers.set(event.pointer, globalPoint);
+          const localPoint = region.globalToLocalPoint(event.pointer.point);
+          activePointers.set(event.pointer, localPoint);
 
           if (activePointers.size === 1 && singleTouchStart !== null && initialRange) {
             // Single touch - pan this axis
-            this.panFrom(axis, initialRange, globalPoint[axis] - singleTouchStart);
+            this.panFrom(axis, initialRange, localPoint[axis] - singleTouchStart);
           } else if (activePointers.size === 2 && initialDistance && initialMidpoint !== null && initialRange) {
             // Two touches - pinch zoom this axis only
             const [firstPoint, secondPoint] = activePointers.values();
@@ -100,11 +102,10 @@ export class AxisGestureHandler {
 
             // Calculate zoom factor from the distance ratio along this axis
             const zoomFactor = initialDistance / Math.max(currentDistance, MIN_PINCH_DISTANCE);
-            const modelMidpoint = this.modelCoordinate(axis, initialMidpoint);
 
             // Calculate the new range centered on the midpoint
-            const min = modelMidpoint - (modelMidpoint - initialRange.min) * zoomFactor;
-            const max = modelMidpoint + (initialRange.max - modelMidpoint) * zoomFactor;
+            const min = initialMidpoint - (initialMidpoint - initialRange.min) * zoomFactor;
+            const max = initialMidpoint + (initialRange.max - initialMidpoint) * zoomFactor;
             this.setRange(axis, new Range(min, max));
           }
         }
@@ -130,14 +131,18 @@ export class AxisGestureHandler {
     // pointer-only axis strip. Arrow keys on the chart pan this axis.
     const mouseDragListener = new DragListener({
       start: (event) => {
-        mouseDragStart = event.pointer.point[axis];
+        mouseDragStart = region.globalToLocalPoint(event.pointer.point)[axis];
         mouseDragInitialRange = this.getRange(axis).copy();
         dataManager.setManuallyZoomed(true);
       },
 
       drag: (event) => {
         if (mouseDragStart !== null && mouseDragInitialRange) {
-          this.panFrom(axis, mouseDragInitialRange, event.pointer.point[axis] - mouseDragStart);
+          this.panFrom(
+            axis,
+            mouseDragInitialRange,
+            region.globalToLocalPoint(event.pointer.point)[axis] - mouseDragStart,
+          );
         }
       },
 
@@ -163,7 +168,7 @@ export class AxisGestureHandler {
         const delta = event.domEvent.deltaY;
 
         // Get mouse position along this axis
-        const modelCenter = this.modelCoordinate(axis, event.pointer.point[axis]);
+        const modelCenter = this.modelCoordinate(axis, region.globalToLocalPoint(event.pointer.point)[axis]);
         const currentRange = this.getRange(axis);
 
         // Zoom in or out on this axis only
@@ -191,15 +196,10 @@ export class AxisGestureHandler {
     this.setRange(axis, new Range(startRange.min + modelDelta, startRange.max + modelDelta));
   }
 
-  /** Model coordinate along an axis for a global view coordinate along it. */
-  private modelCoordinate(axis: Axis, globalCoordinate: number): number {
-    const { chartRectangle, chartTransform } = this.chartConfig;
-    const viewPoint =
-      axis === "x"
-        ? new Vector2(globalCoordinate, this.dimensions.height / 2)
-        : new Vector2(this.dimensions.width / 2, globalCoordinate);
-    const localPoint = chartRectangle.globalToLocalPoint(viewPoint);
-    return chartTransform.viewToModelPosition(localPoint)[axis];
+  /** Model coordinate along an axis for a chart view coordinate along it. */
+  private modelCoordinate(axis: Axis, viewCoordinate: number): number {
+    const { chartTransform } = this.chartConfig;
+    return axis === "x" ? chartTransform.viewToModelX(viewCoordinate) : chartTransform.viewToModelY(viewCoordinate);
   }
 
   private getRange(axis: Axis): Range {

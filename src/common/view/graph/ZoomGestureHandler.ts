@@ -79,14 +79,14 @@ export class ZoomGestureHandler {
     // Track active touch pointers
     const activePointers = new Map<Pointer, Vector2>();
     let initialDistance: number | null = null;
-    let initialMidpoint: Vector2 | null = null;
+    let initialModelCenter: Vector2 | null = null;
     let initialXRange: Range | null = null;
     let initialYRange: Range | null = null;
 
     const endPinchIfFewerThanTwo = (): void => {
       if (activePointers.size < 2) {
         initialDistance = null;
-        initialMidpoint = null;
+        initialModelCenter = null;
         initialXRange = null;
         initialYRange = null;
       }
@@ -106,7 +106,8 @@ export class ZoomGestureHandler {
               return;
             }
             initialDistance = firstPoint.distance(secondPoint);
-            initialMidpoint = firstPoint.average(secondPoint);
+            // In model coordinates at the start, since zooming changes the transform
+            initialModelCenter = chartTransform.viewToModelPosition(firstPoint.average(secondPoint));
             initialXRange = chartTransform.modelXRange.copy();
             initialYRange = chartTransform.modelYRange.copy();
             dataManager.setManuallyZoomed(true);
@@ -121,7 +122,7 @@ export class ZoomGestureHandler {
           activePointers.set(event.pointer, localPoint);
 
           // If we have exactly 2 touches, perform pinch zoom
-          if (activePointers.size === 2 && initialDistance && initialMidpoint && initialXRange && initialYRange) {
+          if (activePointers.size === 2 && initialDistance && initialModelCenter && initialXRange && initialYRange) {
             const [firstPoint, secondPoint] = activePointers.values();
             if (!(firstPoint && secondPoint)) {
               return;
@@ -130,9 +131,6 @@ export class ZoomGestureHandler {
 
             // Calculate zoom factor from distance ratio
             const zoomFactor = initialDistance / Math.max(currentDistance, MIN_PINCH_DISTANCE);
-
-            // Convert initial midpoint to model coordinates
-            const initialModelCenter = chartTransform.viewToModelPosition(initialMidpoint);
 
             // Calculate new ranges centered on the initial midpoint
             const xMin = initialModelCenter.x - (initialModelCenter.x - initialXRange.min) * zoomFactor;
@@ -175,18 +173,18 @@ export class ZoomGestureHandler {
 
   /**
    * Zoom in centered on the graph
-   * Note: Does not disable auto-rescaling, allowing the graph to continue adjusting to new data
+   * Turns off auto-scaling, so that new data doesn't undo the zoom. Rescale turns it back on.
    */
   public zoomIn(): void {
-    this.zoom(ZOOM_FACTOR, this.graphCenter(), false);
+    this.zoom(ZOOM_FACTOR, this.graphCenter());
   }
 
   /**
    * Zoom out centered on the graph
-   * Note: Does not disable auto-rescaling, allowing the graph to continue adjusting to new data
+   * Turns off auto-scaling, so that new data doesn't undo the zoom. Rescale turns it back on.
    */
   public zoomOut(): void {
-    this.zoom(1 / ZOOM_FACTOR, this.graphCenter(), false);
+    this.zoom(1 / ZOOM_FACTOR, this.graphCenter());
   }
 
   private graphCenter(): Vector2 {
@@ -197,13 +195,10 @@ export class ZoomGestureHandler {
    * Zoom the graph by a given factor, centered on a point
    * @param factor - Zoom factor (>1 zooms in, <1 zooms out)
    * @param centerPoint - Point to zoom around (in view coordinates)
-   * @param setManualFlag - Whether to set the manual zoom flag (default: true)
    */
-  private zoom(factor: number, centerPoint: Vector2, setManualFlag: boolean = true): void {
+  private zoom(factor: number, centerPoint: Vector2): void {
     const { chartTransform, dataManager } = this.chartConfig;
-    if (setManualFlag) {
-      dataManager.setManuallyZoomed(true);
-    }
+    dataManager.setManuallyZoomed(true);
 
     const currentXRange = chartTransform.modelXRange;
     const currentYRange = chartTransform.modelYRange;

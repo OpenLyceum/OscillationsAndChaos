@@ -28,25 +28,25 @@ export class PanGestureHandler {
    */
   public attach(): void {
     const { chartRectangle, chartTransform, dataManager } = this.chartConfig;
-    let dragStartModelPoint: Vector2 | null = null;
+    let dragStartViewPoint: Vector2 | null = null;
     let dragStartXRange: Range | null = null;
     let dragStartYRange: Range | null = null;
 
     const dragListener = new RichDragListener({
       dragListenerOptions: {
         start: (event) => {
-          const viewPoint = chartRectangle.globalToLocalPoint(event.pointer.point);
-          dragStartModelPoint = chartTransform.viewToModelPosition(viewPoint);
+          dragStartViewPoint = chartRectangle.globalToLocalPoint(event.pointer.point);
           dragStartXRange = chartTransform.modelXRange.copy();
           dragStartYRange = chartTransform.modelYRange.copy();
           dataManager.setManuallyZoomed(true);
         },
         drag: (event) => {
-          if (dragStartModelPoint && dragStartXRange && dragStartYRange) {
-            const viewPoint = chartRectangle.globalToLocalPoint(event.pointer.point);
-            const currentModelPoint = chartTransform.viewToModelPosition(viewPoint);
-            const deltaX = dragStartModelPoint.x - currentModelPoint.x;
-            const deltaY = dragStartModelPoint.y - currentModelPoint.y;
+          if (dragStartViewPoint && dragStartXRange && dragStartYRange) {
+            // Scale by the ranges at the start of the drag, since panning changes the current ones.
+            // View +y is down, so dragging down moves the y range up.
+            const viewDelta = chartRectangle.globalToLocalPoint(event.pointer.point).minus(dragStartViewPoint);
+            const deltaX = (-viewDelta.x * dragStartXRange.getLength()) / this.dimensions.width;
+            const deltaY = (viewDelta.y * dragStartYRange.getLength()) / this.dimensions.height;
             this.setRanges(
               new Range(dragStartXRange.min + deltaX, dragStartXRange.max + deltaX),
               new Range(dragStartYRange.min + deltaY, dragStartYRange.max + deltaY),
@@ -54,7 +54,7 @@ export class PanGestureHandler {
           }
         },
         end: () => {
-          dragStartModelPoint = null;
+          dragStartViewPoint = null;
           dragStartXRange = null;
           dragStartYRange = null;
         },
@@ -93,10 +93,11 @@ export class PanGestureHandler {
 
   /**
    * Pan the graph in a given direction by 10% of the current range
-   * Note: Does not disable auto-rescaling, allowing the graph to continue adjusting to new data
+   * Turns off auto-scaling, so that new data doesn't undo the pan. Rescale turns it back on.
    */
   public pan(direction: "left" | "right" | "up" | "down"): void {
-    const { chartTransform } = this.chartConfig;
+    const { chartTransform, dataManager } = this.chartConfig;
+    dataManager.setManuallyZoomed(true);
     const currentXRange = chartTransform.modelXRange;
     const currentYRange = chartTransform.modelYRange;
 
